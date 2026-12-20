@@ -2,11 +2,10 @@
 /* Schriften im Stil der Spiele, alle mit freier Lizenz (OFL/Apache). size-adjust gleicht die Breite an. */
 @font-face{font-family:"Michroma";font-display:swap;size-adjust:74%;src:url(https://cdn.jsdelivr.net/npm/@fontsource/michroma@5.3.1/files/michroma-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Luckiest Guy";font-display:swap;size-adjust:80%;ascent-override:85%;descent-override:15%;line-gap-override:0%;src:url(https://cdn.jsdelivr.net/npm/@fontsource/luckiest-guy@5.3.1/files/luckiest-guy-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Monocraft";font-display:swap;size-adjust:66%;src:url(https://cdn.jsdelivr.net/npm/@fontsource/monocraft@5.2.2/files/monocraft-latin-400-normal.woff2) format("woff2")}
 [data-w=bf]{--bg:#061a20;--ink:#e6f7f5;--dim:#a9cdcd;--line:#5fb9ba;--acc:#ff7a3d;--on:#1f0a00;--acc2:#8ff0ea;--head:"Michroma",system-ui,sans-serif;--hw:400;--body:"Titillium Web";--fw:400;--fs:17px}
 [data-w=fn]{--bg:#0d48bb;--ink:#fff;--dim:#d3e8ff;--line:#4db0ff;--acc:#ffe500;--on:#0a1d57;--acc2:#28d7ff;--head:"Luckiest Guy",Impact,"Arial Narrow",sans-serif;--hw:400;--body:"Barlow Semi Condensed";--fw:600;--fs:19px}
-[data-w=mc]{--bg:#3a2416;--ink:#fff8ea;--dim:#ecdabf;--line:#1a0f08;--acc:#b84c14;--on:#fff;--acc2:#45dccb;--head:"Monocraft",ui-monospace,Menlo,Consolas,monospace;--hw:400;--body:"Monocraft",ui-monospace;--fw:400;--fs:24px;--lh:1.22}
-html{color-scheme:dark;font-synthesis-weight:none}
+[data-w=mc]{--bg:#3a2416;--ink:#fff8ea;--dim:#ecdabf;--line:#1a0f08;--acc:#b84c14;--on:#fff;--acc2:#45dccb;--head:"Jersey 25","Jersey 10",ui-monospace,Menlo,Consolas,monospace;--hw:400;--body:"Jersey 10",ui-monospace;--fw:400;--fs:24px;--lh:1.22}
+html{color-scheme:dark}html:not([data-w=mc]){font-synthesis-weight:none}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fw) var(--fs)/var(--lh,1.45) var(--body),system-ui,sans-serif;overflow-x:clip}
@@ -42,7 +41,7 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 [data-w=fn] #worlds button::before{content:"";position:absolute;inset:0;z-index:-1;background:#1556cf;transform:skewX(-11deg)}
 [data-w=fn] #worlds [aria-pressed=true]{color:var(--on)}[data-w=fn] #worlds [aria-pressed=true]::before{background:#fff;box-shadow:inset 0 -6px 0 var(--acc)}
 [data-w=fn] #worlds [aria-pressed=true] svg{filter:drop-shadow(0 0 1px #0a1d57) drop-shadow(0 1px 1px #0a1d5799)}
-[data-w=mc] #worlds button{font-size:21px}
+[data-w=mc] #worlds button{font-size:25px}
 
 /* Knöpfe */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;position:relative;isolation:isolate;min-height:48px;padding:12px 24px;font-family:var(--head);font-weight:var(--hw);font-size:18px;line-height:1.05;text-decoration:none;text-align:center}
@@ -100,7 +99,7 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 [data-w=fn] .box.title::before{background:linear-gradient(100deg,#0a2474e6 40%,#0f3fb000)}[data-w=fn] .box.title h2{font-size:clamp(46px,7vw,84px);line-height:.86;transform:skewX(-7deg);transform-origin:0 100%;filter:drop-shadow(5px 5px 0 #061853)}[data-w=fn] .box.title .btn{margin-top:22px}
 [data-w=bf] .box.title h2{font-size:clamp(36px,5vw,58px)}[data-w=bf] .box{background:none;backdrop-filter:blur(3px)}
 [data-w=mc] .box.title{background:none;border:0;box-shadow:none;margin:auto;text-align:center;color:var(--ink);width:min(100%,520px)}[data-w=mc] .box.title h2{font-size:clamp(70px,10vw,112px);line-height:.78;text-shadow:5px 5px 0 #1a0f08,0 0 0 #000}[data-w=mc] .box.title p{margin-inline:auto;text-shadow:2px 2px 0 #1a0f08}[data-w=mc] .box.title .keys{justify-content:center;color:#fff}[data-w=mc] .box.title .stack{gap:7px;margin-top:14px}[data-w=mc] .box.title{padding-block:0}@media(min-width:621px){[data-w=mc] [data-mode=menu] #menu{padding-block:16px}}
-[data-w=mc] .rec{color:#fff}[data-w=mc] [data-mode=menu] #menu{background:radial-gradient(60% 80% at 50% 50%,#140a12c4,#140a1226)}[data-w=mc] .box.title h2{font-family:"Monocraft",ui-monospace,Menlo,Consolas,monospace}
+[data-w=mc] .rec{color:#fff}[data-w=mc] [data-mode=menu] #menu{background:radial-gradient(60% 80% at 50% 50%,#140a12c4,#140a1226)}[data-w=mc] .box.title h2{font-family:"Jersey 10",ui-monospace,Menlo,Consolas,monospace}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin-top:18px}.res div{border-top:2px solid color-mix(in srgb,currentColor 30%,#0000);padding-top:6px}.res dt{font-size:.84em}.res dd,.grid dd{font:var(--hw) clamp(26px,3vw,36px)/1.05 var(--head)}
 [data-mode=pause] #menu,[data-mode=pick] #menu,[data-mode=over] #menu{background:#080510a8}
 
@@ -202,5 +201,5 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:clamp(23px,2.6vw,29px);pad
 #res{display:grid;gap:22px 50px;align-items:center}#res p{margin-top:8px}#res .btn{margin:16px 10px 0 0}
 .row{display:grid;grid-template-columns:118px minmax(0,1fr) 22px;gap:12px;align-items:center;margin:9px 0}.row .meter{margin:0}[data-w=mc] .row{grid-template-columns:130px minmax(0,1fr) 22px}
 footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
-@media(max-width:620px){#top{padding-block:14px}#worlds{flex-basis:100%;gap:6px}#worlds button{flex-direction:column;gap:4px;font-size:15px!important;padding:7px 2px}[data-w=fn] #worlds button{font-size:18px!important}[data-w=mc] #worlds button{font-size:18px!important}#worlds svg{height:26px}#stage{height:clamp(540px,82vh,680px)}#menu{padding:60px 12px 14px}#sys{top:8px}#sys button{width:40px;height:40px}[data-w=fn] .btn.big{font-size:32px}.two,.profile{gap:22px}}
+@media(max-width:620px){#top{padding-block:14px}#worlds{flex-basis:100%;gap:6px}#worlds button{flex-direction:column;gap:4px;font-size:15px!important;padding:7px 2px}[data-w=fn] #worlds button{font-size:18px!important}[data-w=mc] #worlds button{font-size:21px!important}#worlds svg{height:26px}#stage{height:clamp(540px,82vh,680px)}#menu{padding:60px 12px 14px}#sys{top:8px}#sys button{width:40px;height:40px}[data-w=fn] .btn.big{font-size:32px}.two,.profile{gap:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

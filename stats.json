@@ -4,11 +4,11 @@
   "level": 34,
   "wins": 6,
   "winRate": 5.7,
-  "matches": 105,
-  "kd": 2.78,
-  "killsPerMatch": 2.62,
-  "kills": 275,
-  "minutes": 840,
-  "updated": "2026-12-20T14:43:00Z",
-  "source": "fortnite.gg"
+  "matches": 106,
+  "kd": 2.76,
+  "killsPerMatch": 2.6,
+  "kills": 276,
+  "minutes": 843,
+  "updated": "2026-12-20T16:54:26Z",
+  "source": "fortnite-api.com"
 }

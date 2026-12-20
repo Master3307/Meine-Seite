@@ -1,0 +1,34 @@
+name: Fortnite-Statistik aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # täglich 4:17 UTC, in Deutschland 5:17 (Winter) oder 6:17 (Sommer)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: stats
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Werte holen
+        env:
+          FORTNITE_API_KEY: ${{ secrets.FORTNITE_API_KEY }}
+        run: python3 .github/scripts/update_stats.py stats.json
+      - name: Speichern und Seite neu veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- stats.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fortnite-Statistik aktualisieren" -- stats.json
+          git push
+          # Pushes aus einer Aufgabe starten die Veröffentlichung nicht sicher von selbst
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

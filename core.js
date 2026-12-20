@@ -7,7 +7,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const P2=d=>new Path2D(d);
 
 const KEY='was-justus-zockt';
-let S={w:'bf',bf:8,fn:8,mc:800,srv:true,q:[null,null,null,null],snd:true,rec:{},lvl:{bf:1,fn:1}};
+let S={w:'bf',bf:8,fn:8,mc:800,srv:true,q:[null,null,null,null],snd:true,rec:{},lvl:{bf:1,fn:1},name:''};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 
@@ -28,9 +28,11 @@ function fit(){
 function layer(w,h,scale,draw){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*scale));c.height=Math.max(1,Math.ceil(h*scale));const x=c.getContext('2d');x.scale(scale,scale);draw(x);return c}
 function setMode(m){ST.mode=m;$('stage').dataset.mode=m;ST.keys.clear();$('b-pause').hidden=m!=='play'&&m!=='pause';$('menu').hidden=m==='play'}
 function menu(html){$('menu').innerHTML=html;$('menu').scrollTop=0}
-function toMenu(){if(ST.g.leave)ST.g.leave();setMode('menu');menu(ST.g.menu());$('hud').innerHTML='';ST.g.idleInit()}
+/* Online läuft das Spiel weiter, auch wenn ein Menü offen ist */
+const online=()=>!!(ST.g&&ST.g.online&&ST.g.online());
+function toMenu(){if(ST.g.leave)ST.g.leave();Netz.zu();setMode('menu');menu(ST.g.menu());$('hud').innerHTML='';ST.g.idleInit()}
 function play(...a){$('hud').innerHTML=ST.g.hud();setMode('play');ST.g.start(...a);$('cv').focus({preventScroll:true})}
-function pause(){if(ST.mode!=='play')return;if(ST.g.leave)ST.g.leave();setMode('pause');menu(`<div class="box small"><h2>Pause</h2><div class="stack"><button class="btn" data-act="resume">Weiterspielen</button><button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);$('menu').querySelector('button').focus({preventScroll:true})}
+function pause(){if(ST.mode!=='play')return;if(ST.g.leave)ST.g.leave();setMode('pause');menu(`<div class="box small"><h2>Pause</h2>${online()?'<p>Online läuft das Spiel weiter, auch wenn du hier bist.</p>':''}<div class="stack"><button class="btn" data-act="resume">Weiterspielen</button><button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);$('menu').querySelector('button').focus({preventScroll:true})}
 function resume(){setMode('play');$('cv').focus({preventScroll:true})}
 function over(html){setMode('over');menu(html)}
 const seg=(name,list,sel)=>`<div class="seg" role="group" aria-label="${name}">${list.map((l,i)=>`<button data-lvl="${i}" aria-pressed="${i===sel}">${l}</button>`).join('')}</div>`;
@@ -41,7 +43,7 @@ function frame(now){
   const dt=Math.min(.05,(now-_last)/1000||0);_last=now;
   const g=ST.g,c=ST.c;
   if(g&&c&&ST.seen){
-    if(ST.mode==='play')g.update(dt);else if(ST.mode!=='pause'&&ST.mode!=='pick'&&!calm)g.idle(dt);
+    if(ST.mode==='play'||ST.mode!=='menu'&&online())g.update(dt);else if(ST.mode!=='pause'&&ST.mode!=='pick'&&!calm)g.idle(dt);
     c.setTransform(ST.dpr,0,0,ST.dpr,0,0);g.draw(c)}
   requestAnimationFrame(frame)}
 

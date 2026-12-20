@@ -1,0 +1,10 @@
+; Abschottung des Spielservers: nur der eigene Ordner und der eigene Port, sonst nichts.
+; Kein Internet, keine anderen Dateien, keine anderen Programme.
+(version 1)
+(deny default)
+(import "system.sb")
+(define ordner (param "ORDNER"))
+(allow process-exec* (literal (string-append ordner "/bin/spielserver")))
+(allow file-read* (literal (string-append ordner "/bin/spielserver")) (subpath (string-append ordner "/programm")))
+(allow file-read* file-write* (subpath (string-append ordner "/daten")))
+(allow network-bind network-inbound (local tcp "localhost:8787"))

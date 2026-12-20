@@ -21,6 +21,10 @@ Dazu kommen:
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
 
+## Online spielen
+
+„Letzte Insel“ und „Tiefbau“ haben einen Online-Modus: bis zu 16 Leute in einer Fortnite-Runde, Minecraft in gemeinsamen Welten (Überleben und Kreativ). Dafür läuft ein kleiner Server auf Justus' Mac. Ist der aus, sagt die Seite das an, und alleine spielen geht weiter. Wie er eingerichtet ist, steht in [`server/README.md`](server/README.md).
+
 ## Lokal starten
 
 Die Seite lädt `stats.json` per `fetch`. Deshalb braucht sie einen kleinen Webserver; ein Doppelklick auf `index.html` reicht nicht für die Statistik.
@@ -37,11 +41,13 @@ Dann <http://localhost:8000> im Browser öffnen.
 index.html                  Seite und Grundgerüst
 style.css                   Aussehen aller drei Welten
 core.js                     Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe
+netz.js                     Verbindung zum Spielserver für den Online-Modus
 bf.js                       Battlefront-Welt: „Stellung halten“
 fn.js                       Fortnite-Welt: „Letzte Insel“
 mc.js                       Minecraft-Welt: „Tiefbau“
 app.js                      Weltwechsel, Menüs, Statistik, Essensrechner, Quiz
 stats.json                  Aktuelle Fortnite-Werte
+server/                     Spielserver für den Online-Modus, läuft nicht auf GitHub
 .github/scripts/update_stats.py   Holt neue Werte von fortnite-api.com
 .github/workflows/stats.yml       Startet das Skript täglich
 ```

@@ -1,7 +1,7 @@
 'use strict';
 /* Battlefront-Welt: „Stellung halten“. Geschützstellung gegen Drohnenwellen, mit Hitze, EMP und Verbesserungen. */
 GAMES.bf=(()=>{
-const F='"Chakra Petch",system-ui,sans-serif',LV=[{n:'Rekrut',v:.82,d:.7,m:1},{n:'Veteran',v:1,d:1,m:1.5},{n:'Elite',v:1.25,d:1.35,m:2}];
+const F='"Michroma",system-ui,sans-serif',LV=[{n:'Rekrut',v:.82,d:.7,m:1},{n:'Veteran',v:1,d:1,m:1.5},{n:'Elite',v:1.25,d:1.35,m:2}];
 let W=800,H=520,k=1,L=[],stars=[],en=[],my=[],foe=[],fx=[],tx=[],q=[],g=null,aim={x:400,y:200},t=0,shake=0,fire=false,demoT=0,seedX=0;
 
 /* Flugkörper als Liste aus [Pfad, Farbe] */

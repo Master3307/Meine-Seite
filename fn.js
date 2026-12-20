@@ -1,7 +1,7 @@
 'use strict';
 /* Fortnite-Welt: „Letzte Insel“. Kleines Battle Royale von oben: abspringen, looten, bauen, Sturm überleben. */
 GAMES.fn=(()=>{
-const F='"Passion One",Impact,sans-serif';
+const F='"Luckiest Guy",Impact,sans-serif';
 const LV=[{n:'Locker',err:.2,dmg:.5,re:.75,see:330},{n:'Normal',err:.12,dmg:.75,re:.45,see:390},{n:'Knallhart',err:.065,dmg:1,re:.25,see:450}];
 const RAR=['#9fb0c3','#4fd02f','#22a7ff','#b655ff','#ffb01f'],RN=['Grau','Grün','Blau','Lila','Gold'],RM=[1,1.1,1.2,1.3,1.42];
 const WP={

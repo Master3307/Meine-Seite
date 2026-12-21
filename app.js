@@ -7,7 +7,7 @@ let stats=null;
 
 /* Weltwechsel */
 function world(w,hash){
-  if(ST.g&&ST.g.leave)ST.g.leave();
+  if(ST.g&&ST.g.quit)ST.g.quit();if(ST.g&&ST.g.leave)ST.g.leave();
   S.w=w;root.dataset.w=w;ST.g=GAMES[w];fit();toMenu();if(hash){const s=$('stage');s.classList.remove('sw');void s.offsetWidth;s.classList.add('sw')}
   document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===w));
   $('cv').setAttribute('aria-label',{bf:'Spielfeld „Stellung halten“',fn:'Spielfeld „Letzte Insel“',mc:'Spielfeld „Tiefbau“'}[w]);

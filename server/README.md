@@ -1,6 +1,6 @@
 # Spielserver
 
-Der Online-Modus von „Letzte Insel“ (Fortnite) und „Tiefbau“ (Minecraft), die Konten und die Bestenliste laufen über ein kleines Programm auf einem Mac. Die Seite selbst liegt weiter auf GitHub Pages. Ist der Mac aus, sagt die Seite das an, und alleine spielen geht ganz normal weiter.
+Der Online-Modus von „Stellung halten“ (Battlefront), „Letzte Insel“ (Fortnite) und „Tiefbau“ (Minecraft), die Konten und die Bestenliste laufen über ein kleines Programm auf einem Mac. Die Seite selbst liegt weiter auf GitHub Pages. Ist der Mac aus, sagt die Seite das an, und alleine spielen geht ganz normal weiter.
 
 ```
 Seite auf GitHub Pages  →  justus-api.master3307.org (Cloudflare-Tunnel)  →  Spielserver auf dem Mac, Port 8787
@@ -19,21 +19,21 @@ Seite auf GitHub Pages  →  justus-api.master3307.org (Cloudflare-Tunnel)  → 
 
 Einmal eingerichtet, startet alles bei jeder Anmeldung am Mac von selbst und nach einem Absturz neu. Schläft der Mac, ist der Server nicht erreichbar.
 
-**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `core.js`, `fn.js`, `mc.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich die Versionsnummer `V` in `netz.js` und `raeume.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
+**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `core.js`, `bf.js`, `fn.js`, `mc.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich die Versionsnummer `V` in `netz.js` und `raeume.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
 
 ## Dateien
 
 | Datei | Aufgabe |
 |---|---|
 | `server.swift` | Das Programm: nimmt Verbindungen an, setzt die Grenzen, speichert die Welten |
-| `raeume.js` | Regeln der Online-Räume: Warteraum, Teams, Fortnite-Runden, Minecraft-Welten |
+| `raeume.js` | Regeln der Online-Räume: Warteraum, Teams, Fortnite-Runden, Minecraft-Welten, Battlefront-Trupps |
 | `konten.js` | Konten, Anmeldung, Rundenprüfung, Erfolge und Bestenliste |
 | `../erfolge.js` | Erfolge und Grenzen je Spiel, dieselbe Datei wie auf der Seite |
 | `umgebung.js` | Ersetzt im Server, was die Spiele sonst vom Browser bekommen |
 | `server.sb`, `tunnel.sb` | Abschottung der beiden Programme durch macOS |
 | `einrichten.sh` | Baut, installiert, startet und entfernt alles |
 
-Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten und `konten.json` liegen in `daten`, dazu je Wochentag eine Sicherung), die Protokolle liegen in `~/Library/Logs/WasJustusZockt`.
+Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten, `konten.json` und `laufzeit.json` liegen in `daten`, dazu je Wochentag eine Sicherung), die Protokolle liegen in `~/Library/Logs/WasJustusZockt`.
 
 ## Konten und Bestenliste
 
@@ -43,13 +43,16 @@ Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten
 - Gegen Durchprobieren: Nach 5 falschen Passwörtern ist das Konto eine Minute gesperrt, danach immer länger, bis 15 Minuten. Je Anschluss gibt es nur wenige Anmeldeversuche und höchstens 3 neue Konten pro Stunde. Unbekannte Namen brauchen genauso lange wie falsche Passwörter.
 - Passwörter rechnet der Server auf einer eigenen Reihe, höchstens 2 zugleich. Kommen sehr viele auf einmal, bekommt der Rest „später nochmal“, das Spiel läuft weiter.
 - Runden allein im Browser kann der Server nicht nachrechnen. Er prüft, ob sie in der echten Zeit seit dem Rundenstart überhaupt möglich sind, und verwirft alles andere. Online-Runden zählt der Server selbst.
-- Die Bestenliste wird alle 5 Minuten neu berechnet und zeigt je Wert die besten 50. Wer möchte, blendet sich im Profil aus. Ein gelöschtes Konto ist sofort überall weg.
+- Der Tages-Einsatz in Battlefront hat eigene Rundenscheine, die nur für den Tag gelten, an dem sie ausgestellt wurden (deutsche Zeit, eine halbe Stunde Nachspielzeit nach 0 Uhr). Was an einem Tag höchstens geht, rechnet der Server aus denselben Wellen nach.
+- Tages-Serie: Sie wächst, wer jeden Tag mindestens bis Welle 2 kommt. Ein verpasster Tag beendet sie. Ausnahme sind Ruhetage, an denen der Server weniger als 6 Stunden lief, weil dann niemand eine Runde eintragen konnte. Dafür merkt sich der Server in `laufzeit.json` nur, wie lange er an jedem Tag lief.
+- Die Bestenliste wird alle 5 Minuten neu berechnet und zeigt je Wert die besten 50. Nach einer Tagesrunde kommt die Tagesliste schon nach 30 Sekunden. Wer möchte, blendet sich im Profil aus. Ein gelöschtes Konto ist sofort überall weg.
 - Protokolliert werden nie Passwörter, Schlüssel oder Inhalte von Anfragen.
 
 ## Sicherheit
 
 - Der Server hört nur auf `127.0.0.1`. Von außen geht es allein durch den Tunnel, im Router ist nichts offen.
 - Er nimmt nur Verbindungen und Kontoanfragen von der echten Seite an, höchstens 80 insgesamt und 12 je Internetanschluss. Zu große, zu viele oder unsinnige Nachrichten beenden die Verbindung. Kontoanfragen dürfen höchstens 4 KB groß sein.
-- Treffer, Beute und Sturm entscheidet der Server, nicht der Browser.
+- Treffer, Beute und Sturm entscheidet der Server, nicht der Browser. Im Battlefront-Koop rechnet er die ganze Schlacht; die Browser zeigen nur an und sagen ihre Schüsse voraus.
+- Einem Battlefront-Trupp tritt nur bei, wer den vierstelligen Code kennt, außer der Gründer zeigt den Trupp in der Halle. Falsche Codes bremsen das Raten stark, und die Halle zeigt keine Namen.
 - macOS schottet beide Programme ab: Der Server sieht nur seinen eigenen Ordner und kommt nicht ins Internet. Der Tunnel erreicht auf dem Mac nur den Spielserver.
 - Der Tunnel-Schlüssel gehört **nie** in dieses Repository. Er liegt nur auf dem Mac in einer Datei, die sonst kein Benutzer lesen darf.

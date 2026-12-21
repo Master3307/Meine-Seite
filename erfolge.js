@@ -6,18 +6,49 @@ const SPIEL={bf:'Battlefront 2',fn:'Fortnite',mc:'Minecraft'},STUFE=['','Leicht'
 const zahl=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):a;
 const add=(s,k,v)=>{s[k]=(s[k]||0)+v},max=(s,k,v)=>{s[k]=Math.max(s[k]||0,v)},min=(s,k,v)=>{if(v>0)s[k]=s[k]?Math.min(s[k],v):v};
 
+/* Der Tag in Deutschland, von Hand gerechnet, damit Seite und Server gleich zählen. Sommerzeit gilt vom letzten Sonntag im März
+   bis zum letzten Sonntag im Oktober, jeweils ab 1 Uhr Weltzeit. Tage als Zahl: Tage seit dem 1. Januar 1970. */
+const TAG=864e5;
+function sommer(ms){const y=new Date(ms).getUTCFullYear(),ls=m=>{const t=Date.UTC(y,m+1,0,1);return t-new Date(t).getUTCDay()*TAG};return ms>=ls(2)&&ms<ls(9)}
+const off=ms=>sommer(ms)?72e5:36e5,tag=ms=>new Date(ms+off(ms)).toISOString().slice(0,10);
+const nr=d=>{if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return 0;const v=Date.parse(d);return Number.isFinite(v)?Math.round(v/TAG):0};
+/* Wann der Tag d endet (0 Uhr danach), und wie lange es von ms bis 0 Uhr ist */
+const bis=d=>{const u=Date.parse(d)+TAG;return u-off(u-72e5)},rest=ms=>bis(tag(ms))-ms;
+/* Liegen zwischen den Tagen a und b nur Ruhetage? frei: Menge der Ruhetage (Tage, an denen der Server kaum lief) */
+const luecke=(a,b,f)=>{for(let d=a+1;d<b;d++)if(!(f&&f.has(d)))return false;return true};
+/* Serie, wie sie heute gilt: noch offen, wenn sie gestern (oder vor lauter Ruhetagen) zuletzt gewachsen ist */
+const wirksam=(s,c)=>!s.serieTag?0:s.serieTag>=c.heute-1||luecke(s.serieTag,c.heute,c.frei)?s.serie||0:0;
+
 /* Je Spiel: welche Werte eine Runde hat (mit Obergrenzen), wie sie in die Summen eingeht,
    was für die Bestenliste zählt und welche Erfolge es gibt.
    pruefe(r,sek): nimmt nur Werte an, die in sek Sekunden echter Zeit überhaupt möglich sind. */
 const SPIELE={
   bf:{
-    pruefe(r,sek){
-      const zeit=zahl(r.zeit,0,7200);if(zeit<5||zeit>sek+15)return null;
-      const x={zeit,lv:zahl(r.lv,0,2),welle:zahl(r.welle,1,250),punkte:zahl(r.punkte,0,3e6),abschuesse:zahl(r.abschuesse,0,20000),schuesse:zahl(r.schuesse,0,200000),treffer:zahl(r.treffer,0,200000),traeger:zahl(r.traeger,0,60)};
-      if(x.welle>zeit/5+2||x.abschuesse>zeit*5+20||x.punkte>zeit*900+5000||x.schuesse>zeit*20+60||x.treffer>x.schuesse||x.traeger>x.welle/5+1)return null;return x},
-    summe(s,r){add(s,'runden',1);add(s,'zeit',r.zeit);max(s,'punkte',r.punkte);max(s,'welle',r.welle);add(s,'abschuesse',r.abschuesse);add(s,'schuesse',r.schuesse);add(s,'treffer',r.treffer);add(s,'traeger',r.traeger);if(r.lv===2)max(s,'welleElite',r.welle)},
-    zeige:[['runden','Runden'],['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse'],['traeger','Träger zerstört'],['quote','Trefferquote']],
-    rang:[['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse']],
+    /* c gibt es nur auf dem Server: tag (Tag des Rundenscheins), jetzt (Uhr des Servers), grenze(tag) (was an dem Tag höchstens geht), koop (Runde im Koop, vom Server gezählt).
+       Ohne c (im Browser) glaubt die Seite sich selbst. Ein Tages-Einsatz, der eine Prüfung nicht besteht, zählt als normale Runde. */
+    pruefe(r,sek,c){
+      const zeit=zahl(r.zeit,0,7200);if(zeit<5||zeit>sek+15)return null;const lv=zahl(r.lv,0,2),m=[1,1.5,2][lv];
+      const x={zeit,lv,welle:zahl(r.welle,1,250),punkte:zahl(r.punkte,0,2e7),abschuesse:zahl(r.abschuesse,0,40000),schuesse:zahl(r.schuesse,0,400000),treffer:zahl(r.treffer,0,400000),traeger:zahl(r.traeger,0,30),kreuzer:zahl(r.kreuzer,0,30),
+        rail:zahl(r.rail,0,60),kapseln:zahl(r.kapseln,0,5000),unb:zahl(r.unb,0,250),gatling:r.gatling?1:0,koop:(c?c.koop:r.koop)?1:0,tages:0,fertig:0};
+      if(x.welle>zeit/5+2||x.abschuesse>zeit*5+20||x.punkte>zeit*1300*m+10000||x.schuesse>zeit*45+200||x.treffer>x.schuesse||x.traeger>Math.floor((x.welle+5)/10)+1||x.kreuzer>Math.floor(x.welle/10)+1
+        ||x.kapseln>x.abschuesse+5||x.unb>x.welle||x.rail>x.abschuesse+5)return null;
+      const t=typeof r.tag==='string'&&nr(r.tag)?r.tag:null,fe=r.fertig&&x.welle===10?1:0;
+      if(r.tages&&t&&lv===1&&x.welle<=10&&!x.koop){let ok=true;
+        if(c){ok=c.tag===t&&c.jetzt<=bis(t)+18e5;if(ok&&c.grenze){const G=c.grenze(t);ok=!!G&&x.zeit>=G.Z[fe?11:x.welle]&&x.punkte<=G.P[x.welle]+5*x.treffer}}
+        if(ok){x.tages=1;x.tag=t;x.fertig=fe}}
+      return x},
+    /* c.frei: Ruhetage des Servers, die eine Serie nicht beenden (nur auf dem Server bekannt) */
+    summe(s,r,c){
+      if(s.bosse===undefined&&s.traeger)s.bosse=s.traeger+(s.kreuzer||0); // ältere Konten kannten nur Träger
+      add(s,'runden',1);add(s,'zeit',r.zeit);
+      if(r.koop){add(s,'koop',1);max(s,'koopWelle',r.welle);max(s,'koopPunkte',r.punkte)}else{max(s,'punkte',r.punkte);max(s,'welle',r.welle);if(r.lv===2)max(s,'welleElite',r.welle)}
+      add(s,'abschuesse',r.abschuesse);add(s,'schuesse',r.schuesse);add(s,'treffer',r.treffer);add(s,'traeger',r.traeger||0);add(s,'kreuzer',r.kreuzer||0);add(s,'bosse',(r.traeger||0)+(r.kreuzer||0));
+      max(s,'rail',r.rail||0);add(s,'kapseln',r.kapseln||0);add(s,'unberuehrt',r.unb||0);max(s,'unberuehrtRunde',r.unb||0);if(r.gatling)add(s,'gatling',1);
+      if(r.tages){const d=nr(r.tag);if(!d)return;add(s,'tages',1);if(r.fertig){add(s,'tagesFertig',1);if(d>(s.tagF||0))s.tagF=d}
+        if(!s.tagD||d>s.tagD){s.tagD=d;s.tagP=r.punkte}else if(d===s.tagD)max(s,'tagP',r.punkte);
+        if(r.welle>=2&&(!s.serieTag||d>s.serieTag)){s.serie=s.serieTag&&luecke(s.serieTag,d,c&&c.frei)?(s.serie||0)+1:1;s.serieTag=d;max(s,'serieMax',s.serie)}}},
+    zeige:[['runden','Runden'],['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse'],['bosse','Bosse zerstört'],['serie','Tages-Serie'],['koop','Koop-Runden'],['quote','Trefferquote']],
+    rang:[['heute','Tages-Einsatz'],['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse'],['serie','Tages-Serie']],
     liste:[
       ['b1','Erster Einsatz','Spiel eine Runde „Stellung halten“.',1,['runden',1]],
       ['b2','Warmgeschossen','Schaffe 50 Abschüsse.',1,['abschuesse',50]],
@@ -29,11 +60,23 @@ const SPIELE={
       ['b8','Zehntausend','Hol 10.000 Punkte in einer Runde.',2,['punkte',10000]],
       ['b9','Stammgast','Spiel 25 Runden.',2,['runden',25]],
       ['b10','Fünfhundert','Schaffe 500 Abschüsse.',2,['abschuesse',500]],
-      ['b11','Flottenschreck','Zerstöre 10 Träger.',3,['traeger',10]],
+      ['b11','Flottenschreck','Zerstöre 10 Bosse.',3,['bosse',10]],
       ['b12','Zwanzig Wellen','Erreiche Welle 20.',3,['welle',20]],
       ['b13','Elite-Verteidigung','Erreiche Welle 10 auf der Stufe Elite.',3,['welleElite',10]],
       ['b14','Rekordjagd','Hol 50.000 Punkte in einer Runde.',3,['punkte',50000]],
-      ['b15','Dauerfeuer','Schaffe 2.500 Abschüsse.',3,['abschuesse',2500]]]},
+      ['b15','Dauerfeuer','Schaffe 2.500 Abschüsse.',3,['abschuesse',2500]],
+      ['b16','Tagesdienst','Spiel einen Tages-Einsatz.',1,['tages',1]],
+      ['b17','Unberührt','Überstehe eine Welle ohne Treffer am Schild.',1,['unberuehrt',1]],
+      ['b18','Sammler','Sammle 10 Kapseln.',1,['kapseln',10]],
+      ['b19','Gemeinsam stark','Spiel eine Runde im Koop.',1,['koop',1]],
+      ['b20','Drei Tage am Stück','Bring deine Tages-Serie auf 3 Tage.',2,['serieMax',3]],
+      ['b21','Tagesziel','Halte alle 10 Wellen eines Tages-Einsatzes.',2,['tagesFertig',1]],
+      ['b22','Durchschlag','Triff mit einem Railgun-Schuss 3 Gegner.',2,['rail',3]],
+      ['b23','Kreuzerknacker','Zerstöre einen Schlachtkreuzer.',2,['kreuzer',1]],
+      ['b24','Gatling','Bau dir die Gatling.',2,['gatling',1]],
+      ['b25','Eingespielt','Erreiche im Koop Welle 10.',2,['koopWelle',10]],
+      ['b26','Eine Woche Dienst','Bring deine Tages-Serie auf 7 Tage.',3,['serieMax',7]],
+      ['b27','Unantastbar','Überstehe 8 Wellen einer Runde ohne Treffer am Schild.',3,['unberuehrtRunde',8]]]},
   fn:{
     pruefe(r,sek){
       const zeit=zahl(r.zeit,0,1800);if(zeit<5||zeit>sek+15)return null;
@@ -93,7 +136,11 @@ const SPIELE={
 function neue(spiel,s,r,hat){const L=SPIELE[spiel].liste,n=[];for(const[id,,, ,z,f]of L){if(hat&&hat[id])continue;if(z?(s[z[0]]||0)>=z[1]:f&&f(r,s))n.push(id)}return n}
 /* Fortschritt eines Erfolgs als [jetzt, Ziel], wenn er an einer Summe hängt */
 function stand(spiel,id,s){const e=SPIELE[spiel].liste.find(e=>e[0]===id);if(!e||!e[4])return null;return[Math.min(s[e[4][0]]||0,e[4][1]),e[4][1]]}
-/* Wert für Bestenliste und Profil; Trefferquote ist ausgerechnet */
-function wert(spiel,k,s){if(k==='quote')return s.schuesse?Math.round(s.treffer/s.schuesse*100):0;return s[k]||0}
-return{SPIEL,STUFE,SPIELE,neue,stand,wert}})();
+/* Wert für Bestenliste und Profil; Trefferquote ist ausgerechnet. c: {heute: Tag als Zahl, frei: Ruhetage} für Tages-Einsatz und Serie */
+function wert(spiel,k,s,c){
+  if(k==='quote')return s.schuesse?Math.round(s.treffer/s.schuesse*100):0;
+  if(spiel==='bf'&&k==='heute')return c&&s.tagD===c.heute?s.tagP||0:0;
+  if(spiel==='bf'&&k==='serie')return c?wirksam(s,c):s.serie||0;
+  return s[k]||0}
+return{SPIEL,STUFE,SPIELE,neue,stand,wert,tag,nr,bis,rest,luecke}})();
 if(typeof window!=='undefined')window.ERFOLGE=ERFOLGE;

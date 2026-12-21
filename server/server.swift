@@ -197,7 +197,7 @@ final class Server {
         wirt.setObject(vergleich, forKeyedSubscript: "gleich" as NSString)
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
-        for name in ["umgebung.js", "core.js", "fn.js", "mc.js", "erfolge.js", "raeume.js", "konten.js"] {
+        for name in ["umgebung.js", "core.js", "fn.js", "mc.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {
                 log("\(name) fehlt im Programmordner")
@@ -469,7 +469,7 @@ final class Server {
             l.spielt = true
             l.zuletzt = sekunden()
             l.draht.send(content: Data("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(summe)\r\n\r\n".utf8), completion: .contentProcessed { _ in })
-            ruf("rein", [l.nr])
+            ruf("rein", [l.nr, l.anschluss])
             if !l.puffer.isEmpty { rahmen(l) }
         } else if weg == "/status" {
             antworte(l, "200 OK", ruf("status")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)

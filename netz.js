@@ -33,8 +33,8 @@ async function frage(){
   let d=null;try{const c=new AbortController(),z=setTimeout(()=>c.abort(),6000),r=await fetch(adr+'/status',{cache:'no-store',signal:c.signal});clearTimeout(z);if(r.ok)d=await r.json()}catch(_){}
   stand=d;zeige();if($('nzS'))frag=setTimeout(frage,d?15000:20000)}
 function zeige(){
-  const e=$('nzS');if(!e)return;const n=stand&&stand[e.dataset.spiel]||0,b=$('menu').querySelector('[data-act=online]');if(b)b.disabled=stand===null;
-  e.className='nzs'+(stand?' an':stand===null?' aus':'');put('nzS',stand?'Server ist an, '+(n?n===1?'einer spielt gerade':n+' spielen gerade':'noch ist keiner da'):stand===null?'Server ist aus. Er läuft nur, wenn der PC von Justus an ist.':'Server wird gesucht …')}
+  const e=$('nzS');if(!e)return;const sp=e.dataset.spiel,alt=!!stand&&!(sp in stand),n=stand&&stand[sp]||0,b=$('menu').querySelector('[data-act=online]');if(b)b.disabled=stand===null||alt; // alt: der Server kennt das Spiel noch nicht
+  e.className='nzs'+(stand&&!alt?' an':stand===null||alt?' aus':'');put('nzS',alt?'Der Server ist an, kennt dieses Spiel aber noch nicht. Er braucht erst ein Update.':stand?'Server ist an, '+(n?n===1?'einer spielt gerade':n+' spielen gerade':'noch ist keiner da'):stand===null?'Server ist aus. Er läuft nur, wenn der PC von Justus an ist.':'Server wird gesucht …')}
 /* Knopf und Statuszeile fürs Menü */
 const knopf=spiel=>{setTimeout(()=>{zeige();frage()},0);return`<div class="nzk"><button class="btn alt" data-act="online">Online spielen</button><p id="nzS" class="nzs" data-spiel="${spiel}" role="status"></p></div>`};
 
@@ -44,7 +44,7 @@ function name(spiel,meldung){
   setMode('menu');menu(`<div class="box small nz"><h2>Online spielen</h2>${meldung?`<p class="nzm" role="alert">${esc(meldung)}</p>`:''}${k?`<p class="nzh">Du spielst als <b>${esc(k)}</b>. Deine Runden zählen für dein Konto und die Bestenliste.</p>`:`<label for="nzN">Dein Spitzname</label><input id="nzN" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="go" value="${esc(S.name||'')}"><p class="nzh">Alle sehen ihn. Nimm nicht deinen echten Namen. Mit Konto zählen deine Runden auch für die Bestenliste.</p>`}<div class="stack">${spiel==='mc'?'<button class="btn" data-act="nz-los" data-w="u">Überleben</button><button class="btn" data-act="nz-los" data-w="k">Kreativ</button>':'<button class="btn" data-act="nz-los">Verbinden</button>'}<button class="btn alt" data-act="menu">Zurück</button></div></div>`);
   const i=$('nzN');if(!i)return;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('menu').querySelector('[data-act=nz-los]').click()}};if(!ST.touch)i.focus({preventScroll:true})}
 const warte=m=>{setMode('menu');menu(`<div class="box small nz"><h2>${esc(m)}</h2><div class="stack"><button class="btn alt" data-act="menu">Abbrechen</button></div></div>`)};
-const GRUND={4000:'Seite und Server passen gerade nicht zusammen. Lade die Seite neu.',4001:'Du warst lange weg und wurdest abgemeldet.',4002:'Gerade ist alles voll. Versuch es gleich noch einmal.',1008:'Das waren zu viele Nachrichten auf einmal. Verbinde dich neu.'};
+const GRUND={4000:'Seite und Server passen gerade nicht zusammen. Lade die Seite neu.',4001:'Du warst lange weg und wurdest abgemeldet.',4002:'Gerade ist alles voll. Versuch es gleich noch einmal.',4003:'Der Server kennt dieses Spiel noch nicht. Er braucht erst ein Update.',4004:'Die Koop-Runde ist schon vorbei.',1008:'Das waren zu viele Nachrichten auf einmal. Verbinde dich neu.'};
 function getrennt(spiel,code){ST.g.leave();$('hud').innerHTML='';setMode('menu');ST.g.idleInit();name(spiel,GRUND[code]||'Keine Verbindung zum Server. Vielleicht ist der PC von Justus gerade aus.')}
 /* Klicks aus den Online-Menüs. los(welt) verbindet das Spiel. */
 function act(spiel,a,el,los){

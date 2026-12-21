@@ -6,9 +6,9 @@
    Anmeldeschlüssel liegen nur als SHA-256 vor: Wer die Datei liest, kann sich damit nicht anmelden. */
 const konten=(()=>{
 const E=ERFOLGE,DATEI='konten',MAXK=3000,TAGE=30,SITZ=5,RUNDE=300,ITER=600000,SP=Object.keys(E.SPIELE);
-const jetzt=()=>Date.now(),tag=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},uhr=()=>wirt.zeit()/1000;
-const K=new Map(),N=new Map(),T=new Map(),TICK=new Map(),warte=new Map(),fehl=new Map(),ips=new Map(),proK=new Map();
-let schmutz=false,gesichert=0,sicherTag='',snap='{}',snapT=-1e9,platz={},hz=0;
+const jetzt=()=>Date.now(),tag=()=>E.tag(jetzt()),uhr=()=>wirt.zeit()/1000; // Tage zählen nach deutscher Zeit, auf jedem Rechner gleich
+const K=new Map(),N=new Map(),T=new Map(),TICK=new Map(),warte=new Map(),fehl=new Map(),ips=new Map(),proK=new Map(),GR=new Map();
+let schmutz=false,gesichert=0,sicherTag='',snap='{}',snapT=-1e9,snapTag='',bald=0,platz={},hz=0,AUF={},aufT=uhr(),seite=false,seiteT=-1e9;
 
 /* Vorrat: kurze Schübe gehen, auf Dauer nur eine feste Menge */
 const vorrat=(max,proS)=>({v:max,t:uhr(),auf(){const j=uhr();this.v=Math.min(max,this.v+(j-this.t)*proS);this.t=j},kann(n=1){this.auf();return this.v>=n},nimm(n=1){this.auf();if(this.v<n)return false;this.v-=n;return true}});
@@ -21,11 +21,26 @@ function laden(){
   if(roh){try{d=JSON.parse(roh)}catch(e){wirt.log('konten.json ist unlesbar, sie bleibt als konten-kaputt liegen, ich nehme die letzte Sicherung');wirt.speichere('konten-kaputt',roh)}}
   if(!d)for(const w of['so','mo','di','mi','do','fr','sa'].map(x=>DATEI+'-'+x)){const r=wirt.lade(w);if(!r)continue;try{const x=JSON.parse(r);if(x&&Array.isArray(x.k)&&(!d||x.zeit>d.zeit))d=x}catch(e){}}
   if(d&&Array.isArray(d.k))for(const k of d.k){if(!k||typeof k.id!=='string'||!k.nk)continue;k.t=(k.t||[]).filter(s=>s[1]>jetzt());k.w=k.w||{};k.e=k.e||{};K.set(k.id,k);N.set(k.nk,k);for(const s of k.t)T.set(s[0],k)}
-  wirt.log(`Konten geladen: ${K.size}`)}
+  wirt.log(`Konten geladen: ${K.size}`);ladeSeite()}
 function speichern(){
   if(!schmutz)return;const s=JSON.stringify({v:1,zeit:jetzt(),k:[...K.values()]});
   if(wirt.speichere(DATEI,s)){schmutz=false;gesichert=uhr();if(sicherTag!==tag()){sicherTag=tag();wirt.speichere(DATEI+'-'+['so','mo','di','mi','do','fr','sa'][new Date().getDay()],s)}} // für jeden Wochentag eine Sicherung
   else wirt.log('Konten ließen sich nicht speichern')}
+
+/* Laufzeit des Servers je Tag und offene Rundenscheine liegen in einer eigenen kleinen Datei.
+   Ein Tag, an dem der Server weniger als 6 Stunden lief, ist ein Ruhetag: Er beendet keine Tages-Serie.
+   Rundenscheine überstehen so einen Neustart; gespeichert ist nur ihr SHA-256, damit kann niemand eine Runde melden. */
+const SEITE='laufzeit',RUHE=6*3600;
+function ladeSeite(){
+  const roh=wirt.lade(SEITE);if(!roh)return;let d=null;try{d=JSON.parse(roh)}catch(e){wirt.log('laufzeit.json ist unlesbar, ich fange neu an');return}
+  if(d&&d.auf&&typeof d.auf==='object')for(const k in d.auf){const n=+k,v=+d.auf[k];if(Number.isInteger(n)&&Number.isFinite(v)&&v>=0)AUF[n]=Math.min(v,90000)}
+  if(d&&Array.isArray(d.tick))for(const e of d.tick){const x=Array.isArray(e)&&e[1];if(typeof e[0]==='string'&&x&&K.has(x.k)&&SP.includes(x.s)&&Number.isFinite(x.w)&&jetzt()-x.w<4*3600e3)
+    TICK.set(e[0],{k:x.k,s:x.s,w:x.w,tag:typeof x.tag==='string'&&E.nr(x.tag)?x.tag:null})}}
+function speichereSeite(){const h=E.nr(tag());for(const k in AUF)if(+k<h-60)delete AUF[k];
+  if(wirt.speichere(SEITE,JSON.stringify({auf:AUF,tick:[...TICK].slice(-2500)}))){seite=false;seiteT=uhr()}}
+const frei=()=>{const h=E.nr(tag()),f=[];for(let d=h-40;d<h;d++)if((AUF[d]||0)<RUHE)f.push(d);return f};
+/* Was an einem Tag im Tages-Einsatz höchstens geht; rechnet bf.js aus denselben Wellen wie im Browser */
+function grenze(t){if(!GR.has(t)){if(GR.size>=4)GR.delete(GR.keys().next().value);let G=null;try{G=GAMES.bf.regeln.grenze(t)}catch(e){wirt.log('Tagesgrenze ging nicht: '+e)}GR.set(t,G)}return GR.get(t)}
 
 /* ---------- Prüfen, was ankommt ---------- */
 const VERBOTEN=['admin','moderator','support','system','offiziell','nazi','hitler','fick','fuck','hure','nigg','neger','schlampe','wichser','fotze','kanake','spast','vergewalt'];
@@ -57,9 +72,9 @@ function wer(t){
 const neueId=()=>{let id;do id='k'+wirt.zufall(9);while(K.has(id));return id};
 const profil=k=>({n:k.n,seit:k.seit,sicht:k.sicht,w:k.w,e:k.e,rang:meinPlatz(k),stand:snapT>0?new Date(jetzt()-(uhr()-snapT)*1000).toISOString():null});
 function meinPlatz(k){const o={};for(const s of SP){const p=platz[s];if(!p)continue;o[s]={};for(const key in p){const x=p[key].get(k.id);if(x)o[s][key]=x}}return o}
-function eintragen(k,s,r){const w=k.w[s]=k.w[s]||{};E.SPIELE[s].summe(w,r);const e=k.e[s]=k.e[s]||{},n=E.neue(s,w,r,e);for(const id of n)e[id]=tag();schmutz=true;return n}
+function eintragen(k,s,r){const w=k.w[s]=k.w[s]||{};E.SPIELE[s].summe(w,r,{frei:new Set(frei())});const e=k.e[s]=k.e[s]||{},n=E.neue(s,w,r,e);for(const id of n)e[id]=tag();schmutz=true;return n}
 /* Löschen heißt wirklich weg: auch aus den Sicherungen der Wochentage */
-function loesche(k){K.delete(k.id);N.delete(k.nk);for(const s of k.t)T.delete(s[0]);for(const[id,x]of TICK)if(x.k===k.id)TICK.delete(id);fehl.delete(k.id);proK.delete(k.id);schmutz=true;speichern();bestenliste();
+function loesche(k){K.delete(k.id);N.delete(k.nk);for(const s of k.t)T.delete(s[0]);for(const[id,x]of TICK)if(x.k===k.id)TICK.delete(id);fehl.delete(k.id);proK.delete(k.id);schmutz=true;speichern();speichereSeite();bestenliste();
   for(const w of['so','mo','di','mi','do','fr','sa','kaputt'].map(x=>DATEI+'-'+x)){const r=wirt.lade(w);if(!r||!r.includes(k.id))continue;try{const d=JSON.parse(r);d.k=d.k.filter(x=>x&&x.id!==k.id);wirt.speichere(w,JSON.stringify(d))}catch(e){wirt.speichere(w,'{"v":1,"k":[]}')}}}
 /* Altes Passwort prüfen, mit derselben Sperre wie beim Anmelden */
 function bestaetige(nr,k,p,a,weiter){
@@ -99,20 +114,23 @@ const TUN={
   los(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const s=spiel(m.s);if(!s)return aus(nr,400,{f:'Unbekanntes Spiel'});
     if(!jeKonto(k).lauf.nimm())return aus(nr,429,{f:'Sehr viele Runden gerade. Diese zählt nicht.'});
     const offen=[...TICK].filter(([,x])=>x.k===k.id);if(offen.length>=6)TICK.delete(offen[0][0]);if(TICK.size>5000)TICK.delete(TICK.keys().next().value);
-    const id=wirt.zufall(12);TICK.set(id,{k:k.id,s,t0:uhr()});aus(nr,200,{k:id})},
-  lauf(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const x=typeof m.k==='string'&&TICK.get(m.k);
-    if(!x||x.k!==k.id||x.s!==m.s)return aus(nr,409,{f:'Diese Runde kennt der Server nicht. Sie zählt nur bei dir.'});TICK.delete(m.k);
-    const r=m.r&&typeof m.r==='object'?E.SPIELE[x.s].pruefe(m.r,uhr()-x.t0):null;if(!r)return aus(nr,422,{f:'Diese Runde sieht nicht echt aus und zählt nicht.'});
-    const neu=eintragen(k,x.s,r);aus(nr,200,{w:k.w[x.s],e:k.e[x.s],neu})}};
+    const id=wirt.zufall(12),tg=m.tages&&s==='bf'?tag():null;TICK.set(wirt.sha(id),{k:k.id,s,w:jetzt(),tag:tg});seite=true;aus(nr,200,tg?{k:id,tag:tg}:{k:id})}, // Tages-Einsatz: der Schein merkt sich den Tag
+  lauf(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const h=typeof m.k==='string'&&m.k.length<=40?wirt.sha(m.k):'',x=h&&TICK.get(h);
+    if(!x||x.k!==k.id||x.s!==m.s)return aus(nr,409,{f:'Diese Runde kennt der Server nicht. Sie zählt nur bei dir.'});TICK.delete(h);seite=true;
+    const c=x.s==='bf'?{tag:x.tag,jetzt:jetzt(),grenze,koop:0}:undefined;
+    const r=m.r&&typeof m.r==='object'?E.SPIELE[x.s].pruefe(m.r,(jetzt()-x.w)/1000,c):null;if(!r)return aus(nr,422,{f:'Diese Runde sieht nicht echt aus und zählt nicht.'});
+    const neu=eintragen(k,x.s,r);if(r.tages&&r.tag===tag()&&!bald)bald=uhr()+30; // die Tages-Bestenliste kommt etwas früher als sonst
+    aus(nr,200,{w:k.w[x.s],e:k.e[x.s],neu})}};
 
 /* ---------- Bestenliste: alle fünf Minuten neu, nur sichtbare Konten ---------- */
 function bestenliste(){
-  const o={stand:new Date().toISOString(),alle:RUNDE,spiele:{}};platz={};
+  const h=tag(),f=frei(),c={heute:E.nr(h),frei:new Set(f)};
+  const o={stand:new Date().toISOString(),alle:RUNDE,tag:h,frei:f,spiele:{}};platz={};
   for(const s of SP){const sp=E.SPIELE[s],mit=[...K.values()].filter(k=>k.sicht&&k.w[s]),L={},P={};
-    for(const[key,,klein]of sp.rang){const v=mit.map(k=>[k,E.wert(s,key,k.w[s])]).filter(x=>x[1]>0).sort((a,b)=>(klein?a[1]-b[1]:b[1]-a[1])||a[0].nk.localeCompare(b[0].nk));
+    for(const[key,,klein]of sp.rang){const v=mit.map(k=>[k,E.wert(s,key,k.w[s],c)]).filter(x=>x[1]>0).sort((a,b)=>(klein?a[1]-b[1]:b[1]-a[1])||a[0].nk.localeCompare(b[0].nk));
       const m=new Map();let p=0,vor=null;v.forEach(([k,x],i)=>{if(x!==vor){p=i+1;vor=x}m.set(k.id,p)});P[key]=m;L[key]=v.slice(0,50).map(([k,x])=>[m.get(k.id),k.n,x])}
     o.spiele[s]={n:mit.length,l:L};platz[s]=P}
-  snap=JSON.stringify(o);snapT=uhr()}
+  snap=JSON.stringify(o);snapT=uhr();snapTag=h}
 
 /* ---------- Anschluss an den Spielserver ---------- */
 laden();bestenliste();
@@ -123,10 +141,11 @@ dienst.konto=(nr,text,a)=>{
   if(!b.alle.nimm())return aus(nr,429,{f:'Zu viele Anfragen. Warte kurz.'});
   try{TUN[m.a](nr,m,b)}catch(e){wirt.log('Fehler in konten.js: '+e+' '+String(e.stack).slice(0,300));aus(nr,500,{f:'Da ging etwas schief'})}};
 dienst.kontoFertig=(id,h)=>{const w=warte.get(id);if(!w)return;warte.delete(id);try{w.f(typeof h==='string'?h:null)}catch(e){wirt.log('Fehler in konten.js: '+e+' '+String(e.stack).slice(0,300))}};
-dienst.rangliste=()=>snap;
-dienst.pflege=()=>{alt.pflege();const j=uhr();
-  if(j-snapT>=RUNDE)bestenliste();if(schmutz&&j-gesichert>10)speichern();
-  for(const[id,x]of TICK)if(j-x.t0>4*3600)TICK.delete(id);for(const[a,b]of ips)if(j-b.zuletzt>3600)ips.delete(a);for(const[id,f]of fehl)if(f.bis<j-3600)fehl.delete(id);for(const[id,w]of warte)if(j-w.t>60)warte.delete(id)};
-dienst.ende=()=>{alt.ende();speichern()};
+dienst.rangliste=()=>snap.length>2?snap.slice(0,-1)+',"jetzt":'+jetzt()+'}':'{"jetzt":'+jetzt()+'}'; // die Uhr des Servers, damit alle denselben Tag haben
+dienst.pflege=()=>{alt.pflege();const j=uhr(),d=E.nr(tag());AUF[d]=(AUF[d]||0)+Math.max(0,Math.min(30,j-aufT));aufT=j; // Schlaf des Mac zählt nicht als Laufzeit
+  if(j-snapT>=RUNDE||tag()!==snapTag||bald&&j>=bald){bald=0;bestenliste()}if(schmutz&&j-gesichert>10)speichern();if(seite&&j-seiteT>5||j-seiteT>300)speichereSeite();
+  for(const[id,x]of TICK)if(jetzt()-x.w>4*3600e3){TICK.delete(id);seite=true}for(const[a,b]of ips)if(j-b.zuletzt>3600)ips.delete(a);for(const[id,f]of fehl)if(f.bis<j-3600)fehl.delete(id);for(const[id,w]of warte)if(j-w.t>60)warte.delete(id)};
+dienst.ende=()=>{alt.ende();speichern();speichereSeite()};
 /* Für raeume.js: wer hinter einem Anmeldeschlüssel steckt, und Ergebnisse, die der Server selbst gezählt hat */
-return{wer(t){const k=wer(t);return k?{id:k.id,n:k.n}:null},online(id,s,r){const k=K.get(id);if(k&&spiel(s))eintragen(k,s,r)}}})();
+return{wer(t){const k=wer(t);return k?{id:k.id,n:k.n}:null},
+  online(id,s,r){const k=K.get(id);if(!k||!spiel(s))return null;if(s==='bf'){r=E.SPIELE.bf.pruefe(r,1e9,{koop:1});if(!r)return null}return eintragen(k,s,r)}}})(); // Battlefront-Koop: auch die Zahlen des Servers gehen durch die Prüfung

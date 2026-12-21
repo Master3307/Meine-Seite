@@ -9,7 +9,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),zahl=n=>N
 const lies=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},schreib=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},datum=d=>{const t=new Date(d+'T12:00:00Z');return isNaN(t)?'':t.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})};
 const uhrzeit=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
-let ich=lies(KEY),liste=lies(LKEY),aus=false,wahl={},tick={},post=lies(PKEY)||[],form='an',meldung='',arbeit=false,toasts=[],toastT=0,naechst=0;
+let ich=lies(KEY),liste=lies(LKEY),aus=false,wahl={},tick={},post=lies(PKEY)||[],form='an',meldung='',arbeit=false,toasts=[],toastT=0,naechst=0,versatz=0;
+/* Uhr nach dem Server gestellt: für den Tag des Tages-Einsatzes zählt seine Uhr */
+const jetzt=()=>Date.now()+versatz;
 if(ich&&(typeof ich.t!=='string'||!ich.p||!ich.p.w||!ich.p.e))ich=null;
 
 /* ---------- Leitung zum Server ---------- */
@@ -22,7 +24,7 @@ async function frag(o,ms=15000){
 async function hole(){
   clearTimeout(naechst);let warte=FUENF;
   try{const c=new AbortController(),z=setTimeout(()=>c.abort(),9000),r=await fetch(adr+'/rangliste',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});clearTimeout(z);
-    const d=r.ok?await r.json():null;if(!d||!d.spiele)throw 0;const gleich=liste&&liste.stand===d.stand;liste={...d,geholt:Date.now()};schreib(LKEY,liste);aus=false;
+    const d=r.ok?await r.json():null;if(!d||!d.spiele)throw 0;if(Number.isFinite(d.jetzt)&&Math.abs(d.jetzt-Date.now())<2*864e5)versatz=d.jetzt-Date.now();const gleich=liste&&liste.stand===d.stand;liste={...d,geholt:Date.now()};schreib(LKEY,liste);aus=false;
     warte=gleich?60000:Math.min(FUENF,Math.max(20000,Date.parse(d.stand)+(d.alle||300)*1000+5000-Date.now()));
     if(ich){const a=await frag({a:'ich',t:ich.t});if(a.s===200&&ich){const alt=ich.p.e;delete a.j.ok;ich.p=a.j;schreib(KEY,ich);for(const s in a.j.e)for(const id in a.j.e[s])if(!(alt[s]&&alt[s][id]))toast(s,id)}}nachreichen()}
   catch(e){aus=true}zeige();naechst=setTimeout(()=>{naechst=0;if(!document.hidden)hole()},warte)}
@@ -44,33 +46,38 @@ async function los(art){
 
 /* ---------- Runden aus den Spielen ---------- */
 const lok=s=>{S.erf=S.erf||{};return S.erf[s]=S.erf[s]||{w:{},e:{}}};
-/* Rundenschein vom Server: damit weiß er, wie lange die Runde wirklich gedauert hat. Einer reicht, bis er benutzt ist. */
-function start(s){
-  if(!ich||!E.SPIELE[s])return;const x=tick[s];if(x&&x.v!==null&&Date.now()-x.z<3*3600e3)return;
-  const n={z:Date.now()};n.k=frag({a:'los',t:ich.t,s}).then(a=>n.v=a.s===200?a.j.k:null);tick[s]=n}
+/* Rundenschein vom Server: damit weiß er, wie lange die Runde wirklich gedauert hat. Einer reicht, bis er benutzt ist.
+   Der Tages-Einsatz hat einen eigenen Schein, der nur für den Tag gilt, an dem er ausgestellt wurde. */
+function start(s,tages){
+  if(!ich||!E.SPIELE[s])return;const key=tages?s+':t':s,x=tick[key];if(x&&x.v!==null&&Date.now()-x.z<3*3600e3&&(!tages||x.tag===E.tag(jetzt())))return;
+  const n={z:Date.now(),tag:tages?E.tag(jetzt()):null};n.k=frag(tages?{a:'los',t:ich.t,s,tages:1}:{a:'los',t:ich.t,s}).then(a=>{n.v=a.s===200?a.j.k:null;if(a.s===200&&a.j.tag)n.tag=a.j.tag;return n.v});tick[key]=n}
 function lauf(s,r){
   const sp=E.SPIELE[s];if(!sp||!r)return;const x=sp.pruefe(r,1e9),online=r.on||r.online;
   if(ich&&online)setTimeout(hole,2500); // online zählt der Server selbst, danach das Profil neu holen
   if(!x)return; // zu kurz oder kaputt: zählt hier nicht
   const L=lok(s);sp.summe(L.w,{...x,on:r.on?1:0,online:r.online?1:0});const n=E.neue(s,L.w,x,L.e),d=heute();for(const id of n)L.e[id]=d;save();if(!ich)n.forEach(id=>toast(s,id));
-  if(ich&&!online){const t=tick[s];tick[s]=null;if(t)(async()=>{const id=await t.k;if(!id){toast(null,null,'Der Server war beim Start der Runde nicht da. Sie zählt nur hier im Browser.');return}
-    const a=await frag({a:'lauf',t:ich.t,s,k:id,r});if(a.s===200){fertig(s,a.j);zeige()}else if(a.s===0){post.push({s,k:id,r,z:Date.now()});post=post.slice(-10);schreib(PKEY,post)}else if(a.s!==401)toast(null,null,a.j.f||'Diese Runde zählt nicht.')})()}
+  /* Nach einer Tagesrunde rechnet der Server die Tagesliste nach 30 s neu, darum dann früher nachladen */
+  if(ich&&!online){const key=r.tages?s+':t':s,t=tick[key];tick[key]=null;if(t)(async()=>{const id=await t.k;if(!id){toast(null,null,'Der Server war beim Start der Runde nicht da. Sie zählt nur hier im Browser.');return}
+    const a=await frag({a:'lauf',t:ich.t,s,k:id,r});if(a.s===200){fertig(s,a.j);zeige();if(r.tages)setTimeout(hole,35000)}else if(a.s===0){post.push({s,k:id,r,z:Date.now()});post=post.slice(-10);schreib(PKEY,post)}else if(a.s!==401)toast(null,null,a.j.f||'Diese Runde zählt nicht.')})()}
   zeige()}
 
 /* ---------- Anzeige ---------- */
 const mmss=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
-const wert=(s,k,w)=>{const v=E.wert(s,k,w||{});return k==='bestzeit'?v?mmss(v):'–':k==='bester'?v?zahl(v):'–':k==='quote'?v+' %':zahl(v)};
+const frei=()=>new Set(liste&&Array.isArray(liste.frei)?liste.frei:[]),kontext=()=>({heute:E.nr(E.tag(jetzt())),frei:frei()});
+const fmt=(k,v)=>k==='bestzeit'?v?mmss(v):'–':k==='bester'?v?zahl(v):'–':k==='quote'?v+' %':k==='serie'?v===1?'1 Tag':zahl(v)+' Tage':zahl(v);
+const wert=(s,k,w)=>fmt(k,E.wert(s,k,w||{},kontext()));
 function toast(s,id,text){const e=s&&E.SPIELE[s]&&E.SPIELE[s].liste.find(x=>x[0]===id);if(s&&!e)return;toasts.push(e?`<small>Erfolg geschafft</small><b>${esc(e[1])}</b>`:`<b>${esc(text)}</b>`);if(toasts.length===1)weiter()}
 function weiter(){const t=$('erfolg');if(!t||!toasts.length)return;t.innerHTML=toasts[0];t.className='erfolg in';if(/Erfolg/.test(toasts[0]))Snd.ok();clearTimeout(toastT);toastT=setTimeout(()=>{t.className='erfolg';toastT=setTimeout(()=>{toasts.shift();weiter()},350)},3400)}
 function zeigeListe(){
   const s=S.w,sp=E.SPIELE[s],k=wahl[s]||sp.rang[0][0],L=liste&&liste.spiele&&liste.spiele[s],l=L&&L.l[k]||[],mein=ich&&ich.p.sicht&&ich.p.rang&&ich.p.rang[s]&&ich.p.rang[s][k];
   put('lSpiel',E.SPIEL[s]);
   $('lWahl').innerHTML=sp.rang.map(([key,n])=>`<button type="button" data-r="${key}" aria-pressed="${key===k}">${esc(n)}</button>`).join('');
-  $('lListe').innerHTML=l.length?l.map(([p,n,v])=>`<li class="${p<=3?'p'+p:''}${ich&&n===ich.n?' ich':''}"><b>${p}.</b><span>${esc(n)}</span><em>${esc(wert(s,k,{[k]:v}))}</em></li>`).join('')
+  $('lListe').innerHTML=l.length?l.map(([p,n,v])=>`<li class="${p<=3?'p'+p:''}${ich&&n===ich.n?' ich':''}"><b>${p}.</b><span>${esc(n)}</span><em>${esc(fmt(k,v))}</em></li>`).join('')
     +(mein&&!l.some(e=>e[1]===ich.n)?`<li class="ich weit"><b>${zahl(mein)}.</b><span>${esc(ich.n)}</span><em>${esc(wert(s,k,ich.p.w[s]))}</em></li>`:'')
     :`<li class="leer">${L&&L.n?'In dieser Liste steht noch niemand. Vielleicht bist du der Erste.':liste?'Hier steht noch niemand. Erstell ein Konto und spiel eine Runde.':aus?'Der Server ist gerade aus. Sobald Justus’ PC läuft, steht hier die Bestenliste.':'Die Bestenliste lädt …'}</li>`;
   put('lStand',liste?`${aus?'Server gerade aus, letzter ':''}Stand ${uhrzeit(liste.stand)} Uhr. `:'');
-  put('lHinweis',`${!L||!L.n?'Noch niemand':L.n===1?'1 Konto':zahl(L.n)+' Konten'} in der Liste. Sie wird alle 5 Minuten neu berechnet und zeigt die besten 50.`)}
+  const tg=k==='heute'&&liste&&liste.tag?`Tages-Einsatz ${liste.tag===E.tag(jetzt())?'von heute':'vom '+datum(liste.tag)}. `:'';
+  put('lHinweis',`${tg}${!L||!L.n?'Noch niemand':L.n===1?'1 Konto':zahl(L.n)+' Konten'} in der Liste. Sie wird alle 5 Minuten neu berechnet und zeigt die besten 50.`)}
 function zeigeKonto(f){
   const s=S.w,el=$('konto');if(!el)return;const a=document.activeElement;if(!f&&a&&a.tagName==='INPUT'&&el.contains(a))return; // nicht beim Tippen neu zeichnen
   if(!ich){el.innerHTML=`<h2>${form==='neu'?'Konto erstellen':'Anmelden'}</h2><p>Mit einem Konto stehst du in der Bestenliste und siehst deine Werte im Profil. Ein Name und ein Passwort reichen.</p>
@@ -112,5 +119,5 @@ function bereit(){
   zeige(true);hole();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!naechst||!liste||Date.now()-(liste.geholt||0)>FUENF))hole()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bereit);else bereit();
-return{start,lauf,zeige,token:()=>ich?ich.t:null,name:()=>ich?ich.n:null}})();
+return{start,lauf,zeige,jetzt,frei,token:()=>ich?ich.t:null,name:()=>ich?ich.n:null,werte:s=>ich&&ich.p&&ich.p.w&&ich.p.w[s]||null}})();
 window.Konto=Konto;

@@ -91,19 +91,23 @@ function mine(c,dt){
   const K=B[b],free=g.mode==='kreativ';if(!free&&(K.s||0)>g.pick){if(!g.no||t-g.no>1.6){g.no=t;note(`${K.n}: dafür brauchst du eine ${PICK[K.s]}`)}g.br=null;return}
   if(!g.br||g.br.x!==c.x||g.br.y!==c.y)g.br={x:c.x,y:c.y,v:0};g.br.v+=dt/(free?.12:K.h/(K.s?SP[g.pick]:1+g.pick*.35));g.p.arm=.2;
   if((g.snd=(g.snd||0)-dt)<=0){g.snd=.2;Snd.noise(.06,.05,K.s?1900:800);crumbs(c.x,c.y,b,2)}
-  if(g.br.v>=1){g.br=null;set(c.x,c.y,0);crumbs(c.x,c.y,b);Snd.noise(.12,.08,K.s?1500:600);if(g.on){Netz.sag(['a',c.x,c.y,g.pick]);return} // der Server prüft und schickt die Beute
-    const d=beute(b);if(d)fund(d,c.x,c.y);
+  if(g.br.v>=1){g.br=null;set(c.x,c.y,0);crumbs(c.x,c.y,b);Snd.noise(.12,.08,K.s?1500:600);if(zs)zs.abgebaut++;if(g.on){Netz.sag(['a',c.x,c.y,g.pick]);return} // der Server prüft und schickt die Beute
+    const d=beute(b);if(d){fund(d,c.x,c.y);if(zs&&ERZ[d])zs[ERZ[d]]++}
     if(at(c.x,c.y-1)===11){set(c.x,c.y-1,0);give(11)}}}
 /* Was ein Block hergibt. Im Laub steckt manchmal ein Stamm. */
 const beute=b=>b===6?Math.random()<.06?5:0:B[b].d===undefined?b:B[b].d;
 function fund(d,x,y){if(!give(d))return;g.got[d]++;g.dirty=true;if(g.mode!=='kreativ')g.tx.push({x:x+.5,y,s:'+1 '+B[d].n,l:1})}
+/* Für Erfolge und Bestenliste: was seit der letzten Meldung passiert ist. Online zählt der Server selbst mit. */
+let zs=null;const ERZ={5:'holz',8:'kohle',9:'eisen',10:'kristall'};
+const zneu=()=>({zeit:0,abgebaut:0,gebaut:0,holz:0,kohle:0,eisen:0,kristall:0,schleim:0,tiefe:0,ziele:0,fertig:0,kreativ:g.mode==='kreativ'?1:0,online:g.on?1:0});
+function melde(){const z=zs;if(!z||!(z.abgebaut||z.gebaut||z.schleim||z.ziele||z.fertig||z.tiefe))return;zs=zneu();if(window.Konto){Konto.lauf('mc',{...z,zeit:Math.round(z.zeit)});if(!zs.online)Konto.start('mc')}}
 const passt=(x,y)=>{const b=at(x,y);return(!b||B[b].soft&&b!==11)&&y>=1&&[[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>solid(x+u,y+v))};
 function place(c){
   const s=g.inv[g.sel-1];if(!s||!passt(c.x,c.y)||!inReach(c)||zu(c))return;
   if(!B[s.b].soft&&(steht(g.p,c.x,c.y)||g.on&&[...g.leute.values()].some(p=>steht(p,c.x,c.y))))return;
-  if(g.pl===c.x+','+c.y)return;g.pl=c.x+','+c.y;set(c.x,c.y,s.b);if(g.on)Netz.sag(['s',c.x,c.y,s.b]);if(s.b===11)g.lit=true;g.built=(g.built||0)+1;take(s.b,1);g.p.arm=.2;Snd.tone(150,90,.07,'square',.06);Snd.noise(.05,.05,700)}
+  if(g.pl===c.x+','+c.y)return;g.pl=c.x+','+c.y;set(c.x,c.y,s.b);if(zs)zs.gebaut++;if(g.on)Netz.sag(['s',c.x,c.y,s.b]);if(s.b===11)g.lit=true;g.built=(g.built||0)+1;take(s.b,1);g.p.arm=.2;Snd.tone(150,90,.07,'square',.06);Snd.noise(.05,.05,700)}
 function strike(c){const x=c.x+.5,y=c.y+.5,e=g.crit.find(e=>Math.abs(e.x-x)<1&&Math.abs(e.y-.4-y)<1);if(!e||Math.hypot(e.x-g.p.x,e.y-g.p.y+1)>3.6)return false;e.hit=.12;g.p.arm=.2;Snd.tone(330,150,.1,'square',.06);
-  if(g.on){Netz.sag(['h',e.id,g.pick]);return true}if(treffer(e,g.p,g.pick)){platzt(e);fund(8,e.x-.5,e.y-1)}return true}
+  if(g.on){Netz.sag(['h',e.id,g.pick]);return true}if(treffer(e,g.p,g.pick)){platzt(e);fund(8,e.x-.5,e.y-1);if(zs)zs.schleim++}return true}
 function treffer(e,p,pk){e.hp-=1+pk;e.vx=Math.sign(e.x-p.x)*7;e.vy=-5;e.kb=.3;if(e.hp>0)return false;g.crit=g.crit.filter(q=>q!==e);return true}
 const platzt=e=>{for(let i=0;i<12;i++)g.fx.push({x:e.x,y:e.y-.4,vx:rnd(-4,4),vy:rnd(-6,0),l:.7,c:pick(['#9b5de5','#f6e27f','#5f2fa3']),s:5})};
 /* Schleimwürfel im Dunkeln. ps sind alle Spieler der Welt, online rechnet das der Server. */
@@ -123,8 +127,9 @@ function update(dt){
   if(g.on)fremde(dt);else critters(dt,[p]);for(const e of g.crit)if(Math.abs(e.x-p.x)<.66&&e.y>p.y-1.8&&e.y-.7<p.y){ouch(Math.sign(p.x-e.x)||1);break}
   for(const f of g.fx){f.l-=dt;f.vy+=18*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}g.fx=g.fx.filter(f=>f.l>0);for(const x of g.tx){x.l-=dt;x.y-=dt}g.tx=g.tx.filter(x=>x.l>0);
   cam(Math.min(1,dt*8));
-  if(g.mode!=='kreativ'){if(g.goal<GOAL.length&&GOAL[g.goal][1]()){g.goal++;Snd.ok();toast(g.goal<GOAL.length?'Ziel erreicht':'Alle Ziele geschafft!');if(g.goal===GOAL.length&&!g.on){const r=S.rec.mc=S.rec.mc&&S.rec.mc.time?S.rec.mc:{time:1e9};r.time=Math.min(r.time,Math.round(g.time));save();store();win();return}}put('mcGoal',g.goal<GOAL.length?GOAL[g.goal][0]:'Geschafft! Bau, was du willst.')}else put('mcGoal','Kreativmodus: alles da, du kannst fliegen.');
-  put('mcDep',Math.max(0,Math.round(p.y-g.top[clamp(Math.floor(p.x),0,WX-1)])));
+  if(g.mode!=='kreativ'){if(g.goal<GOAL.length&&GOAL[g.goal][1]()){g.goal++;if(zs)zs.ziele++;Snd.ok();toast(g.goal<GOAL.length?'Ziel erreicht':'Alle Ziele geschafft!');if(g.goal===GOAL.length&&!g.on){const r=S.rec.mc=S.rec.mc&&S.rec.mc.time?S.rec.mc:{time:1e9};r.time=Math.min(r.time,Math.round(g.time));save();store();if(zs){zs.fertig=Math.round(g.time);melde()}win();return}}put('mcGoal',g.goal<GOAL.length?GOAL[g.goal][0]:'Geschafft! Bau, was du willst.')}else put('mcGoal','Kreativmodus: alles da, du kannst fliegen.');
+  const tief=Math.max(0,Math.round(p.y-g.top[clamp(Math.floor(p.x),0,WX-1)]));put('mcDep',tief);
+  if(zs){zs.tiefe=Math.max(zs.tiefe,tief);zs.zeit+=dt;if(zs.zeit>=180)melde()}
   if((g.sv=(g.sv||0)+dt)>6){g.sv=0;g.dirty&&store()}}
 const cam=k=>{const vx=w/2/T,vy=h/2/T,X=2*vx>WX?WX/2:clamp(g.p.x,vx,WX-vx),Y=Math.min(WY-vy,g.p.y-1.2-(h<480?.6:0));g.cx=g.cx===undefined?X:lerp(g.cx,X,k);g.cy=g.cy===undefined?Y:lerp(g.cy,Y,k)};
 function win(){const r=S.rec.mc,m=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');over(`<div class="box"><h2>Drei Kristalle gefunden!</h2><p>Du hast alle Ziele geschafft. Deine Welt bleibt gespeichert.</p><dl class="res"><div><dt>Deine Zeit</dt><dd>${m(g.time)}</dd></div><div><dt>Bestzeit</dt><dd>${m(r.time)}</dd></div></dl><div class="stack"><button class="btn" data-act="resume">Weiterbauen</button><button class="btn alt" data-act="menu">Hauptmenü</button></div></div>`)}
@@ -194,7 +199,7 @@ function los(k){
     da(id,n,c,x,y){neuer(id,n,c,x/100,y/100);liste();note(n+' ist dazugekommen')},
     fort(id){const q=g.leute.get(id);g.leute.delete(id);liste();if(q)note(q.n+' ist gegangen')},
     b(x,y,b,wer){const a=at(x,y);if(a===b)return;set(x,y,b);if(wer&&nah(x)){if(b)Snd.tone(150,90,.07,'square',.03);else{crumbs(x,y,a);Snd.noise(.12,.04,B[a].s?1500:600)}}},
-    plus:fund,z:b=>give(b),
+    plus(d,x,y){fund(d,x,y);if(zs&&ERZ[d])zs[ERZ[d]]++},z:b=>give(b),
     tot(id){const e=g.crit.find(e=>e.id===id);if(e){platzt(e);g.crit=g.crit.filter(q=>q!==e)}},
     tag(d){if(Math.abs(d-g.day)>.01)g.day=d},
     zurueck(x,y){g.p.x=x/100;g.p.y=y/100;g.p.vy=0},
@@ -210,7 +215,7 @@ return{
   idle(dt){t+=dt;if(!g||ST.mode==='over')return;if(g.bx===undefined){g.bx=g.cx;g.by=Math.min(WY-h/2/T,g.top[WX>>1]+1)}g.cx=clamp(g.bx+Math.sin(t*.12)*9,Math.min(WX/2,w/2/T),Math.max(WX/2,WX-w/2/T));g.cy=g.by},
   menu(){const s=!!load(WKEY),r=S.rec.mc;return`<div class="box title"><h2>Tiefbau</h2><p>Fäll Bäume, bau Werkzeug, grab dich nach unten und finde drei Kristalle. Oder bau einfach drauflos.</p><div class="stack">${s?'<button class="btn big" data-act="go">Welt fortsetzen</button>':''}<button class="btn${s?'':' big'}" data-act="new" data-m="überleben">Neue Welt: Überleben</button><button class="btn" data-act="new" data-m="kreativ">Neue Welt: Kreativ</button></div>${Netz.knopf('mc')}${r&&r.time<1e8?`<p class="rec">Bestzeit: ${Math.floor(r.time/60)}:${String(r.time%60).padStart(2,'0')}</p>`:''}${ST.touch?'<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>':hint([['WASD','laufen, springen'],['Halten','abbauen'],['Rechtsklick','setzen'],['E','Werkbank']])}</div>`},
   hud:()=>`<div class="tl"><div class="goal"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep">Tiefe <b id="mcDep">0</b></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch?'<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>':''}<div class="bot"><div class="over"><div id="mcHp"></div><span id="mcSel"></span><button class="wb" data-hud="craft">Werkbank${ST.touch?'':' <kbd>E</kbd>'}</button></div><div id="mcBar"></div></div>`,
-  start(){g.demo=false;g.crit=[];g.cx=undefined;cam(1);keyb={};bar();hearts()},
+  start(){g.demo=false;g.crit=[];g.cx=undefined;cam(1);keyb={};bar();hearts();melde();zs=zneu();if(!g.on&&window.Konto)Konto.start('mc')},
   act(a,el){
     if(a==='online'||a==='nz-los')Netz.act('mc',a,el,los);
     if(a==='go')play();
@@ -224,5 +229,5 @@ return{
   up(x,y,e){if(ptr&&ptr.id!==e.pointerId)return;act_=null;if(e.pointerType==='touch')ptr=null},
   wheel(d){g.sel=(g.sel+d+9)%9;bar()},
   key(c){if(c==='KeyE')craft();const m=/^Digit([1-9])$/.exec(c);if(m){g.sel=+m[1]-1;bar()}if(c==='KeyQ'){const p=g.p;g.pl=null;place({x:Math.floor(p.x+p.f*.9),y:Math.floor(p.y-.4)})}},
-  leave(){act_=null;keyb={};store()},
+  leave(){act_=null;keyb={};store();melde()},
 }})();

@@ -2,12 +2,14 @@
 <html lang="de" data-w="bf">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://justus-api.master3307.org wss://justus-api.master3307.org http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Was Justus zockt</title>
 <meta name="claude:search" content="Interaktive Gaming-Seite auf Deutsch zu Battlefront 2, Fortnite und Minecraft. Jede Welt hat ihr eigenes Spielmenü und ein spielbares Mini-Spiel: Geschützstellung gegen Drohnenwellen, kleines Battle Royale von oben, Blockwelt zum Graben und Bauen. Dazu die Fortnite-Statistik von RxttenKoenig, ein Link zum NameMC-Profil, ein Rechner, wann die Runde vorbei ist, und ein Quiz, welches Spiel passt. Arcade, Gamer-Profil.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&family=Jersey+25&family=Titillium+Web:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -36,6 +38,7 @@
     <button id="b-snd" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8c2 2 2 6 0 8M18.500 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.400"/></svg></button>
     <button id="b-full" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
   </div>
+  <div id="erfolg" class="erfolg" role="status" aria-live="polite"></div>
 </section>
 
 <section id="info" class="band">
@@ -80,6 +83,23 @@
   </aside>
 </section>
 
+<section id="liga" class="band" aria-labelledby="lTitel">
+  <div class="liga">
+    <article class="panel rangliste">
+      <h2 id="lTitel">Bestenliste <span id="lSpiel">Battlefront 2</span></h2>
+      <div class="seg" id="lWahl" role="group" aria-label="Sortieren nach"></div>
+      <ol id="lListe" class="rang" aria-live="polite"></ol>
+      <p class="klein"><span id="lStand"></span><span id="lHinweis"></span></p>
+    </article>
+    <aside class="panel konto" id="konto" aria-label="Dein Konto"></aside>
+  </div>
+  <article class="panel erfolge">
+    <div class="ekopf"><h2>Erfolge <span id="eSpiel">Battlefront 2</span></h2><b id="eZahl"></b></div>
+    <p id="eHinweis" class="klein"></p>
+    <ul id="eListe"></ul>
+  </article>
+</section>
+
 <section id="eat" class="band">
   <div class="two">
     <div>
@@ -105,11 +125,13 @@
 </main>
 <footer class="band"><p>Private Fanseite von Justus, ohne Verbindung zu den Herstellern der Spiele. Rundenzeiten sind grobe Richtwerte.</p></footer>
 
-<script src="core.js"></script>
-<script src="netz.js"></script>
-<script src="bf.js"></script>
-<script src="fn.js"></script>
-<script src="mc.js"></script>
-<script src="app.js"></script>
+<script src="core.js?v=3"></script>
+<script src="netz.js?v=3"></script>
+<script src="erfolge.js?v=3"></script>
+<script src="konto.js?v=3"></script>
+<script src="bf.js?v=3"></script>
+<script src="fn.js?v=3"></script>
+<script src="mc.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

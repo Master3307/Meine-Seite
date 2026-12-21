@@ -138,6 +138,14 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 /* Fortnite-Anzeige */
 [data-w=fn] #hud{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:18px}
 .bars{display:grid;gap:5px;width:clamp(136px,24vw,270px)}.bars div{position:relative;height:24px;background:#0a1d57cc;transform:skewX(-11deg);box-shadow:0 0 0 2px #0a1d57}.bars i{position:absolute;inset:0;width:var(--v,0)}.sh i{background:linear-gradient(#6fe0ff,#18a8f5)}.hp i{background:linear-gradient(#a4f25f,#45c728)}.bars b{position:absolute;right:8px;top:2px;font-size:21px;transform:skewX(11deg);text-shadow:0 2px 0 #0a1d57}
+/* Mitspieler oben links, am Boden rot, raus grau */
+.team{display:grid;gap:4px;margin-top:8px;width:clamp(120px,18vw,200px)}.team:empty{display:none}.team div{display:grid;gap:2px;background:#0a1d57b8;padding:4px 8px 5px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.team b{font-size:14px;font-weight:700;color:#7dffc0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.team i{position:relative;height:7px;background:#0a1d57;display:block}
+.team u,.team s{position:absolute;left:0;height:100%}.team u{top:0;width:var(--h,0);background:#5fe04a}.team s{top:0;height:3px;width:var(--s,0);background:#28b8ff}
+.team .unten b{color:#ff8aa8}.team .unten u{background:#ff4d8d;animation:puls .8s infinite alternate}.team .tot{opacity:.45}.team .tot b{text-decoration:line-through;color:#c9d3f2}
+@keyframes puls{to{opacity:.45}}.swap.hilf{bottom:164px;background:#7dffc0;white-space:nowrap}.bars .hp.unten i{background:linear-gradient(#ff9ab4,#ff2d4d);animation:puls .8s infinite alternate}
+.tog{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:44px;padding:8px 14px;background:#0a1d57b8;color:#fff;font:700 17px/1.1 var(--head);text-align:left;box-shadow:inset 0 0 0 2px #ffffff33}
+.tog b{padding:4px 10px;background:#ff4d8d;color:#fff}.tog[aria-pressed=true] b{background:#45c728}
 #fnFeed{margin-top:10px;display:grid;gap:3px;justify-items:start;font-size:16px;text-transform:none}#fnFeed div{background:#0a1d57b8;padding:4px 10px 4px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}#fnFeed .me{color:var(--acc)}#fnFeed .boss{color:#ffd21f}#fnFeed b{font-weight:700}#fnFeed i{font-style:normal;margin:0 6px;opacity:.75}#fnFeed span{font-weight:400}
 .kbtn{display:block;position:relative;width:clamp(92px,15vw,148px);margin-left:auto;padding:0}.kbtn kbd{position:absolute;right:7px;bottom:7px;font-size:13px;background:#0a1d57d9}#fnMap{display:block;width:100%;aspect-ratio:1;border:3px solid #fff;background:#0f5fc4}
 .cnt{display:flex;justify-content:center;gap:14px;font-size:23px;background:#0a1d57d9;border:3px solid #fff;border-top:0;padding:5px 6px 3px;width:clamp(92px,15vw,148px);margin-left:auto}.cnt span{display:flex;align-items:center;gap:4px}.cnt svg{width:17px;height:17px;fill:currentColor}#fnT{font-size:clamp(12.5px,2.1vw,17px);white-space:nowrap;background:#0a1d57d9;width:clamp(92px,15vw,148px);margin-left:auto;text-align:center;padding:5px 2px 4px;border:3px solid #fff;border-top:0}#fnT.hot{background:#7a1fd1}#fnLoc{margin-top:7px;font-size:17px;white-space:nowrap;text-shadow:0 2px 0 #0a1d57,0 0 8px #0a1d57}
@@ -173,6 +181,8 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 .nz input{width:100%;min-height:52px;margin-top:6px;padding:8px 14px;border:0;border-radius:0;background:#fff;color:#0a1d57;font-size:1.2em}
 [data-w=mc] .nz input{background:#1a0f08;color:#fff8ea;border:3px solid #1a0f08;box-shadow:inset 0 0 0 2px #8d8272}
 .raum ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}.raum li{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 12px;background:#06185380;opacity:.8}.raum li.ok{opacity:1}.raum li b{overflow-wrap:anywhere}.raum li i{flex:none;width:14px;height:14px}.raum li span{margin-left:auto;font-size:.86em}.raum .ok span{color:#7dffc0}.box.raum .nzm{font-size:1.25em}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}.teams section{padding:10px;background:#06185366;box-shadow:inset 0 0 0 2px #ffffff22}.teams .mein{box-shadow:inset 0 0 0 3px #7dffc0}
+.teams h3{margin:0;font-size:1.05em;display:flex;justify-content:space-between}.teams h3 small{opacity:.75}.teams ul{margin-top:8px}.teams .btn{margin-top:8px;width:100%;min-height:44px}.teams .tog{font-size:15px}
 .box .nzh{margin-top:8px;font-size:.88em}.box .nzm{font-weight:700}[data-w=mc] .box .nzm{font-weight:400;color:#8d1f10}
 
 /* Steckbrief, Statistik, Profil */
@@ -219,3 +229,42 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:clamp(23px,2.6vw,29px);pad
 footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
 @media(max-width:620px){#top{padding-block:14px}#worlds{flex-basis:100%;gap:6px}#worlds button{flex-direction:column;gap:4px;font-size:15px!important;padding:7px 2px}[data-w=fn] #worlds button{font-size:18px!important}[data-w=mc] #worlds button{font-size:21px!important}#worlds svg{height:26px}#stage{height:clamp(540px,82vh,680px)}#menu{padding:60px 12px 14px}#sys{top:8px}#sys button{width:40px;height:40px}[data-w=fn] .btn.big{font-size:32px}.two,.profile{gap:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Bestenliste, Konto und Erfolge */
+#liga{display:grid;gap:28px}
+[data-w=fn] #liga{background:linear-gradient(117deg,#0000 36%,#ffffff0d 36% 44%,#0000 44%),linear-gradient(#0c3fae,#082d82)}
+[data-w=mc] #liga{background:linear-gradient(#1a0f08a6,#1a0f08a6),#8f8a86 var(--t-stone) 0 0/64px;image-rendering:pixelated}
+.liga{display:grid;gap:28px clamp(24px,3.4vw,48px);align-items:start}@media(min-width:940px){.liga{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+#liga h2 span{color:var(--acc)}[data-w=fn] #liga h2 span{display:inline-block}
+.klein{font-size:.88em;margin-top:14px;color:var(--dim)}
+.rang{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:4px}
+.rang li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:center;min-height:42px;padding:6px 14px;background:color-mix(in srgb,currentColor 7%,#0000)}
+.rang li b,.rang li em{font-family:var(--head);font-weight:var(--hw);font-style:normal;font-variant-numeric:tabular-nums}.rang li span{overflow-wrap:anywhere}
+.rang .p1 b{color:#ffd54a}.rang .p2 b{color:#dfe7ee}.rang .p3 b{color:#f0a467}
+.rang .ich{box-shadow:inset 4px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 20%,#0000)}.rang .weit{margin-top:10px}.rang .leer{display:block;padding:14px}
+.konto label{display:block;margin-top:14px;font-weight:700}
+.konto input{width:100%;min-height:50px;margin-top:6px;padding:8px 14px;border:0;border-radius:0;background:#fff;color:#0a1d57;font-size:1.1em}
+.konto .nzm{margin-top:12px;font-weight:700}.konto details{margin-top:16px}.konto summary{cursor:pointer;font-weight:700}.konto details p{margin-top:8px}
+.wer{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:10px}.wer b{font:var(--hw) clamp(26px,3vw,36px)/1.05 var(--head);overflow-wrap:anywhere}.wer span{color:var(--dim)}
+.werte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:18px}.werte div{border-left:3px solid var(--acc);padding-left:12px}
+.werte dt{font-size:.86em;color:var(--dim)}.werte dd{font:var(--hw) clamp(24px,2.6vw,32px)/1.1 var(--head)}.werte small{color:var(--acc2);font-size:.8em}
+.konto .tog{margin-top:16px}.unter{margin-top:18px;padding-top:4px;border-top:2px solid color-mix(in srgb,currentColor 24%,#0000)}
+.ekopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}.ekopf b{font:var(--hw) clamp(22px,2.4vw,30px)/1 var(--head);color:var(--acc2)}
+#eListe{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:12px}
+#eListe li{position:relative;display:grid;align-content:start;gap:4px;padding:14px 16px 18px;border-left:5px solid var(--st);background:color-mix(in srgb,currentColor 6%,#0000)}
+#eListe li:not(.an)>:is(b,span){opacity:.78}#eListe li.an{background:color-mix(in srgb,var(--acc) 20%,#0000)}#eListe li.an b::after{content:" ✓";color:var(--acc)}
+#eListe b{font:var(--hw) 20px/1.1 var(--head)}#eListe span{font-size:.92em}#eListe small{font-size:.8em;color:var(--dim)}
+#eListe i{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--acc2) var(--p),color-mix(in srgb,currentColor 12%,#0000) var(--p))}
+.s1{--st:#4fd165}.s2{--st:#ffb02e}.s3{--st:#ff4d6d}
+.erfolg{position:absolute;left:50%;top:14px;z-index:6;display:grid;justify-items:center;gap:2px;width:max-content;max-width:min(92%,520px);padding:10px 24px 12px;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,-14px);transition:opacity .25s,transform .25s;background:#0a1d57f2;color:#fff;box-shadow:0 8px 24px #0006}
+.erfolg.in{opacity:1;transform:translate(-50%,0)}.erfolg small{font-size:.78em;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}.erfolg b{font:var(--hw) 22px/1.15 var(--head)}
+@media(prefers-reduced-motion:reduce){.erfolg{transition:none}}
+[data-w=bf] .erfolg{background:#04151bf2;box-shadow:inset 0 0 0 1px var(--acc2),0 8px 24px #0008}
+[data-w=bf] .konto input{background:#04151b;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+[data-w=bf] .konto .tog{background:#04151b;box-shadow:inset 0 0 0 1px var(--line);font:600 16px/1.1 var(--body)}
+[data-w=fn] #eListe b,[data-w=fn] .erfolg b{text-transform:uppercase}
+[data-w=mc] .konto label{font-weight:400}[data-w=mc] .konto input{background:#1a0f08;color:#fff8ea;border:3px solid #1a0f08;box-shadow:inset 0 0 0 2px #8d8272}
+[data-w=mc] .panel :is(.klein,.wer span,.werte dt,#eListe small){color:#5b4a3a}[data-w=mc] .panel :is(.werte small,.ekopf b){color:#0f6f66}[data-w=mc] #liga h2 span{color:#8d1f10}
+[data-w=mc] .rang .p1 b{color:#8a5d00}[data-w=mc] .rang .p2 b{color:#55606b}[data-w=mc] .rang .p3 b{color:#8b4513}[data-w=mc] #eListe i{background:linear-gradient(90deg,#0f8f83 var(--p),#2a1a0f22 var(--p))}
+[data-w=mc] .konto .tog{background:#75695c;font-weight:400;text-shadow:2px 2px 0 #1a0f08;border:3px solid #1a0f08;box-shadow:inset 3px 3px 0 #ffffff55,inset -3px -3px 0 #00000055}
+[data-w=mc] .konto .nzm{font-weight:400;color:#8d1f10}[data-w=mc] .erfolg{background:#1a0f08f2;border:3px solid #8d8272}[data-w=mc] .erfolg small{color:#ffd25a}

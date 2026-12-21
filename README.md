@@ -9,7 +9,7 @@ Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Abhä
 | Welt | Mini-Spiel | Worum es geht |
 |---|---|---|
 | Battlefront 2 | **Stellung halten** | Geschützstellung gegen Drohnenwellen, mit Hitze, EMP und Verbesserungen |
-| Fortnite | **Letzte Insel** | Kleines Battle Royale von oben |
+| Fortnite | **Letzte Insel** | Battle Royale von oben auf einer großen Insel mit Bergen, Flüssen und Seen, allein oder im Team (Duo, Trio, Squad) |
 | Minecraft | **Tiefbau** | Blockwelt zum Graben und Bauen |
 
 Dazu kommen:
@@ -18,12 +18,14 @@ Dazu kommen:
 - Link zum **NameMC-Profil**
 - **„Essen ist fertig! Wann bin ich da?“**: ein Rechner, wann die aktuelle Runde vorbei ist
 - **Quiz**: Welches Spiel passt zu dir?
+- **Bestenliste und Profil** für alle drei Spiele: Mit einem Konto (nur Name und Passwort) stehst du in der Bestenliste, die alle 5 Minuten neu berechnet wird, und siehst deine Werte im Profil
+- **Erfolge**: je Spiel 15 bis 16, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
 
 ## Online spielen
 
-„Letzte Insel“ und „Tiefbau“ haben einen Online-Modus: bis zu 16 Leute in einer Fortnite-Runde, Minecraft in gemeinsamen Welten (Überleben und Kreativ). Dafür läuft ein kleiner Server auf Justus' Mac. Ist der aus, sagt die Seite das an, und alleine spielen geht weiter. Wie er eingerichtet ist, steht in [`server/README.md`](server/README.md).
+„Letzte Insel“ und „Tiefbau“ haben einen Online-Modus: Fortnite-Runden allein oder in Teams, Minecraft in gemeinsamen Welten (Überleben und Kreativ). Dafür läuft ein kleiner Server auf Justus' Mac, der auch die Konten und die Bestenliste verwaltet. Ist der aus, sagt die Seite das an, zeigt den letzten Stand der Bestenliste, und alleine spielen geht weiter. Wie er eingerichtet ist, steht in [`server/README.md`](server/README.md).
 
 ## Lokal starten
 
@@ -42,6 +44,8 @@ index.html                  Seite und Grundgerüst
 style.css                   Aussehen aller drei Welten
 core.js                     Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe
 netz.js                     Verbindung zum Spielserver für den Online-Modus
+erfolge.js                  Erfolge, Grenzen und Bestenlisten-Werte, gleich auf Seite und Server
+konto.js                    Konto, Profil, Bestenliste und Erfolge auf der Seite
 bf.js                       Battlefront-Welt: „Stellung halten“
 fn.js                       Fortnite-Welt: „Letzte Insel“
 mc.js                       Minecraft-Welt: „Tiefbau“

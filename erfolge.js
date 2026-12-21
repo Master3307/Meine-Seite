@@ -1,0 +1,99 @@
+'use strict';
+/* Erfolge, Summen und Bestenlisten für alle drei Spiele.
+   Dieselbe Datei läuft auf der Seite und auf dem Spielserver, damit beide gleich zählen. */
+const ERFOLGE=(()=>{
+const SPIEL={bf:'Battlefront 2',fn:'Fortnite',mc:'Minecraft'},STUFE=['','Leicht','Mittel','Schwer'];
+const zahl=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):a;
+const add=(s,k,v)=>{s[k]=(s[k]||0)+v},max=(s,k,v)=>{s[k]=Math.max(s[k]||0,v)},min=(s,k,v)=>{if(v>0)s[k]=s[k]?Math.min(s[k],v):v};
+
+/* Je Spiel: welche Werte eine Runde hat (mit Obergrenzen), wie sie in die Summen eingeht,
+   was für die Bestenliste zählt und welche Erfolge es gibt.
+   pruefe(r,sek): nimmt nur Werte an, die in sek Sekunden echter Zeit überhaupt möglich sind. */
+const SPIELE={
+  bf:{
+    pruefe(r,sek){
+      const zeit=zahl(r.zeit,0,7200);if(zeit<5||zeit>sek+15)return null;
+      const x={zeit,lv:zahl(r.lv,0,2),welle:zahl(r.welle,1,250),punkte:zahl(r.punkte,0,3e6),abschuesse:zahl(r.abschuesse,0,20000),schuesse:zahl(r.schuesse,0,200000),treffer:zahl(r.treffer,0,200000),traeger:zahl(r.traeger,0,60)};
+      if(x.welle>zeit/5+2||x.abschuesse>zeit*5+20||x.punkte>zeit*900+5000||x.schuesse>zeit*20+60||x.treffer>x.schuesse||x.traeger>x.welle/5+1)return null;return x},
+    summe(s,r){add(s,'runden',1);add(s,'zeit',r.zeit);max(s,'punkte',r.punkte);max(s,'welle',r.welle);add(s,'abschuesse',r.abschuesse);add(s,'schuesse',r.schuesse);add(s,'treffer',r.treffer);add(s,'traeger',r.traeger);if(r.lv===2)max(s,'welleElite',r.welle)},
+    zeige:[['runden','Runden'],['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse'],['traeger','Träger zerstört'],['quote','Trefferquote']],
+    rang:[['punkte','Beste Punktzahl'],['welle','Weiteste Welle'],['abschuesse','Abschüsse']],
+    liste:[
+      ['b1','Erster Einsatz','Spiel eine Runde „Stellung halten“.',1,['runden',1]],
+      ['b2','Warmgeschossen','Schaffe 50 Abschüsse.',1,['abschuesse',50]],
+      ['b3','Fünf Wellen','Erreiche Welle 5.',1,['welle',5]],
+      ['b4','Tausender','Hol 1.000 Punkte in einer Runde.',1,['punkte',1000]],
+      ['b5','Trägerjäger','Zerstöre einen Träger.',2,['traeger',1]],
+      ['b6','Zehn Wellen','Erreiche Welle 10.',2,['welle',10]],
+      ['b7','Ruhige Hand','Triff in einer Runde mit mindestens 100 Schüssen 70 % oder mehr.',2,null,r=>r&&r.schuesse>=100&&r.treffer/r.schuesse>=.7],
+      ['b8','Zehntausend','Hol 10.000 Punkte in einer Runde.',2,['punkte',10000]],
+      ['b9','Stammgast','Spiel 25 Runden.',2,['runden',25]],
+      ['b10','Fünfhundert','Schaffe 500 Abschüsse.',2,['abschuesse',500]],
+      ['b11','Flottenschreck','Zerstöre 10 Träger.',3,['traeger',10]],
+      ['b12','Zwanzig Wellen','Erreiche Welle 20.',3,['welle',20]],
+      ['b13','Elite-Verteidigung','Erreiche Welle 10 auf der Stufe Elite.',3,['welleElite',10]],
+      ['b14','Rekordjagd','Hol 50.000 Punkte in einer Runde.',3,['punkte',50000]],
+      ['b15','Dauerfeuer','Schaffe 2.500 Abschüsse.',3,['abschuesse',2500]]]},
+  fn:{
+    pruefe(r,sek){
+      const zeit=zahl(r.zeit,0,1800);if(zeit<5||zeit>sek+15)return null;
+      const m=zahl(r.m,1,4),von=zahl(r.von,2,48),x={zeit,m,von,platz:zahl(r.platz,1,von),lv:zahl(r.lv,0,2),k:zahl(r.k,0,47),dmg:zahl(r.dmg,0,60000),boss:r.boss?1:0,truhen:zahl(r.truhen,0,140),hilfen:zahl(r.hilfen,0,200)};
+      if(x.k>zeit/2.5+3||x.dmg>x.k*260+(x.boss?15000:4000)||x.dmg>zeit*220+300||x.truhen>zeit/1.2+3||x.hilfen>zeit/4+1||(m===1&&x.hilfen))return null;return x},
+    summe(s,r){add(s,'runden',1);add(s,'zeit',r.zeit);add(s,'kills',r.k);add(s,'schaden',r.dmg);add(s,'truhen',r.truhen);add(s,'hilfen',r.hilfen);add(s,'bosse',r.boss);max(s,'killsRunde',r.k);max(s,'schadenRunde',r.dmg);min(s,'bester',r.platz);
+      if(r.platz<=10)add(s,'top10',1);if(r.platz===1){add(s,'siege',1);add(s,'sieg'+r.m,1);if(r.lv===2)add(s,'siegeHart',1);if(r.on)add(s,'siegeOnline',1)}if(r.on)add(s,'online',1)},
+    zeige:[['runden','Runden'],['siege','Siege'],['kills','Kills'],['bester','Bester Platz'],['schaden','Schaden'],['bosse','RxttenKoenig besiegt']],
+    rang:[['siege','Siege'],['kills','Kills'],['schaden','Schaden']],
+    liste:[
+      ['f1','Gelandet','Spiel eine Runde „Letzte Insel“.',1,['runden',1]],
+      ['f2','Erster Kill','Schalte einen Gegner aus.',1,['kills',1]],
+      ['f3','Top 10','Lande unter den besten 10.',1,['top10',1]],
+      ['f4','Schatzsucher','Öffne 25 Truhen.',1,['truhen',25]],
+      ['f5','Sieg!','Gewinne eine Runde.',2,['siege',1]],
+      ['f6','Teamgeist','Hilf Teammitgliedern 10 Mal wieder auf.',2,['hilfen',10]],
+      ['f7','Fünf auf einen Streich','Schaffe 5 Kills in einer Runde.',2,['killsRunde',5]],
+      ['f8','Hundert Kills','Schaffe 100 Kills.',2,['kills',100]],
+      ['f9','Squad-Sieg','Gewinne eine Runde im Squad.',2,['sieg4',1]],
+      ['f10','Stammgast','Spiel 25 Runden.',2,['runden',25]],
+      ['f11','Allein gegen alle','Gewinne eine Runde im Solo-Modus.',3,['sieg1',1]],
+      ['f12','Königsmörder','Besiege RxttenKoenig.',3,['bosse',1]],
+      ['f13','Zehn auf einen Streich','Schaffe 10 Kills in einer Runde.',3,['killsRunde',10]],
+      ['f14','Knallhart gewonnen','Gewinne auf der Stufe Knallhart.',3,['siegeHart',1]],
+      ['f15','Seriensieger','Gewinne 10 Runden.',3,['siege',10]],
+      ['f16','Online-Champion','Gewinne eine Online-Runde.',3,['siegeOnline',1]]]},
+  mc:{
+    pruefe(r,sek){
+      const zeit=zahl(r.zeit,0,7200);if(zeit<3||zeit>sek+15)return null;
+      const x={zeit,kreativ:r.kreativ?1:0,abgebaut:zahl(r.abgebaut,0,40000),gebaut:zahl(r.gebaut,0,40000),holz:zahl(r.holz,0,5000),kohle:zahl(r.kohle,0,5000),eisen:zahl(r.eisen,0,3000),kristall:zahl(r.kristall,0,400),schleim:zahl(r.schleim,0,3000),tiefe:zahl(r.tiefe,0,60),ziele:zahl(r.ziele,0,9),fertig:zahl(r.fertig,0,1e6)};
+      if(x.abgebaut>zeit*6+40||x.gebaut>zeit*10+50||x.holz+x.kohle+x.eisen+x.kristall>x.abgebaut+x.schleim+10||x.kristall>zeit/10+4||x.schleim>zeit/2+3||(x.fertig&&x.fertig<150))return null;
+      if(x.kreativ)return{zeit,kreativ:1,gebaut:x.gebaut};return x},
+    summe(s,r){add(s,'zeit',r.zeit);add(s,'sitzungen',1);if(r.kreativ){add(s,'gebautKreativ',r.gebaut);return}
+      add(s,'abgebaut',r.abgebaut);add(s,'gebaut',r.gebaut);add(s,'holz',r.holz);add(s,'kohle',r.kohle);add(s,'eisen',r.eisen);add(s,'kristall',r.kristall);add(s,'schleim',r.schleim);max(s,'tiefe',r.tiefe);add(s,'ziele',r.ziele);
+      if(r.fertig){add(s,'fertig',1);min(s,'bestzeit',r.fertig)}if(r.online)add(s,'onlineAbgebaut',r.abgebaut)},
+    zeige:[['abgebaut','Blöcke abgebaut'],['gebaut','Blöcke gesetzt'],['tiefe','Tiefster Punkt'],['kristall','Kristalle'],['schleim','Schleimwürfel'],['bestzeit','Bestzeit alle Ziele']],
+    rang:[['bestzeit','Bestzeit alle Ziele',1],['abgebaut','Blöcke abgebaut'],['kristall','Kristalle']],
+    liste:[
+      ['m1','Holzfäller','Sammle 20 Stämme.',1,['holz',20]],
+      ['m2','Erste Schicht','Baue 100 Blöcke ab.',1,['abgebaut',100]],
+      ['m3','Häuslebauer','Setze 100 Blöcke.',1,['gebaut',100]],
+      ['m4','Es werde Licht','Sammle 10 Kohle.',1,['kohle',10]],
+      ['m5','Eisenzeit','Finde 10 Eisen.',2,['eisen',10]],
+      ['m6','Tiefgang','Grab dich 25 Blöcke tief.',2,['tiefe',25]],
+      ['m7','Kristallklar','Finde einen Kristall.',2,['kristall',1]],
+      ['m8','Schleimbekämpfer','Besiege 10 Schleimwürfel.',2,['schleim',10]],
+      ['m9','Zusammen graben','Baue online 100 Blöcke ab.',2,['onlineAbgebaut',100]],
+      ['m10','Alle Ziele','Schaff alle Ziele einer Welt.',3,['fertig',1]],
+      ['m11','Schnell unten','Schaff alle Ziele in unter 20 Minuten.',3,null,(r,s)=>s.bestzeit>0&&s.bestzeit<=1200],
+      ['m12','Bergwerk','Baue 2.000 Blöcke ab.',3,['abgebaut',2000]],
+      ['m13','Architekt','Setze 1.000 Blöcke.',3,['gebaut',1000]],
+      ['m14','Schatzkammer','Sammle 25 Kristalle.',3,['kristall',25]],
+      ['m15','Ganz unten','Grab dich 40 Blöcke tief.',3,['tiefe',40]],
+      ['m16','Schleimjäger','Besiege 100 Schleimwürfel.',3,['schleim',100]]]}};
+
+/* Neue Erfolge nach einer Runde: Liste der Kennungen, die vorher noch fehlten */
+function neue(spiel,s,r,hat){const L=SPIELE[spiel].liste,n=[];for(const[id,,, ,z,f]of L){if(hat&&hat[id])continue;if(z?(s[z[0]]||0)>=z[1]:f&&f(r,s))n.push(id)}return n}
+/* Fortschritt eines Erfolgs als [jetzt, Ziel], wenn er an einer Summe hängt */
+function stand(spiel,id,s){const e=SPIELE[spiel].liste.find(e=>e[0]===id);if(!e||!e[4])return null;return[Math.min(s[e[4][0]]||0,e[4][1]),e[4][1]]}
+/* Wert für Bestenliste und Profil; Trefferquote ist ausgerechnet */
+function wert(spiel,k,s){if(k==='quote')return s.schuesse?Math.round(s.treffer/s.schuesse*100):0;return s[k]||0}
+return{SPIEL,STUFE,SPIELE,neue,stand,wert}})();
+if(typeof window!=='undefined')window.ERFOLGE=ERFOLGE;

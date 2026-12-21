@@ -2,10 +2,15 @@
 //
 // Nimmt Verbindungen nur von diesem Mac an (127.0.0.1, der Cloudflare-Tunnel reicht sie durch),
 // prüft sie und gibt die Nachrichten an die Spielregeln weiter. Die Regeln sind JavaScript und
-// liegen im Programmordner: dieselben Dateien wie auf der Seite, dazu raeume.js.
+// liegen im Programmordner: dieselben Dateien wie auf der Seite, dazu raeume.js und konten.js.
+//
+// Konten: Passwörter kommen nur hier an und werden mit PBKDF2-HMAC-SHA256 (600.000 Runden,
+// eigenes Salz je Konto) gerechnet, auf einer eigenen Reihe, damit das Spiel nicht ruckelt.
+// Die Regeln bekommen nur das Ergebnis. Anmeldeschlüssel speichern sie nur als SHA-256.
 //
 // Bauen und einrichten: ./einrichten.sh
 
+import CommonCrypto
 import CryptoKit
 import Foundation
 import JavaScriptCore
@@ -26,7 +31,41 @@ enum Grenzen {
     static let zeilen = 200             // Meldungen der Regeln pro Stunde, damit das Protokoll klein bleibt
     static let protokoll = 2 << 20      // ab dieser Größe fängt das Protokoll beim Start von vorn an
     static let haengt = 20.0            // Sekunden ohne Antwort, dann startet der Server neu
+    static let koerper = 4096           // Größe einer Anfrage an /konto
+    static let konten = 8 << 20         // Größe der Kontendatei
+    static let rechner = 2              // so viele Passwörter gleichzeitig
+    static let rechenStau = 8           // so viele dürfen warten, sonst heißt es: später nochmal
+    static let antwortZeit = 15.0       // so lange darf eine Kontoanfrage dauern
 }
+
+/// PBKDF2-HMAC-SHA256, 32 Bytes. Läuft nicht auf der Spielreihe.
+func pbkdf2(_ pw: String, _ salt: [UInt8], _ runden: Int) -> [UInt8]? {
+    var aus = [UInt8](repeating: 0, count: 32)
+    let p = Array(pw.utf8)
+    guard !p.isEmpty, p.count <= 512 else { return nil }
+    let r = p.withUnsafeBufferPointer { pp in
+        pp.baseAddress!.withMemoryRebound(to: CChar.self, capacity: p.count) { cp in
+            CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), cp, p.count, salt, salt.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(runden), &aus, aus.count)
+        }
+    }
+    return r == kCCSuccess ? aus : nil
+}
+
+/// Base64 ohne + / =, passt in JSON und Adressen
+func b64url(_ d: [UInt8]) -> String {
+    Data(d).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+}
+
+/// Vergleich in immer gleicher Zeit, damit die Dauer nichts verrät
+func gleich(_ a: String, _ b: String) -> Bool {
+    let x = Array(a.utf8), y = Array(b.utf8)
+    guard x.count == y.count else { return false }
+    var d: UInt8 = 0
+    for i in 0..<x.count { d |= x[i] ^ y[i] }
+    return d == 0
+}
+
+let statusText = [200: "200 OK", 201: "201 Created", 204: "204 No Content", 400: "400 Bad Request", 401: "401 Unauthorized", 403: "403 Forbidden", 404: "404 Not Found", 409: "409 Conflict", 410: "410 Gone", 413: "413 Content Too Large", 415: "415 Unsupported Media Type", 422: "422 Unprocessable Content", 429: "429 Too Many Requests", 500: "500 Internal Server Error", 503: "503 Service Unavailable"]
 
 struct Optionen {
     var port: UInt16 = 8787
@@ -75,6 +114,8 @@ final class Leitung {
     var teil: [UInt8]?                  // angefangene Nachricht, die in Stücken kommt
     var anschluss = ""                  // nur im Arbeitsspeicher, für das Limit je Anschluss
     var spielt = false                  // WebSocket-Handschlag fertig
+    var wartet = false                  // Kontoanfrage: die Antwort kommt gleich
+    var fuer: String?                   // erlaubte Herkunft für die Antwort
     var zu = false
     var stau = 0
     var vorrat = Grenzen.vorrat
@@ -104,6 +145,13 @@ final class Server {
     var stunde = 0.0
     var js: JSContext!
     var dienst: JSValue!
+    var rechnend = 0                    // Passwörter in Arbeit oder wartend, nur auf der Reihe benutzt
+    let rechner: OperationQueue = {
+        let q = OperationQueue()
+        q.maxConcurrentOperationCount = Grenzen.rechner
+        q.qualityOfService = .utility
+        return q
+    }()
 
     init(_ o: Optionen) { self.o = o }
 
@@ -126,6 +174,15 @@ final class Server {
         let speichere: @convention(block) (String, String) -> Bool = { [weak self] name, text in self?.speichere(name, text) ?? false }
         let takt: @convention(block) (Int) -> Void = { [weak self] ms in self?.takt(ms) }
         let zeit: @convention(block) () -> Double = { sekunden() * 1000 }
+        let antwort: @convention(block) (Int, Int, String) -> Void = { [weak self] nr, code, text in self?.kontoAntwort(nr, code, text) }
+        let hash: @convention(block) (String, String, Int, Int) -> Bool = { [weak self] pw, salz, runden, id in self?.rechne(pw, salz, runden, id) ?? false }
+        let zufall: @convention(block) (Int) -> String = { n in
+            var b = [UInt8](repeating: 0, count: min(64, max(8, n)))
+            arc4random_buf(&b, b.count)
+            return b64url(b)
+        }
+        let sha: @convention(block) (String) -> String = { Data(SHA256.hash(data: Data($0.utf8))).base64EncodedString() }
+        let vergleich: @convention(block) (String, String) -> Bool = { gleich($0, $1) }
         wirt.setObject(sende, forKeyedSubscript: "sende" as NSString)
         wirt.setObject(trenne, forKeyedSubscript: "trenne" as NSString)
         wirt.setObject(schreibe, forKeyedSubscript: "log" as NSString)
@@ -133,9 +190,14 @@ final class Server {
         wirt.setObject(speichere, forKeyedSubscript: "speichere" as NSString)
         wirt.setObject(takt, forKeyedSubscript: "takt" as NSString)
         wirt.setObject(zeit, forKeyedSubscript: "zeit" as NSString)
+        wirt.setObject(antwort, forKeyedSubscript: "antwort" as NSString)
+        wirt.setObject(hash, forKeyedSubscript: "hash" as NSString)
+        wirt.setObject(zufall, forKeyedSubscript: "zufall" as NSString)
+        wirt.setObject(sha, forKeyedSubscript: "sha" as NSString)
+        wirt.setObject(vergleich, forKeyedSubscript: "gleich" as NSString)
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
-        for name in ["umgebung.js", "core.js", "fn.js", "mc.js", "raeume.js"] {
+        for name in ["umgebung.js", "core.js", "fn.js", "mc.js", "erfolge.js", "raeume.js", "konten.js"] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {
                 log("\(name) fehlt im Programmordner")
@@ -164,21 +226,47 @@ final class Server {
         return o.daten.appendingPathComponent(name + ".json")
     }
 
+    func grenze(_ name: String) -> Int { name.hasPrefix("konten") ? Grenzen.konten : Grenzen.datei }
+
     func lade(_ name: String) -> String? {
-        guard let p = pfad(name), let d = try? Data(contentsOf: p), d.count <= Grenzen.datei else { return nil }
+        guard let p = pfad(name), let d = try? Data(contentsOf: p), d.count <= grenze(name) else { return nil }
         return String(data: d, encoding: .utf8)
     }
 
     func speichere(_ name: String, _ text: String) -> Bool {
-        guard let p = pfad(name), text.utf8.count <= Grenzen.datei else { return false }
+        guard let p = pfad(name), text.utf8.count <= grenze(name) else { return false }
         let neu = p.appendingPathExtension("neu")
         do {
             try Data(text.utf8).write(to: neu)
+            chmod(neu.path, 0o600)                            // nur dieser Benutzer darf lesen
             return rename(neu.path, p.path) == 0            // erst ganz schreiben, dann austauschen
         } catch {
             log("Speichern von \(name) ging nicht: \(error.localizedDescription)")
             return false
         }
+    }
+
+    // MARK: Passwörter auf eigener Reihe, Antworten auf Kontoanfragen
+
+    func rechne(_ pw: String, _ salz: String, _ runden: Int, _ id: Int) -> Bool {
+        guard rechnend < Grenzen.rechner + Grenzen.rechenStau, let s = Data(base64Encoded: salz.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/") + String(repeating: "=", count: (4 - salz.count % 4) % 4)), s.count == 16 else { return false }
+        let n = min(2_000_000, max(100_000, runden)), salt = [UInt8](s)
+        rechnend += 1
+        rechner.addOperation { [weak self] in
+            let h = pbkdf2(pw, salt, n).map { Data($0).base64EncodedString() }
+            self?.reihe.async {
+                guard let s = self else { return }
+                s.rechnend -= 1
+                s.ruf("kontoFertig", [id, h ?? NSNull()])
+            }
+        }
+        return true
+    }
+
+    func kontoAntwort(_ nr: Int, _ code: Int, _ text: String) {
+        guard let l = leitungen[nr], l.wartet, !l.zu else { return }
+        l.wartet = false
+        antworte(l, statusText[code] ?? "500 Internal Server Error", text, art: "application/json", fuer: l.fuer)
     }
 
     // MARK: Takt: läuft nur, solange jemand spielt
@@ -261,7 +349,7 @@ final class Server {
         c.start(queue: reihe)
         hoere(l)
         reihe.asyncAfter(deadline: .now() + 8) { [weak self, weak l] in   // wer nur verbindet und nichts sagt, fliegt raus
-            if let l = l, !l.spielt { self?.weg(l) }
+            if let l = l, !l.spielt, !l.wartet { self?.weg(l) }
         }
     }
 
@@ -292,13 +380,29 @@ final class Server {
 
     // MARK: HTTP
 
+    /// Körper in Stücken (Transfer-Encoding: chunked). nil: noch nicht ganz da. Leere Liste mit kaputt: unlesbar.
+    func stuecke(_ b: ArraySlice<UInt8>) -> (inhalt: [UInt8]?, kaputt: Bool) {
+        var i = b.startIndex, aus: [UInt8] = []
+        while true {
+            guard let z = b[i...].indices.dropLast().first(where: { b[$0] == 13 && b[$0 + 1] == 10 }) else { return (nil, b.count > Grenzen.koerper * 2) }
+            let zeile = String(decoding: b[i..<z], as: UTF8.self).split(separator: ";").first.map(String.init) ?? ""
+            guard let n = Int(zeile.trimmingCharacters(in: .whitespaces), radix: 16), n >= 0, aus.count + n <= Grenzen.koerper else { return ([], true) }
+            i = z + 2
+            if n == 0 { return b.endIndex - i >= 2 ? (b[i] == 13 && b[i + 1] == 10 ? (aus, false) : ([], true)) : (nil, false) }
+            guard b.endIndex - i >= n + 2 else { return (nil, false) }
+            aus += b[i..<(i + n)]
+            guard b[i + n] == 13, b[i + n + 1] == 10 else { return ([], true) }
+            i += n + 2
+        }
+    }
+
     func anfrage(_ l: Leitung) {
+        guard !l.wartet else { return }
         guard let ende = l.puffer.indices.dropLast(3).first(where: { l.puffer[$0] == 13 && l.puffer[$0 + 1] == 10 && l.puffer[$0 + 2] == 13 && l.puffer[$0 + 3] == 10 }) else {
             if l.puffer.count > Grenzen.kopf { weg(l) }
             return
         }
         let text = String(decoding: l.puffer[..<ende], as: UTF8.self)
-        l.puffer.removeFirst(ende + 4)
         var zeilen = text.components(separatedBy: "\r\n")
         let erste = zeilen.removeFirst().split(separator: " ")
         var kopf: [String: String] = [:]
@@ -306,10 +410,50 @@ final class Server {
             guard let i = z.firstIndex(of: ":") else { continue }
             kopf[z[..<i].lowercased()] = z[z.index(after: i)...].trimmingCharacters(in: .whitespaces)
         }
-        guard erste.count == 3, erste[0] == "GET" else { antworte(l, "405 Method Not Allowed", "Nur GET"); return }
+        guard erste.count == 3, ["GET", "POST", "OPTIONS"].contains(erste[0]) else { l.puffer.removeAll(); antworte(l, "405 Method Not Allowed", "Nur GET und POST"); return }
+        let art = String(erste[0])
         let weg = erste[1].split(separator: "?", maxSplits: 1).first.map(String.init) ?? "/"
         let von = kopf["origin"] ?? "", erlaubt = o.herkunft.contains(von)
         l.anschluss = kopf["cf-connecting-ip"].map(anschluss) ?? "lokal"
+
+        // POST und OPTIONS gibt es nur für /konto
+        if art != "GET" && weg != "/konto" { l.puffer.removeAll(); antworte(l, "405 Method Not Allowed", "Nur GET"); return }
+        // Körper einer POST-Anfrage: nur klein
+        var koerper: [UInt8] = []
+        if art == "POST" {
+            let rest = l.puffer[(ende + 4)...]
+            if kopf["transfer-encoding"]?.lowercased() == "chunked" {
+                let (inhalt, kaputt) = stuecke(rest)
+                if kaputt { l.puffer.removeAll(); antworte(l, "400 Bad Request", "Unlesbar"); return }
+                guard let i = inhalt else { return }                  // auf den Rest warten
+                koerper = i
+            } else {
+                guard let n = kopf["content-length"].flatMap({ Int($0) }), n >= 0 else { l.puffer.removeAll(); antworte(l, "411 Length Required", "Länge fehlt"); return }
+                guard n <= Grenzen.koerper else { l.puffer.removeAll(); antworte(l, "413 Content Too Large", "Zu groß"); return }
+                guard rest.count >= n else { return }                  // auf den Rest warten
+                koerper = Array(rest.prefix(n))
+            }
+        }
+        l.puffer.removeAll()
+
+        if weg == "/konto" {
+            guard erlaubt else { antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen"); return }
+            if art == "OPTIONS" {
+                antworte(l, "204 No Content", "", fuer: von, extra: "Access-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 600\r\n")
+                return
+            }
+            guard art == "POST" else { antworte(l, "405 Method Not Allowed", "Nur POST", fuer: von); return }
+            guard (kopf["content-type"] ?? "").lowercased().hasPrefix("text/plain") else { antworte(l, "415 Unsupported Media Type", "Nur text/plain", fuer: von); return }
+            guard let body = String(bytes: koerper, encoding: .utf8) else { antworte(l, "400 Bad Request", "Unlesbar", fuer: von); return }
+            l.wartet = true
+            l.fuer = von
+            reihe.asyncAfter(deadline: .now() + Grenzen.antwortZeit) { [weak self, weak l] in
+                if let l = l, l.wartet { self?.kontoAntwort(l.nr, 503, "{\"f\":\"Der Server braucht gerade zu lange. Versuch es gleich nochmal.\"}") }
+            }
+            ruf("konto", [l.nr, body, l.anschluss])
+            return
+        }
+        guard art == "GET" else { antworte(l, "405 Method Not Allowed", "Nur GET"); return }
 
         if weg == "/spiel", kopf["upgrade"]?.lowercased() == "websocket" {
             guard erlaubt else { antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen"); return }
@@ -329,6 +473,8 @@ final class Server {
             if !l.puffer.isEmpty { rahmen(l) }
         } else if weg == "/status" {
             antworte(l, "200 OK", ruf("status")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)
+        } else if weg == "/rangliste" {
+            antworte(l, "200 OK", ruf("rangliste")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)
         } else if weg == "/" {
             antworte(l, "200 OK", "Hier läuft der Spielserver von „Was Justus zockt“. Gespielt wird auf https://justusswf-glitch.github.io/Meine-Seite/")
         } else {
@@ -336,8 +482,8 @@ final class Server {
         }
     }
 
-    func antworte(_ l: Leitung, _ status: String, _ text: String, art: String = "text/plain", fuer: String? = nil) {
-        var k = "HTTP/1.1 \(status)\r\nContent-Type: \(art); charset=utf-8\r\nContent-Length: \(text.utf8.count)\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n"
+    func antworte(_ l: Leitung, _ status: String, _ text: String, art: String = "text/plain", fuer: String? = nil, extra: String = "") {
+        var k = "HTTP/1.1 \(status)\r\nContent-Type: \(art); charset=utf-8\r\nContent-Length: \(text.utf8.count)\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n" + extra
         if let f = fuer { k += "Access-Control-Allow-Origin: \(f)\r\nVary: Origin\r\n" }
         l.draht.send(content: Data((k + "\r\n" + text).utf8), contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { [weak self, weak l] _ in
             self?.reihe.asyncAfter(deadline: .now() + 0.2) { if let l = l { self?.weg(l) } }

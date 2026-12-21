@@ -61,7 +61,7 @@ function shoot(){
 function boom(x,y,s,n=12){fx.push({k:'ring',x,y,l:.45,m:.45,s:70*s});fx.push({k:'fire',x,y,l:.32,m:.32,s:46*s});for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(60,260)*s;fx.push({k:'bit',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:rnd(.4,1),m:1,s:rnd(2,6)*s,c:pick(['#ffb27a','#ff6a2d','#4a626a','#cfe6e6']),a:rnd(0,6)})}}
 function kill(e){
   boom(e.x,e.y,e.type==='boss'?3:e.type==='bomber'?1.6:e.z,e.type==='boss'?60:14);en=en.filter(x=>x!==e);Snd.noise(e.type==='boss'?1.2:.35,.11,e.type==='boss'?500:900);
-  if(!g)return;g.kills++;g.combo=Math.min(5,g.combo+.25);g.comboT=3;const p=Math.round(SHIP[e.type].pts*Math.floor(g.combo)*LV[g.lv].m);g.score+=p;tx.push({x:e.x,y:e.y,s:'+'+p,l:1});
+  if(!g)return;g.kills++;if(e.type==='boss')g.traeger++;g.combo=Math.min(5,g.combo+.25);g.comboT=3;const p=Math.round(SHIP[e.type].pts*Math.floor(g.combo)*LV[g.lv].m);g.score+=p;tx.push({x:e.x,y:e.y,s:'+'+p,l:1});
   if(g.burst)en.slice().forEach(o=>dist(o,e)<110&&o.type!=='boss'&&hurt(o,1))}
 function hurt(e,d,x,y){
   e.hit=.09;
@@ -92,6 +92,7 @@ function shop(){
 function take(i){const m=offer[i];if(!m)return;m[3]();Snd.ok();setMode('play');$('cv').focus({preventScroll:true});wave()}
 function end(){
   const r=S.rec.bf=S.rec.bf||{score:0,wave:0,kills:0,shots:0,hits:0,runs:0},neu=g.score>r.score;r.score=Math.max(r.score,g.score);r.wave=Math.max(r.wave,g.wave);r.kills+=g.kills;r.shots+=g.shots;r.hits+=g.hits;r.runs++;save();report();
+  if(window.Konto)Konto.lauf('bf',{zeit:Math.round(g.zeit),lv:g.lv,welle:g.wave,punkte:g.score,abschuesse:g.kills,schuesse:g.shots,treffer:g.hits,traeger:g.traeger});
   boom(W/2,H-60,2.4,50);Snd.noise(1.4,.14,420);fire=false;
   over(`<div class="box"><h2>Stellung verloren</h2><p>${neu?'Neuer Rekord!':`Dein Rekord: ${num(r.score)} Punkte`}</p><dl class="res"><div><dt>Punkte</dt><dd>${num(g.score)}</dd></div><div><dt>Welle</dt><dd>${g.wave}</dd></div><div><dt>Abschüsse</dt><dd>${g.kills}</dd></div><div><dt>Trefferquote</dt><dd>${g.shots?Math.round(g.hits/g.shots*100):0} %</dd></div></dl><div class="stack row"><button class="btn" data-act="start">Nochmal</button><button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);g=null}
 function report(){const r=S.rec.bf;put('bfr-s',r?num(r.score):'0');put('bfr-w',r?r.wave:'0');put('bfr-k',r?num(r.kills):'0');put('bfr-h',r&&r.shots?Math.round(r.hits/r.shots*100)+' %':'0 %')}
@@ -122,7 +123,7 @@ function update(dt){
   g.cd-=dt;g.emp=Math.max(0,g.emp-dt);g.boost=Math.max(0,g.boost-dt);g.hp=Math.min(100,g.hp+g.regen*dt);if((g.comboT-=dt)<0)g.combo=1;
   if(g.hot){g.hot-=dt;if(g.hot<=0){g.hot=0;g.heat=0}}
   else if((fire||ST.keys.has('Space'))){if(g.cd<=0){shoot();if(g.boost)g.heat=0}}else g.heat=Math.max(0,g.heat-dt*.5);
-  g.t+=dt;while(q.length&&q[0][0]<=g.t)spawn(q.shift()[1]);
+  g.t+=dt;g.zeit+=dt;while(q.length&&q[0][0]<=g.t)spawn(q.shift()[1]);
   step(dt);if(!g)return;
   if(!q.length&&!en.length&&!foe.length&&(g.rest=(g.rest||0)+dt)>1){g.rest=0;g.score+=50*g.wave;shop()}
   put('bfW','Welle '+g.wave);put('bfN',(q.length+en.length)+(q.length+en.length===1?' Gegner':' Gegner'));put('bfS',num(g.score));put('bfC','×'+Math.floor(g.combo));
@@ -174,7 +175,7 @@ return{
   idle(dt){if(en.length<4&&Math.random()<dt*.8)spawn(Math.random()<.3?'fighter':'scout');demoT+=dt;const e=en.filter(e=>e.z>.5&&e.x>30&&e.x<W-30)[0];if(e){aim.x=lerp(aim.x,e.x+e.vx*.1,dt*3);aim.y=lerp(aim.y,e.y,dt*3);if(demoT>.5&&dist(aim,e)<30){demoT=0;shoot()}}step(dt)},
   menu:()=>`<div class="box title"><h2>Stellung halten</h2><p>Drohnenwellen greifen die Basis an. Schieß sie ab, fang ihre Schüsse ab und lass das Rohr nicht überhitzen. Nach jeder Welle wählst du eine Verbesserung, jede fünfte bringt einen Träger.</p>${seg('Schwierigkeit',LV.map(l=>l.n),S.lvl.bf)}<button class="btn big" data-act="start">Einsatz starten</button>${ST.touch?'<p class="keys"><span>Finger ziehen: zielen und feuern</span></p>':hint([['Maus','zielen'],['Halten','feuern'],['R','kühlen'],['E','EMP']])}</div>`,
   hud:()=>`<div class="tl"><b id="bfW">Welle 1</b><span id="bfN"></span></div><div class="tr"><b id="bfS">0</b><span id="bfC">×1</span></div><div id="bfMsg" class="msg" aria-live="polite"></div><div class="bl"><span>Schild</span><div id="bfH" class="cells">${'<i class="on"></i>'.repeat(12)}</div></div><div class="br"><button id="bfHeat" class="heat" data-hud="cool"><span>Hitze${ST.touch?'':' <kbd>R</kbd>'}</span><div><i></i><u></u></div></button><button id="bfE" class="emp" data-hud="emp">EMP${ST.touch?'':' <kbd>E</kbd>'}</button></div>`,
-  start(){en=[];my=[];foe=[];fx=[];tx=[];g={lv:S.lvl.bf,wave:0,score:0,hp:100,heat:0,hot:0,heatK:1,rate:7.5,cd:0,combo:1,comboT:0,emp:0,empMax:16,slow:1,regen:0,dmg:1,kills:0,shots:0,hits:0,boost:0,t:0};wave()},
+  start(){if(window.Konto)Konto.start('bf');en=[];my=[];foe=[];fx=[];tx=[];g={lv:S.lvl.bf,wave:0,score:0,hp:100,heat:0,hot:0,heatK:1,rate:7.5,cd:0,combo:1,comboT:0,emp:0,empMax:16,slow:1,regen:0,dmg:1,kills:0,shots:0,hits:0,traeger:0,zeit:0,boost:0,t:0};wave()},
   act(a,el){if(a==='mod')take(+el.dataset.i);if(a==='start')play()},
   pickKey(c){const i=['Digit1','Digit2','Digit3'].indexOf(c);if(i<0)return false;take(i);return true},
   hudAct(a){if(a==='emp')emp();if(a==='cool')cool()},

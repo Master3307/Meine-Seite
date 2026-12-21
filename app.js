@@ -11,7 +11,7 @@ function world(w,hash){
   S.w=w;root.dataset.w=w;ST.g=GAMES[w];fit();toMenu();if(hash){const s=$('stage');s.classList.remove('sw');void s.offsetWidth;s.classList.add('sw')}
   document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===w));
   $('cv').setAttribute('aria-label',{bf:'Spielfeld „Stellung halten“',fn:'Spielfeld „Letzte Insel“',mc:'Spielfeld „Tiefbau“'}[w]);
-  if(GAMES[w].report)GAMES[w].report();eat();save();if(hash)location.hash=HASH[w]}
+  if(GAMES[w].report)GAMES[w].report();if(window.Konto)Konto.zeige(true);eat();save();if(hash)location.hash=HASH[w]}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.go!==S.w)world(b.dataset.go,true)});
 const fromHash=()=>Object.keys(HASH).find(k=>'#'+HASH[k]===location.hash);
 addEventListener('hashchange',()=>{const w=fromHash();if(w&&w!==S.w)world(w)});

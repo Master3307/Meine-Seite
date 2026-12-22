@@ -33,6 +33,7 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 #worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 1 600px}
 #worlds button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:6px 10px;font-family:var(--head);font-weight:var(--hw);line-height:1}
 #worlds svg{width:40px;height:34px;flex:none}
+#sprache{display:flex}#sprache button{min-width:44px;min-height:44px;font:600 15px/1 var(--body);color:var(--ink);background:none;opacity:.8;border-bottom:3px solid #0000}#sprache [aria-pressed=true]{opacity:1;border-color:var(--acc2,currentColor)}[data-w=mc] #sprache button{font-size:22px}
 [data-w=bf] #worlds button{font-size:16px;border-bottom:2px solid #5fb9ba66;background:linear-gradient(#8ff0ea00,#8ff0ea14)}
 [data-w=bf] #worlds [aria-pressed=true]{border-color:var(--acc);background:linear-gradient(#ff7a3d00,#ff7a3d33)}
 [data-w=fn] #top{background:#0a2a7e}
@@ -227,7 +228,8 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:clamp(23px,2.6vw,29px);pad
 #res{display:grid;gap:22px 50px;align-items:center}#res p{margin-top:8px}#res .btn{margin:16px 10px 0 0}
 .row{display:grid;grid-template-columns:118px minmax(0,1fr) 22px;gap:12px;align-items:center;margin:9px 0}.row .meter{margin:0}[data-w=mc] .row{grid-template-columns:130px minmax(0,1fr) 22px}
 footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
-@media(max-width:620px){#top{padding-block:14px}#worlds{flex-basis:100%;gap:6px}#worlds button{flex-direction:column;gap:4px;font-size:15px!important;padding:7px 2px}[data-w=fn] #worlds button{font-size:18px!important}[data-w=mc] #worlds button{font-size:21px!important}#worlds svg{height:26px}#stage{height:clamp(540px,82vh,680px)}#menu{padding:60px 12px 14px}#sys{top:8px}#sys button{width:40px;height:40px}[data-w=fn] .btn.big{font-size:32px}.two,.profile{gap:22px}}
+@media(max-width:960px){#worlds{order:1}}
+@media(max-width:620px){#top{padding-block:14px;column-gap:8px}#top h1{font-size:min(34px,9vw)}[data-w=bf] #top h1{font-size:7vw}#sprache button{min-width:40px}#worlds{flex-basis:100%;gap:6px;order:1}#worlds button{flex-direction:column;gap:4px;font-size:15px!important;padding:7px 2px}[data-w=fn] #worlds button{font-size:18px!important}[data-w=mc] #worlds button{font-size:21px!important}#worlds svg{height:26px}#stage{height:clamp(540px,82vh,680px)}#menu{padding:60px 12px 14px}#sys{top:8px}#sys button{width:40px;height:40px}[data-w=fn] .btn.big{font-size:32px}.two,.profile{gap:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Bestenliste, Konto und Erfolge */
@@ -303,8 +305,19 @@ footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
 .hl li span{color:var(--dim)}.hl li .btn{margin:0 0 0 auto;min-height:38px;padding:4px 14px}.hl li.leer{color:var(--dim);padding:10px 12px}
 .bft .code{font-family:var(--head);letter-spacing:.18em;color:#ffd36b}.bft li small{font-size:.75em;padding:1px 6px;background:#ffffff1f}
 .bft li b{flex:0 1 auto;max-width:58%}.bft li span{flex:1 1 0;min-width:0;text-align:right}.bft li.frei span{text-align:left}.bft li .btn{min-height:32px;min-width:32px;padding:0 8px;margin:0 0 0 6px}.bft li.frei{opacity:.55}[data-w=bf] .raum li{background:#061a20b3}
-@media(max-width:620px){[data-w=bf] #hud .br{display:grid;grid-template-columns:auto auto;gap:6px}[data-w=bf] #hud .heat{grid-column:1/-1;width:auto}[data-w=bf] #hud .rail{width:62px}
-  [data-w=bf] #hud .hilfe{right:10px;bottom:160px;font-size:16px;padding:6px 12px}#bfBoss{width:min(62vw,300px);top:58px}#bfBoss b{font-size:16px}.tagp dd{font-size:17px}}
+/* Karte und Fähigkeit aussuchen. Der Startknopf bleibt unten stehen, bis man bei ihm ankommt. */
+[data-w=bf] :is(.box.title,.bft){width:min(100%,680px)}:is(.box.title,.bft) .klein{max-width:none}[data-w=bf] .box.title>.btn.big{position:sticky;bottom:6px;z-index:2}
+.bfk,.bff{display:grid;gap:6px;margin-top:14px}.bfk{grid-template-columns:repeat(7,minmax(0,1fr))}.bff{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bfk button,.bff button{display:flex;flex-direction:column;min-height:44px;padding:0;color:var(--ink);background:#061a20b3;box-shadow:inset 0 0 0 1px var(--line);font:600 11.5px/1.15 var(--body);letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+.bfk :is(img,i){display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#04151b}.bfk i{display:grid;place-items:center;font:600 24px/1 var(--head);color:var(--acc2)}.bfk span{padding:5px 4px 6px;hyphens:auto;-webkit-hyphens:auto}
+.bff button{align-items:center;gap:4px;padding:7px 2px 6px;text-align:center}.bff svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--acc2);stroke-width:1.6}
+:is(.bfk,.bff) button:hover{background:#16434d}:is(.bfk,.bff) button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc2);background:#16434d}.bfk button[aria-pressed=true]{outline:2px solid var(--acc2)}
+:is(.bfk,.bff)+.klein{margin-top:8px}
+[data-w=bf] #hud .faeh{color:#ffe0a3;background:linear-gradient(0deg,#ffd36b55 calc(var(--c,0)*100%),#04151bb3 0)}[data-w=bf] #hud .faeh.ready{background:#ffd36b;color:#2a1d00}[data-w=bf] #hud .faeh.ion{background:#2a1238e6;color:#e9a6ff}
+.faeh svg{width:28px;height:28px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8}
+@media(max-width:620px){.bfk{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bff{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:620px){[data-w=bf] #hud .br{display:grid;grid-template-columns:auto auto;gap:6px}[data-w=bf] #hud .heat{grid-column:1/-1;width:auto}[data-w=bf] #hud .rail{width:62px;font-size:15px}
+  [data-w=bf] #hud .hilfe{right:10px;bottom:226px;font-size:16px;padding:6px 12px}#bfBoss{width:min(62vw,300px);top:58px}#bfBoss b{font-size:16px}.tagp dd{font-size:17px}}
 @media(prefers-reduced-motion:reduce){[data-w=bf] #hud .hilfe{animation:none}}
 /* Fortnite 3D: Bild unter der Zeichenfläche, Wahl im Menü, Knöpfe auf dem Handy */
 #gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

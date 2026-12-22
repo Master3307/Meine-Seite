@@ -5,6 +5,8 @@ const ERFOLGE=(()=>{
 const SPIEL={bf:'Battlefront 2',fn:'Fortnite',mc:'Minecraft'},STUFE=['','Leicht','Mittel','Schwer'];
 const zahl=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):a;
 const add=(s,k,v)=>{s[k]=(s[k]||0)+v},max=(s,k,v)=>{s[k]=Math.max(s[k]||0,v)},min=(s,k,v)=>{if(v>0)s[k]=s[k]?Math.min(s[k],v):v};
+/* Sammelt Verschiedenes: k+'M' merkt sich als Bits, was schon dabei war, k zählt sie */
+const bits=v=>{let n=0;for(;v;v&=v-1)n++;return n},sammle=(s,k,m)=>{if(m)s[k]=bits(s[k+'M']=(s[k+'M']||0)|m)};
 
 /* Der Tag in Deutschland, von Hand gerechnet, damit Seite und Server gleich zählen. Sommerzeit gilt vom letzten Sonntag im März
    bis zum letzten Sonntag im Oktober, jeweils ab 1 Uhr Weltzeit. Tage als Zahl: Tage seit dem 1. Januar 1970. */
@@ -29,8 +31,12 @@ const SPIELE={
     pruefe(r,sek,c){
       const zeit=zahl(r.zeit,0,7200);if(zeit<5||zeit>sek+15)return null;const lv=zahl(r.lv,0,2),m=[1,1.5,2][lv];
       const x={zeit,lv,welle:zahl(r.welle,1,250),punkte:zahl(r.punkte,0,2e7),abschuesse:zahl(r.abschuesse,0,40000),schuesse:zahl(r.schuesse,0,400000),treffer:zahl(r.treffer,0,400000),traeger:zahl(r.traeger,0,30),kreuzer:zahl(r.kreuzer,0,30),
-        rail:zahl(r.rail,0,60),kapseln:zahl(r.kapseln,0,5000),unb:zahl(r.unb,0,250),gatling:r.gatling?1:0,koop:(c?c.koop:r.koop)?1:0,tages:0,fertig:0};
-      if(x.welle>zeit/5+2||x.abschuesse>zeit*5+20||x.punkte>zeit*1300*m+10000||x.schuesse>zeit*45+200||x.treffer>x.schuesse||x.traeger>Math.floor((x.welle+5)/10)+1||x.kreuzer>Math.floor(x.welle/10)+1
+        rail:zahl(r.rail,0,60),kapseln:zahl(r.kapseln,0,5000),unb:zahl(r.unb,0,250),gatling:r.gatling?1:0,koop:(c?c.koop:r.koop)?1:0,tages:0,fertig:0,
+        koenigin:zahl(r.koenigin,0,30),festung:zahl(r.festung,0,30),karte:Number.isInteger(r.karte)?zahl(r.karte,0,5):-1,fa:zahl(r.fa,0,5)};
+      /* Nur für Erfolge: Zu große Werte werden gekappt, die Runde zählt trotzdem. */
+      Object.assign(x,{kat:zahl(r.kat,0,x.welle),ass:zahl(r.ass,0,x.abschuesse),stoerS:zahl(r.stoerS,0,zeit),faN:zahl(r.faN,0,zeit/5+2),faK:zahl(r.faK,0,Math.min(70,x.abschuesse)),kombos:zahl(r.kombos,0,Math.min(5,x.welle-1))});
+      for(const k of['schwarm','koloss','mine'])x[k]=zahl(r[k],0,x.abschuesse);x.katM=zahl(r.katM,0,2047);if(bits(x.katM)>x.kat)x.katM=0;
+      if(x.welle>zeit/5+2||x.abschuesse>zeit*8+20||x.punkte>zeit*1300*m+10000||x.schuesse>zeit*45+200||x.treffer>x.schuesse||x.traeger+x.koenigin>Math.floor((x.welle+5)/10)+1||x.kreuzer+x.festung>Math.floor(x.welle/10)+1
         ||x.kapseln>x.abschuesse+5||x.unb>x.welle||x.rail>x.abschuesse+5)return null;
       const t=typeof r.tag==='string'&&nr(r.tag)?r.tag:null,fe=r.fertig&&x.welle===10?1:0;
       if(r.tages&&t&&lv===1&&x.welle<=10&&!x.koop){let ok=true;
@@ -42,8 +48,11 @@ const SPIELE={
       if(s.bosse===undefined&&s.traeger)s.bosse=s.traeger+(s.kreuzer||0); // ältere Konten kannten nur Träger
       add(s,'runden',1);add(s,'zeit',r.zeit);
       if(r.koop){add(s,'koop',1);max(s,'koopWelle',r.welle);max(s,'koopPunkte',r.punkte)}else{max(s,'punkte',r.punkte);max(s,'welle',r.welle);if(r.lv===2)max(s,'welleElite',r.welle)}
-      add(s,'abschuesse',r.abschuesse);add(s,'schuesse',r.schuesse);add(s,'treffer',r.treffer);add(s,'traeger',r.traeger||0);add(s,'kreuzer',r.kreuzer||0);add(s,'bosse',(r.traeger||0)+(r.kreuzer||0));
+      add(s,'abschuesse',r.abschuesse);add(s,'schuesse',r.schuesse);add(s,'treffer',r.treffer);add(s,'traeger',r.traeger||0);add(s,'kreuzer',r.kreuzer||0);add(s,'bosse',(r.traeger||0)+(r.kreuzer||0)+(r.koenigin||0)+(r.festung||0));
       max(s,'rail',r.rail||0);add(s,'kapseln',r.kapseln||0);add(s,'unberuehrt',r.unb||0);max(s,'unberuehrtRunde',r.unb||0);if(r.gatling)add(s,'gatling',1);
+      if(r.karte>=0){sammle(s,'karten',1<<r.karte);if(r.welle>=8)sammle(s,'karten8',1<<r.karte)}if(r.faN&&r.welle>=5)sammle(s,'faArten',1<<r.fa);
+      sammle(s,'katArten',r.katM||0);sammle(s,'bossArten',(r.traeger?1:0)|(r.kreuzer?2:0)|(r.koenigin?4:0)|(r.festung?8:0));max(s,'kraftK',r.faK||0);max(s,'kombos',r.kombos||0);
+      for(const[k,q]of[['kat','kat'],['kraft','faN'],['asse','ass'],['scharf','stoerS'],['koenigin','koenigin'],['festung','festung'],['schwarm','schwarm'],['koloss','koloss'],['minen','mine']])add(s,k,r[q]||0);
       if(r.tages){const d=nr(r.tag);if(!d)return;add(s,'tages',1);if(r.fertig){add(s,'tagesFertig',1);if(d>(s.tagF||0))s.tagF=d}
         if(!s.tagD||d>s.tagD){s.tagD=d;s.tagP=r.punkte}else if(d===s.tagD)max(s,'tagP',r.punkte);
         if(r.welle>=2&&(!s.serieTag||d>s.serieTag)){s.serie=s.serieTag&&luecke(s.serieTag,d,c&&c.frei)?(s.serie||0)+1:1;s.serieTag=d;max(s,'serieMax',s.serie)}}},
@@ -76,7 +85,33 @@ const SPIELE={
       ['b24','Gatling','Bau dir die Gatling.',2,['gatling',1]],
       ['b25','Eingespielt','Erreiche im Koop Welle 10.',2,['koopWelle',10]],
       ['b26','Eine Woche Dienst','Bring deine Tages-Serie auf 7 Tage.',3,['serieMax',7]],
-      ['b27','Unantastbar','Überstehe 8 Wellen einer Runde ohne Treffer am Schild.',3,['unberuehrtRunde',8]]]},
+      ['b27','Unantastbar','Überstehe 8 Wellen einer Runde ohne Treffer am Schild.',3,['unberuehrtRunde',8]],
+      ['b28','Kartenkunde','Spiel auf 3 verschiedenen Karten.',1,['karten',3]],
+      ['b29','Naturgewalt','Überstehe eine Katastrophe.',1,['kat',1]],
+      ['b30','Knopfdruck','Setz deine Fähigkeit 10 Mal ein.',1,['kraft',10]],
+      ['b31','Ass im Visier','Schieß ein Ass ab.',1,['asse',1]],
+      ['b32','Weltenbummler','Spiel auf allen 6 Karten.',2,['karten',6]],
+      ['b33','Wetterfest','Überstehe 25 Katastrophen.',2,['kat',25]],
+      ['b34','Fünf mit einem Schlag','Hol mit einem Einsatz deiner Fähigkeit 5 Drohnen runter.',2,['kraftK',5]],
+      ['b35','Vielseitig','Erreiche mit jeder der 6 Fähigkeiten Welle 5.',2,['faArten',6]],
+      ['b36','Thronsturz','Zerstöre eine Schwarmkönigin.',2,['koenigin',1]],
+      ['b37','Sternenfall','Zerstöre eine Sternfestung.',2,['festung',1]],
+      ['b38','Kammerjäger','Schieß 200 Schwarmdrohnen ab.',2,['schwarm',200]],
+      ['b39','Harte Schale','Zerstöre 10 Kolosse.',2,['koloss',10]],
+      ['b40','Schneller am Abzug','Triff 5 Scharfschützen, während sie zielen.',2,['scharf',5]],
+      ['b41','Minenräumer','Zerstöre 50 Minen.',2,['minen',50]],
+      ['b42','Eingeschworen','Spiel 10 Runden im Koop.',2,['koop',10]],
+      ['b43','Tüftler','Bau in einer Runde 2 Kombos.',2,['kombos',2]],
+      ['b44','Alles überstanden','Überstehe alle 11 Arten von Katastrophen.',3,['katArten',11]],
+      ['b45','Fliegerass','Schieß 50 Asse ab.',3,['asse',50]],
+      ['b46','Großwildjagd','Zerstöre alle vier Arten von Bossen.',3,['bossArten',4]],
+      ['b47','Kehraus','Hol mit einem Einsatz deiner Fähigkeit 10 Drohnen runter.',3,['kraftK',10]],
+      ['b48','Überall zu Hause','Erreiche auf jeder der 6 Karten Welle 8.',3,['karten8',6]],
+      ['b49','Dreißig Wellen','Erreiche Welle 30.',3,['welle',30]],
+      ['b50','Viertelmillion','Hol 250.000 Punkte in einer Runde.',3,['punkte',250000]],
+      ['b51','Unzertrennlich','Erreiche im Koop Welle 15.',3,['koopWelle',15]],
+      ['b52','Elite der Elite','Erreiche Welle 15 auf der Stufe Elite.',3,['welleElite',15]],
+      ['b53','Legende','Schaffe 10.000 Abschüsse.',3,['abschuesse',10000]]]},
   fn:{
     pruefe(r,sek){
       const zeit=zahl(r.zeit,0,1800);if(zeit<5||zeit>sek+15)return null;

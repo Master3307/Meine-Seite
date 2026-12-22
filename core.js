@@ -68,4 +68,5 @@ function inputs(){
 }
 /* Richtung aus Pfeiltasten oder WASD */
 const dir=()=>{const k=ST.keys,x=(k.has('KeyD')||k.has('ArrowRight')?1:0)-(k.has('KeyA')||k.has('ArrowLeft')?1:0),y=(k.has('KeyS')||k.has('ArrowDown')?1:0)-(k.has('KeyW')||k.has('ArrowUp')?1:0);return{x,y}};
-const put=(id,v)=>{const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v};
+/* n.de ist der deutsche Text, wenn sprache.js ihn übersetzt hat */
+const put=(id,v)=>{const e=$(id),n=e&&e.firstChild;if(e&&(n&&n.de!==undefined?n.de:e.textContent)!==String(v))e.textContent=v};

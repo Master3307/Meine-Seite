@@ -1,6 +1,6 @@
 # Was Justus zockt
 
-Eine kleine, interaktive Gaming-Seite auf Deutsch über die drei Spiele, die Justus gerade spielt: **Battlefront 2**, **Fortnite** und **Minecraft**. Jedes Spiel ist eine eigene „Welt“ mit eigenem Look, eigener Schrift und einem spielbaren Mini-Spiel direkt im Browser.
+Eine kleine, interaktive Gaming-Seite auf Deutsch und Englisch (Umschalter oben auf der Seite) über die drei Spiele, die Justus gerade spielt: **Battlefront 2**, **Fortnite** und **Minecraft**. Jedes Spiel ist eine eigene „Welt“ mit eigenem Look, eigener Schrift und einem spielbaren Mini-Spiel direkt im Browser.
 
 Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Abhängigkeiten.
 
@@ -8,7 +8,7 @@ Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Abhä
 
 | Welt | Mini-Spiel | Worum es geht |
 |---|---|---|
-| Battlefront 2 | **Stellung halten** | Geschützstellung gegen Drohnenwellen: Hitze, EMP, Railgun, Kombo- und Risiko-Verbesserungen, zwei Bosse, Kapseln und Wellen-Ereignisse. Dazu ein täglicher Einsatz mit Serie und Koop für bis zu drei |
+| Battlefront 2 | **Stellung halten** | Geschützstellung gegen Drohnenwellen: sechs Karten, die sich während der Runde verändern, sechs Fähigkeiten, 18 Arten von Gegnern, vier Bosse, elf Naturkatastrophen, Hitze, EMP, Railgun, Kombo- und Risiko-Verbesserungen. Dazu ein täglicher Einsatz mit Serie und Koop für bis zu drei mit härteren Wellen |
 | Fortnite | **Letzte Insel** | Battle Royale auf einer großen Insel mit Bergen, Flüssen und Seen, allein oder im Team (Duo, Trio, Squad). Wahlweise von oben (2D) oder in 3D mit eigener Licht-Engine, Schatten, Tageszeiten und FPS-Anzeige |
 | Minecraft | **Tiefbau** | Blockwelt zum Graben und Bauen |
 
@@ -20,7 +20,7 @@ Dazu kommen:
 - **Quiz**: Welches Spiel passt zu dir?
 - **Bestenliste und Profil** für alle drei Spiele: Mit einem Konto (nur Name und Passwort) stehst du in der Bestenliste, die alle 5 Minuten neu berechnet wird, und siehst deine Werte im Profil
 - **Tages-Einsatz** in Battlefront: Jeden Tag bekommen alle dieselben 10 Wellen, mit eigener Tages-Bestenliste. Wer jeden Tag mindestens bis Welle 2 kommt, baut eine Serie auf. Der Tag endet um 0 Uhr deutscher Zeit
-- **Erfolge**: je Spiel 16 bis 27, von leicht bis schwer. Ohne Konto zählen sie im Browser
+- **Erfolge**: 16 je Spiel, in Battlefront 53, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
 
@@ -43,11 +43,13 @@ Dann <http://localhost:8000> im Browser öffnen.
 ```
 index.html                  Seite und Grundgerüst
 style.css                   Aussehen aller drei Welten
+sprache.js                  Deutsch oder Englisch: übersetzt die Texte beim Anzeigen, im Code bleiben sie deutsch
 core.js                     Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe
 netz.js                     Verbindung zum Spielserver für den Online-Modus
 erfolge.js                  Erfolge, Grenzen und Bestenlisten-Werte, gleich auf Seite und Server
 konto.js                    Konto, Profil, Bestenliste und Erfolge auf der Seite
-bf.js                       Battlefront-Welt: „Stellung halten“
+bf.js                       Battlefront-Welt: „Stellung halten“, Regeln auch auf dem Server
+bfbild.js                   Battlefront: malt Karten, Schiffe und Katastrophen
 fn.js                       Fortnite-Welt: „Letzte Insel“ in 2D
 fn3r.js                     Fortnite 3D: Regeln mit Höhe (Springen, Klettern, Gleiter, Schüsse), auch auf dem Server
 fn3m.js                     Fortnite 3D: Modelle aus Grundformen (Figuren, Häuser, Bäume …)

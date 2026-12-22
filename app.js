@@ -67,7 +67,7 @@ function eat(){
   put('copy','Nachricht an Justus kopieren')}
 $('range').oninput=e=>{S[S.w]=+e.target.value;eat();save()};
 $('solo').onclick=()=>{S.srv=false;eat();save()};$('server').onclick=()=>{S.srv=true;eat();save()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);put('copy','Kopiert')}catch(e){put('copy',msg)}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(SPRACHE.t(msg));put('copy','Kopiert')}catch(e){put('copy',msg)}};
 
 /* Quiz */
 const Q=[['Wie viel Zeit hast du?',['mc','Den ganzen Abend'],['fn','Eine Runde, dann ist Schluss'],['bf','Genug für zwei, drei Schlachten']],

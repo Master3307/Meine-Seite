@@ -72,8 +72,8 @@ function zeigeListe(){
   const s=S.w,sp=E.SPIELE[s],k=wahl[s]||sp.rang[0][0],L=liste&&liste.spiele&&liste.spiele[s],l=L&&L.l[k]||[],mein=ich&&ich.p.sicht&&ich.p.rang&&ich.p.rang[s]&&ich.p.rang[s][k];
   put('lSpiel',E.SPIEL[s]);
   $('lWahl').innerHTML=sp.rang.map(([key,n])=>`<button type="button" data-r="${key}" aria-pressed="${key===k}">${esc(n)}</button>`).join('');
-  $('lListe').innerHTML=l.length?l.map(([p,n,v])=>`<li class="${p<=3?'p'+p:''}${ich&&n===ich.n?' ich':''}"><b>${p}.</b><span>${esc(n)}</span><em>${esc(fmt(k,v))}</em></li>`).join('')
-    +(mein&&!l.some(e=>e[1]===ich.n)?`<li class="ich weit"><b>${zahl(mein)}.</b><span>${esc(ich.n)}</span><em>${esc(wert(s,k,ich.p.w[s]))}</em></li>`:'')
+  $('lListe').innerHTML=l.length?l.map(([p,n,v])=>`<li class="${p<=3?'p'+p:''}${ich&&n===ich.n?' ich':''}"><b>${p}.</b><span translate="no">${esc(n)}</span><em>${esc(fmt(k,v))}</em></li>`).join('')
+    +(mein&&!l.some(e=>e[1]===ich.n)?`<li class="ich weit"><b>${zahl(mein)}.</b><span translate="no">${esc(ich.n)}</span><em>${esc(wert(s,k,ich.p.w[s]))}</em></li>`:'')
     :`<li class="leer">${L&&L.n?'In dieser Liste steht noch niemand. Vielleicht bist du der Erste.':liste?'Hier steht noch niemand. Erstell ein Konto und spiel eine Runde.':aus?'Der Server ist gerade aus. Sobald Justus’ PC läuft, steht hier die Bestenliste.':'Die Bestenliste lädt …'}</li>`;
   put('lStand',liste?`${aus?'Server gerade aus, letzter ':''}Stand ${uhrzeit(liste.stand)} Uhr. `:'');
   const tg=k==='heute'&&liste&&liste.tag?`Tages-Einsatz ${liste.tag===E.tag(jetzt())?'von heute':'vom '+datum(liste.tag)}. `:'';
@@ -89,7 +89,7 @@ function zeigeKonto(f){
     <details class="klein"><summary>Was wird gespeichert?</summary><p>Nur dein Name, dein Passwort als Hash und deine Spielwerte, auf Justus’ PC. Aus dem Hash lässt sich das Passwort nicht zurückrechnen, auch nicht von Justus. Keine E-Mail, keine IP-Adresse. In deinem Browser liegt nur ein Anmeldeschlüssel. Du kannst dein Konto jederzeit löschen.</p></details>`;
     $('kForm').onsubmit=e=>{e.preventDefault();los(form==='neu'?'neu':'an')};return}
   const p=ich.p,w=p.w[s]||{},r=p.rang&&p.rang[s]||{},sp=E.SPIELE[s],eh=Object.keys(p.e[s]||{}).length;
-  el.innerHTML=`<h2>Dein Profil</h2><p class="wer"><b>${esc(ich.n)}</b><span>dabei seit ${esc(datum(p.seit))}</span></p>
+  el.innerHTML=`<h2>Dein Profil</h2><p class="wer"><b translate="no">${esc(ich.n)}</b><span>dabei seit ${esc(datum(p.seit))}</span></p>
     <dl class="werte">${sp.zeige.map(([k,n])=>`<div><dt>${esc(n)}</dt><dd>${esc(wert(s,k,w))}</dd>${r[k]&&p.sicht?`<small>Platz ${zahl(r[k])}</small>`:''}</div>`).join('')}</dl>
     <p class="klein">${esc(E.SPIEL[s])}: ${eh} von ${sp.liste.length} Erfolgen. ${p.sicht?'Du stehst in der Bestenliste.':'Du bist in der Bestenliste ausgeblendet.'}</p>
     <button class="tog" type="button" data-k="sicht" aria-pressed="${!!p.sicht}">In der Bestenliste zeigen <b>${p.sicht?'Ja':'Nein'}</b></button>

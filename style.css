@@ -309,7 +309,9 @@ footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
 /* Fortnite 3D: Bild unter der Zeichenfläche, Wahl im Menü, Knöpfe auf dem Handy */
 #gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 [data-w=fn] #stage.d3[data-mode=play] #cv{cursor:crosshair}
-.f3wahl{display:flex;flex-wrap:wrap;gap:0 22px;align-items:flex-end}.f3wahl .seg{margin-top:12px}.f3wahl .seg:first-child button{min-width:64px}
+.f3wahl{display:flex;flex-wrap:wrap;gap:0 22px;align-items:flex-end}.f3wahl .seg{margin-top:12px}.f3wahl .seg:first-child button{min-width:64px}.f3wahl button:disabled{opacity:.45;cursor:not-allowed}
+.f3rat{margin-top:12px;padding:10px 14px;background:#0a1d57b8;box-shadow:inset 4px 0 0 #ffe500;font-size:.92em}.box .f3rat p{margin:0}.f3rat summary{display:inline-block;padding:8px 0 4px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.f3rat summary::-webkit-details-marker{display:none}
+.f3rat ol{margin:4px 0 12px;padding-left:1.4em}.f3rat li{margin-top:6px}.f3rat .btn{min-height:40px;padding:8px 18px;font-size:16px}
 .f3k{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffffd9;color:#0a1d57;box-shadow:0 3px 0 #0a1d57;touch-action:none;-webkit-user-select:none;user-select:none}
 .f3k svg{width:58%;height:58%;fill:currentColor}.f3k:active{background:#ffe500}
 .f3feuer{right:22px;bottom:150px;width:88px;height:88px}.f3spring{right:40px;bottom:256px;width:64px;height:64px}

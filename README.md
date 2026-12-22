@@ -56,6 +56,7 @@ fn3w.js                     Fortnite 3D: baut die Insel als 3D-Welt
 fn3d.js                     Fortnite 3D: Kamera, Steuerung, Anzeige und FPS-Anzeige
 mc.js                       Minecraft-Welt: „Tiefbau“
 app.js                      Weltwechsel, Menüs, Statistik, Essensrechner, Quiz
+altbrowser.js               Hinweis, wenn der Browser zu alt für die Seite ist
 stats.json                  Aktuelle Fortnite-Werte
 server/                     Spielserver für den Online-Modus, läuft nicht auf GitHub
 .github/scripts/update_stats.py   Holt neue Werte von fortnite-api.com

@@ -7,10 +7,31 @@ if(!GAMES.fn3||typeof F3M==='undefined'||typeof F3G==='undefined'||typeof F3W===
 const G=GAMES.fn,X=G.innen,R=GAMES.fn3.regeln,O={},ST3=64;
 for(const k of['menu','act','start','update','draw','resize','down','move','up','key','wheel','hold','hudAct','leave','idleInit','idle','hud'])O[k]=G[k];
 const QN=['Niedrig','Mittel','Hoch','Auto'];
-let grund3='3D braucht WebGL2. Dieser Browser hat es nicht, darum gibt es hier nur 2D.',D3=false,glc=null,ok=null,fire=false,klick=false,feuerT=false,spring=false,stick=null,look=null,lost=0,fehlt=0,fort=false;
+let schief='',ohneGpu=false,D3=false,glc=null,ok=null,fire=false,klick=false,feuerT=false,spring=false,stick=null,look=null,lost=0,fehlt=0,fort=false;
 const aktiv=()=>{const g=X.g;return ST.g===G&&!!(g&&g.d3)}; // nur in der Fortnite-Welt
-/* Gibt es WebGL2? Einmal prüfen, den Test-Kontext gleich wieder freigeben */
-const ok3=()=>{if(ok!==null)return ok;ok=false;try{const x=document.createElement('canvas').getContext('webgl2');if(x){ok=true;const l=x.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}catch(e){}return ok};
+/* Gibt es WebGL2? Einmal prüfen, den Test-Kontext gleich wieder freigeben. ohneGpu: es gibt zwar eins, aber der Prozessor rechnet es allein, und das ruckelt */
+const probe=(art,o)=>{try{const x=document.createElement('canvas').getContext(art,o);if(!x)return false;const l=x.getExtension('WEBGL_lose_context');if(l)l.loseContext();return true}catch(e){return false}};
+const ok3=()=>{if(ok===null){ok=probe('webgl2',{failIfMajorPerformanceCaveat:true});if(!ok)ok=ohneGpu=probe('webgl2')}return ok};
+/* Warum es hier kein 3D gibt und was dagegen hilft: ein Satz und die Schritte für genau diesen Browser. Der Grund kann sein:
+   alt (Browser zu alt), karte (nur WebGL 1, also liegt es an Grafikkarte oder Treiber), aus (gesperrt oder ausgeschaltet), schief (WebGL2 war da, aber der Start ging schief).
+   Nach der Versionsnummer geht es zuerst, denn ein gesperrtes WebGL sieht in manchen Browsern genauso aus wie ein fehlendes */
+function warum3(){
+  const U=navigator.userAgent||'',nr=r=>{const m=r.exec(U);return m?+m[1]:0},ios=/iPhone|iPad|iPod/.test(U)||/Macintosh/.test(U)&&navigator.maxTouchPoints>1,handy=/Android/.test(U),
+    b=ios?'ios':/Firefox\//.test(U)?'firefox':/Edg\//.test(U)?'edge':/Chrome\//.test(U)?'chrome':/Safari\//.test(U)?'safari':'',
+    v={ios:nr(/ OS (\d+)_/)||nr(/Version\/(\d+)/),firefox:nr(/Firefox\/(\d+)/),edge:nr(/Chrome\/(\d+)/),chrome:nr(/Chrome\/(\d+)/),safari:nr(/Version\/(\d+)/)}[b]||0,ab={ios:15,firefox:51,edge:56,chrome:56,safari:15}[b],
+    neu='Schließ den Browser ganz und starte ihn neu.',
+    an=ios||b==='safari'?['Ist der Blockierungsmodus an? Er schaltet WebGL ab. Du kannst diese Seite davon ausnehmen oder einfach in 2D spielen.','Sonst mach das neueste Softwareupdate und starte das Gerät neu.']
+      :handy?['Aktualisiere deinen Browser im Play Store.',neu]
+      :[b==='firefox'?'Einstellungen → Allgemein → Leistung: Schalte die Hardwarebeschleunigung ein.':b==='edge'?'Einstellungen → System und Leistung: Schalte die Grafikbeschleunigung ein.':b==='chrome'?'Einstellungen → System: Schalte „Grafikbeschleunigung verwenden, falls verfügbar“ ein.':'Schalte in den Einstellungen die Grafik- oder Hardwarebeschleunigung ein.',
+        ...b==='firefox'?['Hilft das nicht: Öffne about:config und stell webgl.disabled auf false.']:[],neu,'Auch eine Erweiterung oder strenger Datenschutz kann WebGL sperren.'];
+  if(ok3())return{satz:'3D läuft hier ohne Grafikkarte und wird wohl ruckeln.',an};
+  if(schief)return{satz:schief+'.',an:['Schließ andere Tabs und Programme, die viel Grafik brauchen.',neu,ios||handy?'Mach das neueste Systemupdate.':'Am PC hilft oft ein neuer Grafiktreiber.']};
+  if(v?v<ab:!window.WebGL2RenderingContext)return{satz:'Dein Browser ist zu alt für 3D.',an:ios?['3D braucht mindestens iOS oder iPadOS 15, egal in welchem Browser.','Einstellungen → Allgemein → Softwareupdate.']
+    :b==='safari'?['3D braucht mindestens Safari 15. Das kommt mit dem Softwareupdate in den Systemeinstellungen.','Oder nimm einen aktuellen Chrome oder Firefox.']
+    :[handy?'Aktualisiere deinen Browser im Play Store.':'Aktualisiere deinen Browser oder nimm einen aktuellen Chrome, Edge oder Firefox.',neu]};
+  if(probe('webgl'))return{satz:'Deine Grafikkarte oder ihr Treiber kann die Technik für 3D nicht (WebGL2).',an:[ios||handy?'Mach das neueste Systemupdate.':'Aktualisiere den Grafiktreiber.',neu,'Hilft das nicht, ist die Grafik in diesem Gerät zu alt für 3D.']};
+  return{satz:'3D ist in diesem Browser gesperrt oder ausgeschaltet (WebGL).',an}}
+const rat3=()=>{const w=warum3(),geht=ok3();return `<div class="f3rat"><p>${w.satz}${geht?'':' In 2D spielst du ganz normal.'}</p><details><summary>${geht?'So läuft 3D flüssig':'So bekommst du 3D'}</summary><ol>${w.an.map(z=>`<li>${z}</li>`).join('')}</ol><button class="btn alt" data-act="f3neu">Seite neu laden</button></details></div>`};
 /* Kamera: Gier (yaw) und Neigung (pt) steuert man selbst, die Lage rechnet kamera3 */
 const K={yaw:0,pt:-.15,zoom:false,fov:68,cam:[0,200,0],dir:[1,0,0],re:[0,0,1],up:[0,1,0],vp:null,lock:false,hit:0,dmg:0};
 /* Bilder je Sekunde */
@@ -20,7 +41,7 @@ const FP={an:true,decke:0,ring:new Float32Array(240),i:0,n:0,last:0,cpu:0,fps:0,
 function leinwand(){if(glc)return glc;glc=document.createElement('canvas');glc.id='gl';glc.setAttribute('aria-hidden','true');glc.style.display='none';const cv=$('cv');cv.parentNode.insertBefore(glc,cv);return glc}
 const zeige=an=>{if(glc)glc.style.display=an?'block':'none';$('stage').classList.toggle('d3',!!an)};
 const groesse=()=>{if(F3G.gl)F3G.groesse(ST.w,ST.h,ST.dpr,FP.skala)};
-const stufe0=()=>{const q=S.f3q??3;FP.auto=q===3;return q===3?(ST.touch?0:1):q};
+const stufe0=()=>{const q=S.f3q??3;FP.auto=q===3;return q===3?(ST.touch||ohneGpu?0:1):q};
 let weg0=-1e9,wegN=0; // wann die Grafik zuletzt weg war und wie oft kurz hintereinander
 F3G.verloren=()=>{const t=performance.now();wegN=t-weg0<20000?wegN+1:1;weg0=t;if(aktiv())X.say('Grafik wird neu geladen …',2500)};
 /* Die Grafik ist wieder da: Insel neu hochladen. Passt sie nicht mehr in den Speicher oder war die Grafik gleich zweimal weg, dann eine Stufe tiefer, sonst ginge das endlos so weiter.
@@ -37,7 +58,7 @@ G.menu=function(){
   let h=O.menu.call(G);const d3=!!S.fn3&&ok3(),q=S.f3q??3;
   const wahl=`<div class="f3wahl"><div class="seg" role="group" aria-label="Ansicht">${['2D','3D'].map((n,i)=>`<button data-act="fn3" data-d="${i}" aria-pressed="${i===(d3?1:0)}"${i&&!ok3()?' disabled':''}>${n}</button>`).join('')}</div>`+
     (d3?`<div class="seg" role="group" aria-label="Grafik">${QN.map((n,i)=>`<button data-act="f3q" data-q="${i}" aria-pressed="${i===q}">${n}</button>`).join('')}</div>`:'')+`</div>`+
-    (ok3()?'':`<p class="keys"><span>${grund3}</span></p>`);
+    (ok3()&&!(d3&&ohneGpu)?'':rat3());
   h=h.replace('<button class="btn big" data-act="start">',wahl+'<button class="btn big" data-act="start">');
   if(d3){h=h.replace('data-spiel="fn"','data-spiel="f3"');const i=h.lastIndexOf('<p class="keys">');if(i>0)h=h.slice(0,i)+hilfe3()+'</div>'}
   return h};
@@ -45,6 +66,7 @@ const fokus=s=>{const b=$('menu').querySelector(s);if(b)b.focus({preventScroll:t
 G.act=function(a,el){
   if(a==='fn3'){const d=+el.dataset.d;if(d&&!ok3())return;S.fn3=!!d;save();Snd.tone(440,520,.05,'square',.03);menu(G.menu());fokus(`[data-act=fn3][data-d="${d}"]`);return}
   if(a==='f3q'){S.f3q=+el.dataset.q;save();Snd.tone(440,520,.05,'square',.03);menu(G.menu());fokus(`[data-act=f3q][data-q="${S.f3q}"]`);return}
+  if(a==='f3neu'){location.reload();return}
   if(a==='start')D3=!!S.fn3&&ok3();
   if(a==='online'||a==='nz-los'){if(S.fn3&&ok3()){Netz.act('f3',a,el,los3);return}D3=false}
   return O.act.call(G,a,el)};
@@ -61,7 +83,7 @@ function beitritt3(d){
   const tms=[];d.leute.forEach((l,i)=>(tms[l[3]]=tms[l[3]]||[]).push(g.all[i]));for(let i=0;i<tms.length;i++)X.team(tms[i]||[]);
   g.p=g.all[d.ich];g.p.wait=false;X.hofstaat(d.hp);for(const e of g.npc)e.wait=true;X.KR.forEach((k,i)=>g.st[k]=d.st[i]);return true}
 /* 3D ließ sich nicht starten: für diesen Besuch nur 2D, und beim nächsten Mal startet Fortnite gleich in 2D */
-const NEIN='3D ließ sich in diesem Browser nicht starten',kaputt3=(t=NEIN)=>{ok=false;grund3=t+', darum gibt es hier nur 2D.';S.fn3=false;save()};
+const NEIN='3D ließ sich in diesem Browser nicht starten',kaputt3=(t=NEIN)=>{ok=false;schief=t;S.fn3=false;save()};
 /* Online heißt das: raus aus dem 3D-Raum. Das Fenster zum Verbinden kommt gleich wieder, dann geht es in 2D weiter */
 const ohne3=(t=NEIN)=>{Netz.zu();G.leave();$('hud').innerHTML='';setMode('menu');G.idleInit();Netz.name('fn',t+'. Fortnite steht jetzt auf 2D: verbinde dich neu, dann spielst du online in 2D.');fokusNetz()};
 /* play() setzt den Fokus nach start() noch auf das Spielfeld. Im Fenster zum Verbinden gehört er in das Namensfeld (mit Konto: auf den Knopf) */

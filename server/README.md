@@ -19,14 +19,15 @@ Seite auf GitHub Pages  →  justus-api.master3307.org (Cloudflare-Tunnel)  → 
 
 Einmal eingerichtet, startet alles bei jeder Anmeldung am Mac von selbst und nach einem Absturz neu. Schläft der Mac, ist der Server nicht erreichbar.
 
-**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `core.js`, `bf.js`, `fn.js`, `mc.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich die Versionsnummer `V` in `netz.js` und `raeume.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
+**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `core.js`, `bf.js`, `fn.js`, `fn3r.js`, `mc.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich die Versionsnummer `V` in `netz.js` und `raeume.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
 
 ## Dateien
 
 | Datei | Aufgabe |
 |---|---|
 | `server.swift` | Das Programm: nimmt Verbindungen an, setzt die Grenzen, speichert die Welten |
-| `raeume.js` | Regeln der Online-Räume: Warteraum, Teams, Fortnite-Runden, Minecraft-Welten, Battlefront-Trupps |
+| `raeume.js` | Regeln der Online-Räume: Warteraum, Teams, Fortnite-Runden (2D und 3D getrennt), Minecraft-Welten, Battlefront-Trupps |
+| `../fn3r.js` | Regeln für Fortnite in 3D (Höhe, Springen, Gleiter, Schüsse), dieselbe Datei wie auf der Seite |
 | `konten.js` | Konten, Anmeldung, Rundenprüfung, Erfolge und Bestenliste |
 | `../erfolge.js` | Erfolge und Grenzen je Spiel, dieselbe Datei wie auf der Seite |
 | `umgebung.js` | Ersetzt im Server, was die Spiele sonst vom Browser bekommen |
@@ -52,7 +53,7 @@ Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten
 
 - Der Server hört nur auf `127.0.0.1`. Von außen geht es allein durch den Tunnel, im Router ist nichts offen.
 - Er nimmt nur Verbindungen und Kontoanfragen von der echten Seite an, höchstens 80 insgesamt und 12 je Internetanschluss. Zu große, zu viele oder unsinnige Nachrichten beenden die Verbindung. Kontoanfragen dürfen höchstens 4 KB groß sein.
-- Treffer, Beute und Sturm entscheidet der Server, nicht der Browser. Im Battlefront-Koop rechnet er die ganze Schlacht; die Browser zeigen nur an und sagen ihre Schüsse voraus.
+- Treffer, Beute und Sturm entscheidet der Server, nicht der Browser. In 3D prüft er auch Höhe und Weg: Niemand steckt im Boden, geht durch Wände, schwebt zu Fuß, springt höher als erlaubt oder steigt am Gleiter. Im Battlefront-Koop rechnet er die ganze Schlacht; die Browser zeigen nur an und sagen ihre Schüsse voraus.
 - Einem Battlefront-Trupp tritt nur bei, wer den vierstelligen Code kennt, außer der Gründer zeigt den Trupp in der Halle. Falsche Codes bremsen das Raten stark, und die Halle zeigt keine Namen.
 - macOS schottet beide Programme ab: Der Server sieht nur seinen eigenen Ordner und kommt nicht ins Internet. Der Tunnel erreicht auf dem Mac nur den Spielserver.
 - Der Tunnel-Schlüssel gehört **nie** in dieses Repository. Er liegt nur auf dem Mac in einer Datei, die sonst kein Benutzer lesen darf.

@@ -197,7 +197,7 @@ final class Server {
         wirt.setObject(vergleich, forKeyedSubscript: "gleich" as NSString)
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
-        for name in ["umgebung.js", "core.js", "fn.js", "mc.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
+        for name in ["umgebung.js", "core.js", "fn.js", "fn3r.js", "mc.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {
                 log("\(name) fehlt im Programmordner")

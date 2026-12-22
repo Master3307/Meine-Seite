@@ -66,12 +66,12 @@ function bauwelt(datei,mode){
 const welten={u:bauwelt('welt-ueberleben','überleben'),k:bauwelt('welt-kreativ','kreativ')};
 
 /* ---------- Fortnite: Warteraum und laufende Runden ---------- */
-const F=GAMES.fn.regeln,PLATZ=16,RUNDEN=6,SICHT=1100,G=Math.round,W=a=>G((a%TAU+TAU)%TAU*1000),art=k=>F.WK.indexOf(k);F.stumm();
+const F=GAMES.fn.regeln,F3=GAMES.fn3.regeln,PLATZ=16,RUNDEN=6,SICHT=1100,SICHT3=1500,G=Math.round,W=a=>G((a%TAU+TAU)%TAU*1000),art=k=>F.WK.indexOf(k);F.stumm();
 const farbe=ps=>{const da=[...ps].map(p=>p.c);let c=0;while(c<11&&da.includes(c))c++;return c};
 const runden=new Set(),laufend=()=>[...runden].filter(r=>r.laeuft);
 /* Ein Warteraum je Teamgröße m. Jeder sitzt in einem Team, tm zählt von 0. leer sind die Teams, die keine Computer dazubekommen sollen. */
-const raum=m=>({
-  m,ps:new Map(),start:0,seit:0,leer:new Set(),plaetze:Math.ceil(PLATZ/m),
+const raum=(m,d3)=>({
+  m,d3,ps:new Map(),start:0,seit:0,leer:new Set(),plaetze:Math.ceil(PLATZ/m),
   get voll(){return this.ps.size>=PLATZ||laufend().length>=RUNDEN},
   zahl(){const n=[];for(const p of this.ps.values())n[p.tm]=(n[p.tm]||0)+1;return n},
   rein(p,lv){p.lv=ganz(lv,0,2);p.m=m;p.name=eigen(p.roh||(p.roh=p.name),this.ps.values());p.c=farbe(this.ps.values());p.bereit=false;p.seit=uhr();p.ort=this;p.wahl=vorrat(4,2);
@@ -89,12 +89,13 @@ const raum=m=>({
     const z=this.zahl();for(const t of[...this.leer])if(!z[t])this.leer.delete(t);
     const liste=l.map(p=>[p.id,p.name,p.c,p.bereit?1:0,p.tm]),fu=[...Array(this.plaetze)].map((_,t)=>this.leer.has(t)?0:1),drin=laufend().reduce((s,r)=>s+r.n,0);
     for(const p of l)sag(p,'raum',liste,p.id,this.start?Math.max(0,rund(this.start-j)):null,this.schwer(),drin,m,fu)},
-  takt(dt,T){if(!this.start||T<this.start||laufend().length>=RUNDEN)return;const l=[...this.ps.values()],lv=this.schwer(),leer=new Set(this.leer);this.ps.clear();this.leer.clear();this.start=this.seit=0;runden.add(insel(l,lv,m,leer))},
+  takt(dt,T){if(!this.start||T<this.start||laufend().length>=RUNDEN)return;const l=[...this.ps.values()],lv=this.schwer(),leer=new Set(this.leer);this.ps.clear();this.leer.clear();this.start=this.seit=0;runden.add(insel(l,lv,m,leer,d3))},
   pflege(){for(const p of[...this.ps.values()])if(uhr()-p.seit>900)wirt.trenne(p.nr,4001)},
-  sichern(){}}),warte=[null,raum(1),raum(2),raum(3),raum(4)];
+  sichern(){}}),warte=[null,raum(1),raum(2),raum(3),raum(4)],warte3=[null,raum(1,1),raum(2,1),raum(3,1),raum(4,1)];
 /* Eine Runde. ps sind die Verbindungen, p.e ist die Figur dazu, p.auge die, der jemand nach dem Ausscheiden zuschaut. */
-function insel(leute_,lv,M,leer){
-  const ps=new Set(leute_),saat=Math.floor(Math.random()*2**31),a=rnd(0,TAU),q=rnd(-600,600),t0=uhr(),I=F.saat(saat,F.island),quer=F.quer(I);F.runde(I,F.LV[lv],a,q);const g=F.g;
+/* d3: dieselbe Runde in 3D. Dann rechnen die Regeln aus fn3r.js, jede Stelle hat eine Höhe, Schüsse eine Neigung. */
+function insel(leute_,lv,M,leer,d3){
+  const WR=d3?warte3:warte,ps=new Set(leute_),saat=Math.floor(Math.random()*2**31),a=rnd(0,TAU),q=rnd(-600,600),t0=uhr(),I=F.saat(saat,F.island),quer=F.quer(I);F.runde(I,F.LV[lv],a,q);const g=F.g;
   g.mode='run';g.tg=M;g.fly.t=-1.5;g.st.wait+=5;const nach=new Map(),fuell=[];for(const p of ps)nach.set(p.tm,[...(nach.get(p.tm)||[]),p]);
   for(const t of[...nach.keys()].sort((x,y)=>x-y)){const T=F.team(nach.get(t).map(p=>p.e=F.person(p.name,F.COL[p.c],{f:p.c,mensch:true,wait:true,iv:0,wer:p})));g.all.push(...T.ms);fuell[T.id]=!leer.has(t)} // Teams ohne Lücken neu nummeriert
   F.aufstellen(fuell,F.ALLE,G(560*F.LV[lv].boss*(1+.15*(ps.size-1))));
@@ -107,12 +108,13 @@ function insel(leute_,lv,M,leer){
   const fertig=(e,platz)=>{if(e.fertig||!e.wer||!ps.has(e.wer))return;e.fertig=1;an(e,'ende',platz,e.k,blick(e.wer).id);
     zaehle(e.wer,'fn',{m:M,platz,von:g.teams.length,lv,k:e.k||0,dmg:Math.round(e.dmg||0),boss:g.boss.dead&&g.boss.last===e?1:0,truhen:e.truhen||0,hilfen:e.hilfen||0,zeit:Math.round(uhr()-t0),on:1})};
   const schluss=()=>{aus=uhr();const W=g.teams.filter(t=>!t.aus),w=W.length===1?W[0]:null;for(const p of ps){const T=g.teams[p.e.tm];fertig(p.e,T.aus?T.place:T===w?1:W.length)}
-    for(const p of ps)if(!w||p.e.tm!==w.id)sag(p,'aus',w?w.ms[0].id:-1);warte[M].plan()};
+    for(const p of ps)if(!w||p.e.tm!==w.id)sag(p,'aus',w?w.ms[0].id:-1);WR[M].plan()};
   const melde={ // was die Regeln melden, geht an alle, die es sehen oder hören können
     f(e,x,y,k,r,s){nah({x,y},F.WP[k].rng+750,['f',e.id,G(x),G(y),W(e.a),art(k),r,...s.map(d=>G(d*1000))],e.wer)},
+    f3(e,x,y,z,k,r,s,sv){nah({x,y},F.WP[k].rng+750,['f',e.id,G(x),G(y),G(z*100),W(e.a),G(clamp(e.pt||0,-1.4,1.4)*1000),art(k),r,...s.flatMap((d,i)=>[G(d*1000),G((sv[i]||0)*1000)])],e.wer)},
     it(o){alle(ps,['it',o.id,G(o.x),G(o.y),o.k,...(o.k==='w'?[art(o.w.k),o.w.r,o.w.m]:[o.big?1:0])])},
     nimm(e,o){if(o.k==='w')waffen(e);an(e,'iw',o.id,1);alle(ps,['iw',o.id],e.wer)},
-    br(o){alle(ps,['br',o.id])},fa(o){alle(ps,['fa',o.id])},ho(e,b){nah(b,600,['ho',e.id,b.id],e.wer)},wa(o){alle(ps,['wa',o.id,G(o.x),G(o.y),W(o.a)])},tu(c){alle(ps,['tu',c.id])},
+    br(o){alle(ps,['br',o.id])},fa(o){alle(ps,['fa',o.id])},ho(e,b){nah(b,600,['ho',e.id,b.id],e.wer)},wa(o){if(d3)o.ab=uhr();alle(ps,['wa',o.id,G(o.x),G(o.y),W(o.a)])},tu(c){alle(ps,['tu',c.id])},
     tr(e,d,by,x,y,hoch,blau,glas){const f=(hoch?1:0)|(blau?2:0)|(glas?4:0),D=Math.max(1,G(d));if(by)an(by,'tr',e.id,D,G(x),G(y),f);an(e,'au',D,G(x),G(y),f,by?by.id:-1,hp(e.hp),hp(e.sh))},
     zap(e,d){an(e,'zap',d,hp(e.hp))},st(){alle(ps,['st',...kr()])},
     raus(e,by){alle(ps,['raus',e.id,e.weg?-2:by?by.id:-1,lebende().length])},
@@ -122,14 +124,78 @@ function insel(leute_,lv,M,leer){
       if(!aus&&(g.teams.filter(t=>!t.aus).length<2||!g.all.some(x=>x.mensch&&!x.dead)))schluss()},
     nieder(e,by){alle(ps,['nieder',e.id,by?by.id:-1])},auf(e,by){alle(ps,['auf',e.id,by.id])},
     wach(e){nah(e,1600,['wach'])},wut(e,neu){alle(ps,['wut',neu.map(n=>[G(n.x),G(n.y)])])},kranz(e,a){nah(e,1600,['kranz',W(a)])},zo(e,d,zs){nah(e,1600,['zo',G(d*100),zs.map(z=>[z.k==='blitz'?1:0,G(z.x),G(z.y),z.r,G(z.l*100)])])},
-    stoss(e,x,y){e.wer.weg.v+=130;an(e,'stoss',G(x),G(y))}};
-  const funk=(art,...m)=>melde[art](...m),hinein=()=>{F.g=g;F.funk=funk};
-  const ab=e=>{const P=g.plane;e.wait=false;e.x=P.x;e.y=P.y;e.air=e.dauer=4.2;e.a=P.a;e.wer.flug=vorrat(260,660)};
+    stoss(e,x,y){e.wer.weg.v+=130;e.wer.tst=uhr();an(e,'stoss',G(x),G(y))}};
+  const funk=(art,...m)=>melde[art](...m),hinein=()=>{F.g=g;F.funk=funk;if(d3)F3.g=g};
+  const ab=e=>{const P=g.plane;e.wait=false;e.a=P.a;e.wer.flug=vorrat(260,660);if(d3){F3.ab3(e,P.x,P.y);e.dauer=F3.LUFTMAX;e.wer.tAb=uhr()}else{e.x=P.x;e.y=P.y;e.air=e.dauer=4.2}};
   /* Neue Stelle annehmen, wenn sie zu Fuß oder am Schirm erreichbar ist und nicht in einer Wand liegt */
   const gehe=(p,e,x,y,a)=>{
     ganz(x,-6000,6000);ganz(y,-6000,6000);ganz(a,0,6284);const d=Math.hypot(x-e.x,y-e.y),luft=e.air>0,T=uhr(),z={x,y};e.a=a/1000;if(!luft)F.shove(z);
     if(!(luft?p.flug:e.down?p.kriech:p.weg).nimm(d)||Math.hypot(z.x-x,z.y-y)>17){if(T-(p.korr||0)>.15){p.korr=T;an(e,'zurueck',G(e.x),G(e.y))}return}
     const dt=Math.max(.03,T-(p.pT||0));p.pT=T;if(dt<.5){e.vx=(x-e.x)/dt;e.vy=(y-e.y)/dt}e.x=x;e.y=y;if(!luft){e.z=F.H(x,y);e.wet=F.wet(x,y)}};
+  /* 3D: dazu die Höhe z (in Hundertsteln einer Stufe). Nie im Boden, und zu Fuß nie höher als die Flugbahn eines Sprungs vom letzten Halt aus.
+     Am Schirm geht es nur abwärts, und mindestens so schnell wie mit offenem Schirm. Wer unten ankommt, ist gelandet. */
+  /* Flugbahn: so hoch über dem Absprung kann man t Sekunden später höchstens sein, danach geht es abwärts bis zum höchsten Falltempo */
+  const SPRUNG=F3.JV**2/2/F3.GRAV,bogen=t=>{const u=Math.min(t,(F3.JV+F3.FALL)/F3.GRAV);return t<F3.JV/F3.GRAV?SPRUNG:F3.JV*u-F3.GRAV/2*u*u-F3.FALL*(t-u)};
+  /* Letzter Halt: Höhe zb, Zeit tb, Flugzeit seitdem tl. tr: davon auf einem Dach zur Kante gerutscht */
+  const halt=(p,z,T)=>{p.zb=z;p.tb=T;p.tl=p.tr=0};
+  /* Höchster Boden auf dem Weg zum neuen Ort (oder etwas zum Draufstehen), höchstens so hoch wie die Füße. Auch dicht daneben: die Orte sind gerundet, und der Weg war nicht genau gerade */
+  const DANEBEN=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]],stufe=(e,x,y,h)=>{const n=Math.max(1,Math.ceil(Math.hypot(x-e.x,y-e.y)/4)),m=Math.max(e.z,h)+.05;let s=-9;
+    for(let i=0;i<=n;i++){const u=e.x+(x-e.x)*i/n,v=e.y+(y-e.y)*i/n;for(const[c,d]of DANEBEN){const b=F3.boden(u+c,v+d,m-F3.STEP);if(b>s&&b<=m)s=b}const o=F3.oben(u,v,F3.RS+3);if(o>s&&o<=m)s=o}return s};
+  /* Auf einem Dach, einem Zelt oder Lava kann man nicht stehen, nur kurz zur Kante rutschen (schub3) */
+  const rutscht=(x,y,h)=>{const o=F3.dach3(x,y,h+.03,18);return!!o&&h-F3.mass(o).o<.03};
+  /* Böden unter einem gerundeten Ort: der wahre Ort liegt bis zu einem halben Punkt daneben, an einer Kante also vielleicht auf der anderen Seite.
+     Passt die Höhe nicht zum Boden genau dort, zählen auch die Ecken ringsum. */
+  const ECKEN=[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]],boeden=(x,y,h)=>{const b=F3.boden(x,y,h+.05);if(Math.abs(b-h)<=.05)return[b];const l=[b];for(const[u,v]of ECKEN)l.push(F3.boden(x+u,y+v,h+.05));return l};
+  /* Der Weg zum neuen Ort: an keiner Stelle tief in einem Hindernis. Geprüft alle 8 Einheiten. Unterwegs gilt die höhere von beiden Höhen, aber höchstens ein Sprung über dem Boden dort:
+     Wer klettert, ist erst oben, wenn der Boden oben ist, und kommt so nicht über eine Wand am Fuß des Hangs. Wände, die gerade erst gebaut wurden, kennt der Browser vielleicht noch nicht. */
+  const JUNG=.4,frei3=(e,x,y,h)=>{const n=Math.max(1,Math.ceil(Math.hypot(x-e.x,y-e.y)/8)),z=Math.max(e.z,h),jung=uhr()-JUNG,schon=F3.drin3({z:e.z,jung},e.x,e.y,17).filter(o=>o.t==='wall');if(!F.inside(x,y,1.01))return false;
+    for(let i=1;i<=n;i++){const t=i/n,u=e.x+(x-e.x)*t,v=e.y+(y-e.y)*t,w=h>e.z?e.z:e.z+(h-e.z)*t,q={z:i===n?h:Math.min(z,Math.max(w,F3.oben(u,v))+SPRUNG),jung};
+      if(F3.drin3(q,u,v,17).some(o=>!schon.includes(o)))return false}return true}; // schon: hat jemand genau auf die Figur gebaut, darf sie aus dieser Wand heraus, auf welcher Seite auch immer. Nur aus Wänden: im Haus kommt niemand einen Schritt weit
+  const TIEF=-1.5; // so tief liegt kein Boden auf der Insel (gemessen: -1 in Senken)
+  const gehe3=(p,e,x,y,z,a,pt)=>{
+    ganz(x,-6000,6000);ganz(y,-6000,6000);ganz(z,-500,2600);ganz(a,0,6284);if(pt!=null)e.pt=ganz(pt,-1400,1400)/1000;
+    const d=Math.hypot(x-e.x,y-e.y),luft=e.air>0,T=uhr();e.a=a/1000;
+    /* Nach einer Korrektur zu Fuß kommen bei langsamer Leitung noch Orte an, die der Browser vorher abgeschickt hat. Sie zählen nicht, sonst liefe die Figur weiter, während der Browser zurückspringt, und die nächste Korrektur wäre fällig */
+    const zurueck=()=>{if(T-(p.korr||0)>.15){p.korr=T;p.warte=luft?null:{x:e.x,y:e.y,bis:T+.5};an(e,'zurueck',G(e.x),G(e.y),G(e.z*100))}};
+    if(p.warte){if(!luft&&T<p.warte.bis&&Math.hypot(x-p.warte.x,y-p.warte.y)>14)return false;p.warte=null}
+    /* Die Figur bei (u, v) auf den Boden stellen. Erst die Höhe, dann die Tiefe: über einem Dach ist überall Platz, darunter steckt sie im Haus. such: auch daneben suchen. Zurück kommt, ob sie dort frei steht */
+    const stell=(u,v,w,such)=>{e.x=u;e.y=v;e.z=w;for(let k=0;k<3;k++){e.z=F3.boden(e.x,e.y,Math.max(e.z,F.H(e.x,e.y)));if(F3.tief3(e,e.x,e.y)<=2)return true;if(!such||!F3.platz3(e,e.x,e.y))return false}return false};
+    /* Abgelehnt. Zu Fuß steht die Figur danach am Boden und in keinem Hindernis, sonst passte auch der nächste ehrliche Schritt nicht. Der Reihe nach: wo sie ist, auf ihrem letzten freien Platz oder dicht daneben,
+       dicht neben der Stelle, wo sie ist, und zuletzt dort, wo der Browser sie sieht (nur nah und nicht durch Haus oder Mauer). Gerechnet wird nur, wenn auch eine Korrektur hinausgeht */
+    const nein=()=>{if(!luft&&T-(p.korr||0)>.15){const{x:u,y:v,z:w}=e,f=p.frei,nah=Math.hypot(x-u,y-v)<60&&!F3.quer3(e,u,v,x,y,true);
+      if(!stell(u,v,w)&&!(f&&Math.hypot(f.x-u,f.y-v)<130&&stell(f.x,f.y,f.z,true))&&!stell(u,v,w,true)&&!(nah&&stell(x,y,w)))stell(u,v,w);halt(p,e.z,T)}zurueck();return false};
+    if(!(luft?p.flug:e.down&&T-(p.tst||0)>1?p.kriech:p.weg).nimm(d))return nein(); // tst: der Stampfer des Königs stößt auch Verwundete weiter, als sie kriechen könnten
+    let h=z/100,neu=false;const L=boeden(x,y,h),b=Math.min(...L),auf=t=>h<=b+t||L.some(s=>Math.abs(s-h)<=t); // b ist der tiefste Boden. Mit auf(t) steht man auf einem davon
+    if(luft){
+      if(h>e.z+.05){h=e.z;neu=true}const ta=T-(p.tAb||T),m=F3.FLUGZ+.5-F3.SCHIRM*.8*ta;if(h>m){h=Math.max(b,m);neu=true}
+      /* Abwärts höchstens im freien Fall. Der Schirm geht spätestens OFFEN über dem tiefsten Boden auf (1.2 für das Abbremsen), danach geht es langsamer */
+      const tz=ta+.35,lo=Math.max(F3.FLUGZ-F3.FREI*tz,TIEF+F3.OFFEN-1.2-F3.SCHIRM*Math.max(0,tz-(F3.FLUGZ-TIEF-F3.OFFEN)/F3.FREI))-.3;if(h<lo){h=Math.min(e.z,lo);neu=true}
+      if(auf(.05)){e.x=x;e.y=y;e.z=Math.max(b,h);F3.landen3(e);e.grace=10;halt(p,e.z,T);p.pT=T;if(neu)zurueck();return true}}
+    else{
+      if(b>e.z+F3.KLETTER+.35)return nein(); // so hoch kommt man von hier aus nicht
+      if(h<b-.3){h=b;neu=true}
+      if(h>e.z+F3.KLETTER+.35){h=Math.max(b,e.z);neu=true} // höher als Klettern geht nicht auf einmal, und nie unter den Boden
+      if(p.tb==null||p.tb<(p.tAb||0))halt(p,e.z,T); // nach einer Landung durch den Server oder in einer neuen Runde
+      const steht=auf(.08);
+      if(!steht){ // in der Luft
+        const lu=Math.max(0,T-(p.pT||T)),s=stufe(e,x,y,h);
+        if(Math.max(0,e.z-s)+Math.max(0,h-s)<=7*clamp(lu,.05,.12)+.15)halt(p,s,T); // zwischen zwei Meldungen aufgesetzt und gleich wieder abgesprungen
+        else if(p.tr<.3&&rutscht(x,y,h))p.tr+=lu;
+        else p.tl+=lu>.12&&p.luecke.nimm(lu-.12)?.12:lu; // stockt das Netz, ist das keine Flugzeit. Das gilt aber nur ab und zu
+        const hoch=p.zb+bogen(p.tl-.2)+.02;if(h>hoch){if(h>hoch+.25)neu=true;h=Math.max(b,hoch)}} // knapp darüber: still kappen
+      if(!frei3(e,x,y,h))return nein();
+      if(steht)halt(p,h,T);if(F3.tief3({z:h},x,y)<=2)p.frei={x,y,z:h}}
+    const dt=Math.max(.03,T-(p.pT||0));p.pT=T;if(dt<.5){e.vx=(x-e.x)/dt;e.vy=(y-e.y)/dt}e.x=x;e.y=y;e.z=h;if(!luft){e.gr=auf(.08);e.wet=e.gr&&F.wet(x,y)&&h<F.H(x,y)-.1}
+    if(neu)zurueck();return true};
+  const tut3={ // in 3D: Orte mit Höhe und Neigung
+    p(p,e,x,y,z,a,pt,mv){ganz(mv,0,3);if(e.air>0)e.fs=mv&2?1:0;gehe3(p,e,x,y,z,a,pt);e.mv=!!(mv&1)},
+    f(p,e,x,y,z,a,pt,T,...q){
+      const w=e.w[e.i],K=w&&F.WP[w.k];if(!K||e.air>0||e.down)return;if(q.length>16)throw UNFUG;for(const v of q)ganz(v,-2000,2000);ganz(T,0,1e15);
+      const m=Math.ceil(K.spr*1000),s=[],sv=[];if(!gehe3(p,e,x,y,z,a,pt)||q.length!==2*(K.p||1)||q.some(v=>v<-m||v>m)){waffen(e,e.rel||0);return} // abgelehnt, oder der Schuss kam noch mit der alten Waffe: der Browser bekommt den echten Stand
+      for(let i=0;i<q.length;i+=2){s.push(q[i]/1000);sv.push(q[i+1]/1000)}
+      if(e.rel>0&&e.rel<.16){e.rel=0;w.m=K.mag}if(e.rel>0||w.m<=0||e.cd>.09){waffen(e,e.rel);return}const vor=e.cd;F3.feuer3(e,s,sv,clamp(uhr()-T/1000,0,.35));e.cd+=clamp(vor,-.06,.09)},
+    w(p,e,x,y,z,a){if(e.air>0||e.down)return;if(gehe3(p,e,x,y,z,a,null))F.wall(e)},
+    h(p,e,id){const b=g.I.ob.find(o=>o.id===ganz(id,0,1e9));if(b&&!(e.air>0)&&!e.down&&F.hart(b)&&F.hitBox(b,e.x,e.y,40)&&Math.abs(e.z-F3.mass(b).u)<1.6&&p.axt.nimm())F.hacken(e,b)}};
   const tut={ // was die Spieler melden
     p(p,e,x,y,a,mv){gehe(p,e,x,y,a);e.mv=!!mv},
     f(p,e,x,y,a,T,...s){
@@ -143,24 +209,27 @@ function insel(leute_,lv,M,leer){
   const r={
     get n(){return ps.size},get laeuft(){return!aus},
     text(p,art,...m){
-      if(art==='neu'){if(warte[M].ps.size>=PLATZ){wirt.trenne(p.nr,4002);return}r.raus(p);p.auge=p.e=null;warte[M].rein(p,p.lv);return}
+      if(art==='neu'){if(WR[M].ps.size>=PLATZ){wirt.trenne(p.nr,4002);return}r.raus(p);p.auge=p.e=null;WR[M].rein(p,p.lv);return}
       const e=p.e;hinein();if(art==='auge'){if(e.dead&&!aus){p.auge=naechster(p.auge,p);if(p.auge)sag(p,'auge',p.auge.id)}return}
-      if(art==='j'){if(e.wait&&g.plane&&F.inside(g.plane.x,g.plane.y,1.12))ab(e);return}if(!Object.hasOwn(tut,art))throw UNFUG;if(!e.dead&&!e.wait&&!aus)tut[art](p,e,...m)},
-    raus(p){ps.delete(p);const e=p.e;if(e&&!e.dead&&!aus){hinein();e.weg=1;e.wait=false;F.out(e,e.down?e.kn:null)}if(!ps.size)runden.delete(r);warte[M].plan()},
+      if(art==='j'){if(e.wait&&g.plane&&F.inside(g.plane.x,g.plane.y,1.12))ab(e);return}const T_=d3&&Object.hasOwn(tut3,art)?tut3:tut;if(!Object.hasOwn(T_,art))throw UNFUG;if(!e.dead&&!e.wait&&!aus)T_[art](p,e,...m)},
+    raus(p){ps.delete(p);const e=p.e;if(e&&!e.dead&&!aus){hinein();e.weg=1;e.wait=false;F.out(e,e.down?e.kn:null)}if(!ps.size)runden.delete(r);WR[M].plan()},
     takt(dt,T){
-      if(aus)return;hinein();F.schritt(dt,T);if(aus)return;
+      if(aus)return;hinein();if(d3)F3.schritt3(dt,T);else F.schritt(dt,T);if(aus)return;
       const P=g.plane,drin=!!P&&F.inside(P.x,P.y,.94);if(war&&!drin)for(const p of ps)if(p.e.wait&&!p.e.dead){if(!g.plane)g.plane={x:0,y:0,a:0};ab(p.e);sag(p,'ab',G(p.e.x),G(p.e.y))}war=drin; // wer schläft, springt am Ende der Insel
       if(++schritte%120===0)melde.st();if(schritte%2)return;
       for(const p of ps){
-        const o=blick(p),oben=p.e.wait||p.e.air>0,l=[];if(!o)continue;if(T-(p.pT||0)>.7){p.e.mv=false;p.e.vx=p.e.vy=0}
-        for(const e of g.men){if(e===p.e||e.dead||e.wait)continue;const luft=e.air>0,fr=e.tm===p.e.tm;if(!fr&&(!(oben&&luft)&&Math.abs(e.x-o.x)+Math.abs(e.y-o.y)>SICHT*1.5||!luft&&dist(e,o)>SICHT))continue; // das eigene Team sieht man immer
-          const w=e.w[e.i],z=[e.id,G(e.x),G(e.y),W(e.a),(e.mv?1:0)|(e.hit>0?2:0)|(e.crown?4:0)|(e.boss&&e.q.on?8:0)|(luft?16:0)|(e.down?32:0)|(e.down&&e.halt>0?64:0)],s=[Math.max(0,Math.ceil(e.hp)),Math.ceil(e.sh),w?art(w.k)*10+w.r:-1];if(luft)z.push(G(e.air*100),G((e.dauer||4.2)*100));
+        const o=blick(p),oben=p.e.wait||p.e.air>0,l=[],SI=d3?SICHT3:SICHT;if(!o)continue;if(T-(p.pT||0)>.7){const q=p.e;q.mv=false;q.vx=q.vy=0;if(d3&&!q.wait&&!q.dead&&!(q.air>0)){const b=F3.boden(q.x,q.y,q.z);if(q.z>b+.05){q.z=Math.max(b,q.z-.5);if(F3.tief3(q,q.x,q.y)>2)F3.platz3(q,q.x,q.y);q.gr=q.z===F3.boden(q.x,q.y,q.z);halt(p,b,T)}}} // wer in der Luft verstummt, sinkt zu Boden, von einem Dach aus daneben
+        for(const e of g.men){if(e===p.e||e.dead||e.wait)continue;const luft=e.air>0,fr=e.tm===p.e.tm;if(!fr&&(!(oben&&luft)&&Math.abs(e.x-o.x)+Math.abs(e.y-o.y)>SI*1.5||!luft&&dist(e,o)>SI))continue; // das eigene Team sieht man immer
+          const w=e.w[e.i],st=(e.mv?1:0)|(e.hit>0?2:0)|(e.crown?4:0)|(e.boss&&e.q.on?8:0)|(luft?16:0)|(e.down?32:0)|(e.down&&e.halt>0?64:0);let z;
+          if(d3){const u=luft?clamp(1-e.air/(e.dauer||4.2),0,1):0,h=luft&&!e.mensch?lerp(F3.FLUGZ,F3.grund(e.x,e.y),u*(2-u)):e.z||0; // Computer fliegen wie in 2D, die Höhe kommt aus der Flugzeit
+            z=[e.id,G(e.x),G(e.y),G(h*100),W(e.a),G(clamp(e.pt||0,-1.4,1.4)*1000),st|(luft&&(e.mensch?e.fs:u>.5)?128:0)]}
+          else z=[e.id,G(e.x),G(e.y),W(e.a),st];const s=[Math.max(0,Math.ceil(e.hp)),Math.ceil(e.sh),w?art(w.k)*10+w.r:-1];if(luft)z.push(G(e.air*100),G((e.dauer||4.2)*100));
           if(p.sah.get(e.id)!==s.join()){p.sah.set(e.id,s.join());z.push(...s)}l.push(z)}
         const ich=[hp(p.e.hp),hp(p.e.sh),p.e.wood,(p.e.down?1:0)|(p.e.down&&p.e.halt>0?2:0)];if(p.e.dead||p.ich===ich.join())sag(p,'t',rund(T),l);else{p.ich=ich.join();sag(p,'t',rund(T),l,ich)}}},
     pflege(){if(aus&&uhr()-aus>900)for(const p of[...ps])wirt.trenne(p.nr,4001)},sichern(){}}; // wer so lange auf das Ergebnis schaut, ist weg
   const liste=g.all.map(e=>[e.n,e.f,e.mensch?1:0,e.tm]),daten={saat,quer,lv,a,q,tg:M,T0:rund(uhr()+1.5),leute:liste,hp:g.boss.hpM,st:kr()};
-  for(const p of ps){Object.assign(p,{ort:r,auge:null,sah:new Map(),ich:'',pT:0,korr:0,weg:vorrat(130,280),kriech:vorrat(60,110),flug:vorrat(260,660),axt:vorrat(2,2.8)});sag(p,'start',{...daten,ich:p.e.id})}
-  wirt.log(`Fortnite-Runde (${F.TEAM[M-1]}) mit ${ps.size} ${ps.size===1?'Spieler':'Spielern'}, Insel in ${G((uhr()-t0)*1000)} ms`);return r}
+  for(const p of ps){Object.assign(p,{ort:r,auge:null,sah:new Map(),ich:'',pT:0,korr:0,frei:null,weg:vorrat(130,280),kriech:vorrat(60,110),flug:vorrat(260,660),axt:vorrat(2,2.8),luecke:vorrat(1.2,.1)});sag(p,'start',{...daten,ich:p.e.id})}
+  wirt.log(`Fortnite-${d3?'3D-':''}Runde (${F.TEAM[M-1]}) mit ${ps.size} ${ps.size===1?'Spieler':'Spielern'}, Insel in ${G((uhr()-t0)*1000)} ms`);return r}
 
 /* ---------- Battlefront: Halle, Trupps und gemeinsame Stellungen ----------
    Die Regeln aus bf.js rechnen hier. Der Browser sagt Schüsse voraus, der Server entscheidet und schickt 20-mal pro Sekunde, was ist.
@@ -332,11 +401,11 @@ const bf={
 
 /* ---------- Anmelden, Nachrichten verteilen, Takt ---------- */
 let naechste=1,schlag=0;
-const raeume=()=>[welten.u,welten.k,...warte.slice(1),...runden,bf];
+const raeume=()=>[welten.u,welten.k,...warte.slice(1),...warte3.slice(1),...runden,bf];
 function hallo(p,m){
   let k=null;const o=m[m.length-1];if(m.length>4&&o&&typeof o==='object'&&!Array.isArray(o)){m=m.slice(0,-1);if(typeof konten!=='undefined'&&typeof o.t==='string')k=konten.wer(o.t)}
-  const[a,v,art,name,...rest]=m;if(a!=='hallo')throw UNFUG;if(v!==V){wirt.trenne(p.nr,4000);return}if(art!=='mc'&&art!=='fn'&&art!=='bf'){wirt.trenne(p.nr,4003);return} // ein Spiel, das dieser Server noch nicht kennt
-  p.konto=k;p.name=k?k.n:sauber(name);const r=art==='mc'?welten[rest[0]==='k'?'k':'u']:art==='fn'?warte[ganz(rest[1],1,4)]:bf;if(!p.name||!r)throw UNFUG;if(r.voll){wirt.trenne(p.nr,4002);return}
+  const[a,v,art,name,...rest]=m;if(a!=='hallo')throw UNFUG;if(v!==V){wirt.trenne(p.nr,4000);return}if(art!=='mc'&&art!=='fn'&&art!=='f3'&&art!=='bf'){wirt.trenne(p.nr,4003);return} // ein Spiel, das dieser Server noch nicht kennt
+  p.konto=k;p.name=k?k.n:sauber(name);const r=art==='mc'?welten[rest[0]==='k'?'k':'u']:art==='fn'?warte[ganz(rest[1],1,4)]:art==='f3'?warte3[ganz(rest[1],1,4)]:bf;if(!p.name||!r)throw UNFUG;if(r.voll){wirt.trenne(p.nr,4002);return}
   p.id=naechste++;p.art=art;r.rein(p,...rest);p.ort=p.ort||r;tempo()}
 /* Nur rechnen, solange jemand da ist */
 function tempo(){const z=[...leute.values()].some(p=>p.ort)?25:0;if(z!==schlag){schlag=z;wirt.takt(z)}}
@@ -348,4 +417,4 @@ return{
   tick(dt){const T=uhr();for(const r of raeume())try{r.takt(dt,T)}catch(e){wirt.log('Fehler im Takt: '+e+' '+String(e.stack).slice(0,400))}},
   pflege(){for(const p of[...leute.values()])if(!p.ort&&uhr()-p.seit>12)wirt.trenne(p.nr,1008);for(const r of raeume())r.pflege()},
   ende(){for(const r of raeume())r.sichern()},
-  status(){const n={v:V,fn:0,mc:0,bf:0};for(const p of leute.values())if(p.ort)n[p.art]++;return JSON.stringify(n)}}})();
+  status(){const n={v:V,fn:0,f3:0,mc:0,bf:0};for(const p of leute.values())if(p.ort)n[p.art]++;return JSON.stringify(n)}}})();

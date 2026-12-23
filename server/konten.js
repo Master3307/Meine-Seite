@@ -1,7 +1,7 @@
 'use strict';
 /* Konten und Bestenliste. Läuft im Spielserver nach raeume.js.
    Gespeichert wird nur, was die Bestenliste braucht: Name, Salz und Hash des Passworts, Spielwerte,
-   Erfolge, Tag der Anmeldung und des letzten Besuchs. Keine E-Mail, keine IP-Adresse.
+   Erfolge, Freunde und Sperren, Tag der Anmeldung und des letzten Besuchs. Keine E-Mail, keine IP-Adresse.
    Passwörter rechnet server.swift (PBKDF2), hier kommt nur das Ergebnis an.
    Anmeldeschlüssel liegen nur als SHA-256 vor: Wer die Datei liest, kann sich damit nicht anmelden. */
 const konten=(()=>{
@@ -13,14 +13,17 @@ let schmutz=false,gesichert=0,sicherTag='',snap='{}',snapT=-1e9,snapTag='',bald=
 /* Vorrat: kurze Schübe gehen, auf Dauer nur eine feste Menge */
 const vorrat=(max,proS)=>({v:max,t:uhr(),auf(){const j=uhr();this.v=Math.min(max,this.v+(j-this.t)*proS);this.t=j},kann(n=1){this.auf();return this.v>=n},nimm(n=1){this.auf();if(this.v<n)return false;this.v-=n;return true}});
 const ip=a=>{let b=ips.get(a);if(!b){b={alle:vorrat(40,.5),an:vorrat(8,8/600),neu:vorrat(3,3/3600),zuletzt:uhr()};ips.set(a,b)}b.zuletzt=uhr();return b};
-const jeKonto=k=>{let b=proK.get(k.id);if(!b){b={lauf:vorrat(60,120/3600)};proK.set(k.id,b)}return b};
+const jeKonto=k=>{let b=proK.get(k.id);if(!b){b={lauf:vorrat(60,120/3600),frag:vorrat(20,20/3600)};proK.set(k.id,b)}return b};
+
+/* Freunde: je Konto Listen von Konto-Nummern. f: Freunde, fr: offene Anfragen an mich, fg: meine offenen Anfragen, bl: von mir gesperrt */
+const FL=['f','fr','fg','bl'],FMAX={f:50,fr:30,fg:30,bl:100},da=new Map(); // da: wann die Seite eines Kontos sich zuletzt gemeldet hat, nur im Speicher
 
 /* ---------- Laden und Speichern ---------- */
 function laden(){
   let d=null;const roh=wirt.lade(DATEI);
   if(roh){try{d=JSON.parse(roh)}catch(e){wirt.log('konten.json ist unlesbar, sie bleibt als konten-kaputt liegen, ich nehme die letzte Sicherung');wirt.speichere('konten-kaputt',roh)}}
   if(!d)for(const w of['so','mo','di','mi','do','fr','sa'].map(x=>DATEI+'-'+x)){const r=wirt.lade(w);if(!r)continue;try{const x=JSON.parse(r);if(x&&Array.isArray(x.k)&&(!d||x.zeit>d.zeit))d=x}catch(e){}}
-  if(d&&Array.isArray(d.k))for(const k of d.k){if(!k||typeof k.id!=='string'||!k.nk)continue;k.t=(k.t||[]).filter(s=>s[1]>jetzt());k.w=k.w||{};k.e=k.e||{};K.set(k.id,k);N.set(k.nk,k);for(const s of k.t)T.set(s[0],k)}
+  if(d&&Array.isArray(d.k))for(const k of d.k){if(!k||typeof k.id!=='string'||!k.nk)continue;k.t=(k.t||[]).filter(s=>s[1]>jetzt());k.w=k.w||{};k.e=k.e||{};for(const f of FL)if(!Array.isArray(k[f]))k[f]=[];K.set(k.id,k);N.set(k.nk,k);for(const s of k.t)T.set(s[0],k)}
   wirt.log(`Konten geladen: ${K.size}`);ladeSeite()}
 function speichern(){
   if(!schmutz)return;const s=JSON.stringify({v:1,zeit:jetzt(),k:[...K.values()]});
@@ -73,9 +76,10 @@ const neueId=()=>{let id;do id='k'+wirt.zufall(9);while(K.has(id));return id};
 const profil=k=>({n:k.n,seit:k.seit,sicht:k.sicht,w:k.w,e:k.e,rang:meinPlatz(k),stand:snapT>0?new Date(jetzt()-(uhr()-snapT)*1000).toISOString():null});
 function meinPlatz(k){const o={};for(const s of SP){const p=platz[s];if(!p)continue;o[s]={};for(const key in p){const x=p[key].get(k.id);if(x)o[s][key]=x}}return o}
 function eintragen(k,s,r){const w=k.w[s]=k.w[s]||{};E.SPIELE[s].summe(w,r,{frei:new Set(frei())});const e=k.e[s]=k.e[s]||{},n=E.neue(s,w,r,e);for(const id of n)e[id]=tag();schmutz=true;return n}
-/* Löschen heißt wirklich weg: auch aus den Sicherungen der Wochentage */
-function loesche(k){K.delete(k.id);N.delete(k.nk);for(const s of k.t)T.delete(s[0]);for(const[id,x]of TICK)if(x.k===k.id)TICK.delete(id);fehl.delete(k.id);proK.delete(k.id);schmutz=true;speichern();speichereSeite();bestenliste();
-  for(const w of['so','mo','di','mi','do','fr','sa','kaputt'].map(x=>DATEI+'-'+x)){const r=wirt.lade(w);if(!r||!r.includes(k.id))continue;try{const d=JSON.parse(r);d.k=d.k.filter(x=>x&&x.id!==k.id);wirt.speichere(w,JSON.stringify(d))}catch(e){wirt.speichere(w,'{"v":1,"k":[]}')}}}
+/* Löschen heißt wirklich weg: auch aus den Freundeslisten der anderen und aus den Sicherungen der Wochentage */
+const vergiss=(l,id)=>{for(const o of l)if(o)for(const f of FL)if(Array.isArray(o[f])&&o[f].includes(id))o[f]=o[f].filter(x=>x!==id)};
+function loesche(k){K.delete(k.id);vergiss(K.values(),k.id);da.delete(k.id);N.delete(k.nk);for(const s of k.t)T.delete(s[0]);for(const[id,x]of TICK)if(x.k===k.id)TICK.delete(id);fehl.delete(k.id);proK.delete(k.id);schmutz=true;speichern();speichereSeite();bestenliste();
+  for(const w of['so','mo','di','mi','do','fr','sa','kaputt'].map(x=>DATEI+'-'+x)){const r=wirt.lade(w);if(!r||!r.includes(k.id))continue;try{const d=JSON.parse(r);d.k=d.k.filter(x=>x&&x.id!==k.id);vergiss(d.k,k.id);wirt.speichere(w,JSON.stringify(d))}catch(e){wirt.speichere(w,'{"v":1,"k":[]}')}}}
 /* Altes Passwort prüfen, mit derselben Sperre wie beim Anmelden */
 function bestaetige(nr,k,p,a,weiter){
   if(!pw(p))return aus(nr,400,{f:'Bitte gib dein Passwort ein'});if(!a.an.nimm())return aus(nr,429,{f:'Zu viele Versuche. Warte ein paar Minuten.'});
@@ -87,6 +91,21 @@ const gesperrt=f=>{const m=Math.ceil((f.bis-uhr())/60);return`Zu viele falsche V
 const aus=(nr,code,o)=>wirt.antwort(nr,code,JSON.stringify(code<300?{ok:1,...o}:o));
 const spiel=s=>SP.includes(s)?s:null;
 
+/* ---------- Freunde ----------
+   Befreundet ist nur, wer es beidseitig will. Wer abgelehnt oder gesperrt wurde, erfährt das nicht: Seine Anfrage sieht weiter offen aus. */
+const los=(k,f,id)=>{if(k[f].includes(id)){k[f]=k[f].filter(x=>x!==id);schmutz=true}},rein=(k,f,id)=>{if(!k[f].includes(id)){k[f].push(id);schmutz=true}};
+/* Wen der Name m.n meint, oder null, dann ist die Antwort schon raus */
+function gemeint(nr,k,n){
+  const o=typeof n==='string'&&n.length<=40?N.get(schluessel(n.trim())):null;if(!o){aus(nr,404,{f:'Diesen Namen gibt es nicht'});return null}
+  if(o===k){aus(nr,400,{f:'Das bist du selbst'});return null}return o}
+/* Was ein Freund sieht. Online-Status nur, wenn der andere ihn zeigt, Spielwerte nur, wenn er in der Bestenliste steht. */
+function alsFreund(o,c){
+  const x={n:o.n};if(o.fo!==0){const w=dienst.wo(o.id);if(w){x.da=1;x.s=w.s;if(w.c)x.c=w.c}else if(uhr()-(da.get(o.id)??-1e9)<150)x.da=1}
+  if(o.sicht){x.w={};for(const s of SP)if(o.w[s]){x.w[s]={};for(const[key]of E.SPIELE[s].rang)x.w[s][key]=E.wert(s,key,o.w[s],c)}}return x}
+function freunde(nr,k){
+  const c={heute:E.nr(tag()),frei:new Set(frei())},l=f=>k[f].map(id=>K.get(id)).filter(Boolean);
+  aus(nr,200,{f:l('f').map(o=>alsFreund(o,c)),fr:l('fr').map(o=>o.n),fg:l('fg').map(o=>o.n),bl:l('bl').map(o=>o.n),fo:k.fo===0?0:1})}
+
 /* ---------- Was man tun kann ---------- */
 const TUN={
   neu(nr,m,a){
@@ -95,7 +114,7 @@ const TUN={
     if(N.has(nk))return aus(nr,409,{f:'Diesen Namen gibt es schon'});if(K.size>=MAXK)return aus(nr,503,{f:'Gerade gehen keine neuen Konten'});
     const s=wirt.zufall(16);rechne(m.p,s,ITER,h=>{
       if(h===null)return aus(nr,503,{f:'Der Server ist gerade beschäftigt. Versuch es gleich nochmal.'});if(N.has(nk))return aus(nr,409,{f:'Diesen Namen gibt es schon'});
-      a.neu.nimm();const k={id:neueId(),n,nk,s,h,i:ITER,seit:tag(),zu:tag(),sicht:1,w:{},e:{},t:[]};K.set(k.id,k);N.set(nk,k);schmutz=true;
+      a.neu.nimm();const k={id:neueId(),n,nk,s,h,i:ITER,seit:tag(),zu:tag(),sicht:1,w:{},e:{},t:[],f:[],fr:[],fg:[],bl:[]};K.set(k.id,k);N.set(nk,k);schmutz=true;
       const t=sitzung(k);aus(nr,201,{t,...profil(k)})})},
   an(nr,m,a){
     if(!a.an.nimm())return aus(nr,429,{f:'Zu viele Versuche. Warte ein paar Minuten.'});const p=pw(m.p);if(!p||typeof m.n!=='string'||m.n.length>40)return aus(nr,400,{f:'Bitte gib Name und Passwort ein'});
@@ -107,6 +126,20 @@ const TUN={
   ich(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});aus(nr,200,profil(k))},
   ab(nr,m){const k=wer(m.t);if(k){const h=wirt.sha(m.t);if(m.alle){for(const s of k.t)T.delete(s[0]);k.t=[]}else{k.t=k.t.filter(s=>s[0]!==h);T.delete(h)}schmutz=true}aus(nr,200,{})},
   sicht(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});k.sicht=m.an?1:0;schmutz=true;bestenliste();aus(nr,200,{sicht:k.sicht,rang:meinPlatz(k)})},
+  freunde(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});da.set(k.id,uhr());freunde(nr,k)},
+  freund(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1}); // anfragen oder annehmen
+    if(!jeKonto(k).frag.nimm())return aus(nr,429,{f:'Das waren viele Anfragen. Warte ein paar Minuten.'});const o=gemeint(nr,k,m.n);if(!o)return;
+    if(k.f.includes(o.id))return aus(nr,409,{f:'Ihr seid schon befreundet'});if(k.bl.includes(o.id))return aus(nr,409,{f:'Diesen Namen hast du gesperrt. Heb die Sperre zuerst auf.'});
+    if(k.f.length>=FMAX.f)return aus(nr,409,{f:'Deine Freundesliste ist voll'});
+    if(o.fg.includes(k.id)){if(o.f.length>=FMAX.f)return aus(nr,409,{f:'Die andere Freundesliste ist voll'});for(const[a,b]of[[k,o],[o,k]]){los(a,'fr',b.id);los(a,'fg',b.id);rein(a,'f',b.id)}return freunde(nr,k)} // beide wollen
+    if(!k.fg.includes(o.id)){
+      if(k.fg.length>=FMAX.fg)return aus(nr,409,{f:'Du hast schon 30 offene Anfragen. Zieh zuerst eine zurück.'});if(o.fr.length>=FMAX.fr)return aus(nr,409,{f:'Dieses Konto hat gerade zu viele offene Anfragen'});
+      rein(k,'fg',o.id);if(!o.bl.includes(k.id))rein(o,'fr',k.id)}freunde(nr,k)},
+  fweg(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const o=gemeint(nr,k,m.n);if(!o)return; // ablehnen, zurückziehen oder Freundschaft beenden
+    if(k.f.includes(o.id)){los(k,'f',o.id);los(o,'f',k.id)}if(k.fg.includes(o.id)){los(k,'fg',o.id);los(o,'fr',k.id)}los(k,'fr',o.id);freunde(nr,k)},
+  fsperr(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const o=gemeint(nr,k,m.n);if(!o)return;
+    if(!m.an)los(k,'bl',o.id);else{if(k.bl.length>=FMAX.bl&&!k.bl.includes(o.id))return aus(nr,409,{f:'Deine Sperrliste ist voll'});rein(k,'bl',o.id);for(const f of['f','fr','fg'])los(k,f,o.id);los(o,'f',k.id);los(o,'fr',k.id)}freunde(nr,k)},
+  fonline(nr,m){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});k.fo=m.an?1:0;schmutz=true;freunde(nr,k)},
   pw(nr,m,a){const k=wer(m.t);if(!k)return aus(nr,401,{f:'Bitte melde dich neu an',ab:1});const fp=passwort(m.q,k.nk);if(fp)return aus(nr,400,{f:fp});
     bestaetige(nr,k,m.p,a,()=>{const s=wirt.zufall(16);rechne(m.q,s,ITER,h=>{if(h===null)return aus(nr,503,{f:'Der Server ist gerade beschäftigt. Versuch es gleich nochmal.'});if(!K.has(k.id))return aus(nr,410,{f:'Das Konto gibt es nicht mehr'});
       k.s=s;k.h=h;k.i=ITER;for(const x of k.t)T.delete(x[0]);k.t=[];schmutz=true;aus(nr,200,{t:sitzung(k)})})})}, // alle anderen Geräte sind danach abgemeldet
@@ -144,7 +177,7 @@ dienst.kontoFertig=(id,h)=>{const w=warte.get(id);if(!w)return;warte.delete(id);
 dienst.rangliste=()=>snap.length>2?snap.slice(0,-1)+',"jetzt":'+jetzt()+'}':'{"jetzt":'+jetzt()+'}'; // die Uhr des Servers, damit alle denselben Tag haben
 dienst.pflege=()=>{alt.pflege();const j=uhr(),d=E.nr(tag());AUF[d]=(AUF[d]||0)+Math.max(0,Math.min(30,j-aufT));aufT=j; // Schlaf des Mac zählt nicht als Laufzeit
   if(j-snapT>=RUNDE||tag()!==snapTag||bald&&j>=bald){bald=0;bestenliste()}if(schmutz&&j-gesichert>10)speichern();if(seite&&j-seiteT>5||j-seiteT>300)speichereSeite();
-  for(const[id,x]of TICK)if(jetzt()-x.w>4*3600e3){TICK.delete(id);seite=true}for(const[a,b]of ips)if(j-b.zuletzt>3600)ips.delete(a);for(const[id,f]of fehl)if(f.bis<j-3600)fehl.delete(id);for(const[id,w]of warte)if(j-w.t>60)warte.delete(id)};
+  for(const[id,x]of TICK)if(jetzt()-x.w>4*3600e3){TICK.delete(id);seite=true}for(const[a,b]of ips)if(j-b.zuletzt>3600)ips.delete(a);for(const[id,f]of fehl)if(f.bis<j-3600)fehl.delete(id);for(const[id,w]of warte)if(j-w.t>60)warte.delete(id);for(const[id,t]of da)if(j-t>300)da.delete(id)};
 dienst.ende=()=>{alt.ende();speichern();speichereSeite()};
 /* Für raeume.js: wer hinter einem Anmeldeschlüssel steckt, und Ergebnisse, die der Server selbst gezählt hat */
 return{wer(t){const k=wer(t);return k?{id:k.id,n:k.n}:null},

@@ -18,8 +18,8 @@ addEventListener('hashchange',()=>{const w=fromHash();if(w&&w!==S.w)world(w)});
 
 /* Menü- und HUD-Knöpfe */
 $('menu').addEventListener('click',e=>{
-  const l=e.target.closest('[data-lvl]');if(l){S.lvl[S.w]=+l.dataset.lvl;save();l.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===l));Snd.tone(440,520,.05,'square',.03);return}
-  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;Snd.tone(360,540,.07,'square',.035);
+  const l=e.target.closest('[data-lvl]');if(l){S.lvl[S.w]=+l.dataset.lvl;save();l.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===l));Snd.klick(440,520,.05,.03);return}
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;Snd.klick();
   if(a==='menu')toMenu();else if(a==='resume')resume();else ST.g.act(a,b)});
 let tapped=0;
 $('hud').addEventListener('pointerdown',e=>{
@@ -28,8 +28,9 @@ $('hud').addEventListener('pointerdown',e=>{
 for(const n of['pointerup','pointercancel','lostpointercapture'])$('hud').addEventListener(n,e=>{const b=e.target.closest('[data-hold]');if(b)ST.g.hold(b.dataset.hold,false)});
 $('hud').addEventListener('click',e=>{if(performance.now()-tapped>900){const b=e.target.closest('[data-hud]');if(b&&ST.mode==='play')ST.g.hudAct(b.dataset.hud,b)}});
 $('b-pause').onclick=()=>ST.mode==='play'?pause():resume();
-const snd=()=>{$('b-snd').setAttribute('aria-pressed',S.snd)};
-$('b-snd').onclick=()=>{S.snd=!S.snd;snd();save();Snd.ok();if(ST.mode==='play')$('cv').focus({preventScroll:true})};
+const snd=()=>{$('b-snd').setAttribute('aria-pressed',S.snd);$('b-mus').setAttribute('aria-pressed',S.mus!==false)};
+const tonKnopf=(id,f)=>{$(id).onclick=()=>{f();snd();save();Snd.ok();if(ST.mode==='play')$('cv').focus({preventScroll:true})}};
+tonKnopf('b-snd',()=>{S.snd=!S.snd});tonKnopf('b-mus',()=>{S.mus=S.mus===false}); // Musik gibt es nur in Battlefront
 if(document.fullscreenEnabled&&$('stage').requestFullscreen){$('b-full').hidden=false;$('b-full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('stage').requestFullscreen()}catch(e){$('b-full').hidden=true}if(ST.mode==='play')$('cv').focus({preventScroll:true})}}
 $('skinFile').onchange=e=>{const f=e.target.files[0];if(f)GAMES.mc.readSkin(f);e.target.value=''};
 new ResizeObserver(()=>{if(ST.g)fit()}).observe($('stage'));

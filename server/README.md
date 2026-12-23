@@ -47,6 +47,8 @@ Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten
 - Der Tages-Einsatz in Battlefront hat eigene Rundenscheine, die nur für den Tag gelten, an dem sie ausgestellt wurden (deutsche Zeit, eine halbe Stunde Nachspielzeit nach 0 Uhr). Was an einem Tag höchstens geht, rechnet der Server aus denselben Wellen nach.
 - Tages-Serie: Sie wächst, wer jeden Tag mindestens bis Welle 2 kommt. Ein verpasster Tag beendet sie. Ausnahme sind Ruhetage, an denen der Server weniger als 6 Stunden lief, weil dann niemand eine Runde eintragen konnte. Dafür merkt sich der Server in `laufzeit.json` nur, wie lange er an jedem Tag lief.
 - Die Bestenliste wird alle 5 Minuten neu berechnet und zeigt je Wert die besten 50. Nach einer Tagesrunde kommt die Tagesliste schon nach 30 Sekunden. Wer möchte, blendet sich im Profil aus. Ein gelöschtes Konto ist sofort überall weg.
+- Freunde: Je Konto stehen in der Datei die Kontonummern der Freunde, der offenen Anfragen und der gesperrten Konten (höchstens 50 Freunde, 30 Anfragen je Richtung, 100 Sperren). Ob jemand online ist, steht nur im Arbeitsspeicher und nur Freunde sehen es. Man kann es abschalten.
+- Eine Anfrage muss angenommen werden, je Konto gehen höchstens 20 in der Stunde hinaus. Ablehnen und Sperren erfährt die andere Seite nicht. Den Code eines Trupps bekommt ein Freund nur, wenn der Trupp offen ist oder sein Freund ihn leitet. Ein gelöschtes Konto verschwindet aus allen Freundes- und Sperrlisten.
 - Protokolliert werden nie Passwörter, Schlüssel oder Inhalte von Anfragen.
 
 ## Sicherheit

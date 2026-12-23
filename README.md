@@ -20,6 +20,8 @@ Dazu kommen:
 - **Quiz**: Welches Spiel passt zu dir?
 - **Bestenliste und Profil** für alle drei Spiele: Mit einem Konto (nur Name und Passwort) stehst du in der Bestenliste, die alle 5 Minuten neu berechnet wird, und siehst deine Werte im Profil
 - **Tages-Einsatz** in Battlefront: Jeden Tag bekommen alle dieselben 10 Wellen, mit eigener Tages-Bestenliste. Wer jeden Tag mindestens bis Welle 2 kommt, baut eine Serie auf. Der Tag endet um 0 Uhr deutscher Zeit
+- **Freunde**: Mit Konto kannst du Anfragen verschicken, sehen, wer online ist, dich mit Freunden vergleichen und direkt in ihren Battlefront-Trupp springen. Wer nicht gesehen werden will, schaltet das aus oder sperrt andere
+- **Eigene Klänge und Musik** in Battlefront: alles im Browser berechnet, ein Stück je Karte, das mit der Lage lauter und dichter wird. Die Musik lässt sich einzeln ausschalten
 - **Erfolge**: 16 je Spiel, in Battlefront 53, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
@@ -47,9 +49,10 @@ sprache.js                  Deutsch oder Englisch: übersetzt die Texte beim Anz
 core.js                     Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe
 netz.js                     Verbindung zum Spielserver für den Online-Modus
 erfolge.js                  Erfolge, Grenzen und Bestenlisten-Werte, gleich auf Seite und Server
-konto.js                    Konto, Profil, Bestenliste und Erfolge auf der Seite
+konto.js                    Konto, Freunde, Profil, Bestenliste und Erfolge auf der Seite
 bf.js                       Battlefront-Welt: „Stellung halten“, Regeln auch auf dem Server
 bfbild.js                   Battlefront: malt Karten, Schiffe und Katastrophen
+bfklang.js                  Battlefront: Klänge, Umgebungsgeräusche und Musik, alles aus Code
 fn.js                       Fortnite-Welt: „Letzte Insel“ in 2D
 fn3r.js                     Fortnite 3D: Regeln mit Höhe (Springen, Klettern, Gleiter, Schüsse), auch auf dem Server
 fn3m.js                     Fortnite 3D: Modelle aus Grundformen (Figuren, Häuser, Bäume …)

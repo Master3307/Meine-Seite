@@ -34,7 +34,7 @@ const SPIELE={
         rail:zahl(r.rail,0,60),kapseln:zahl(r.kapseln,0,5000),unb:zahl(r.unb,0,250),gatling:r.gatling?1:0,koop:(c?c.koop:r.koop)?1:0,tages:0,fertig:0,
         koenigin:zahl(r.koenigin,0,30),festung:zahl(r.festung,0,30),karte:Number.isInteger(r.karte)?zahl(r.karte,0,5):-1,fa:zahl(r.fa,0,5)};
       /* Nur für Erfolge: Zu große Werte werden gekappt, die Runde zählt trotzdem. */
-      Object.assign(x,{kat:zahl(r.kat,0,x.welle),ass:zahl(r.ass,0,x.abschuesse),stoerS:zahl(r.stoerS,0,zeit),faN:zahl(r.faN,0,zeit/5+2),faK:zahl(r.faK,0,Math.min(70,x.abschuesse)),kombos:zahl(r.kombos,0,Math.min(5,x.welle-1))});
+      Object.assign(x,{kat:zahl(r.kat,0,x.welle),ass:zahl(r.ass,0,x.abschuesse),stoerS:zahl(r.stoerS,0,zeit),faN:zahl(r.faN,0,zeit/5+2),faK:zahl(r.faK,0,Math.min(70,x.abschuesse)),kombos:zahl(r.kombos,0,Math.min(8,x.welle-1))});
       for(const k of['schwarm','koloss','mine'])x[k]=zahl(r[k],0,x.abschuesse);x.katM=zahl(r.katM,0,2047);if(bits(x.katM)>x.kat)x.katM=0;
       if(x.welle>zeit/5+2||x.abschuesse>zeit*8+20||x.punkte>zeit*1300*m+10000||x.schuesse>zeit*45+200||x.treffer>x.schuesse||x.traeger+x.koenigin>Math.floor((x.welle+5)/10)+1||x.kreuzer+x.festung>Math.floor(x.welle/10)+1
         ||x.kapseln>x.abschuesse+5||x.unb>x.welle||x.rail>x.abschuesse+5)return null;

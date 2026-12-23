@@ -237,7 +237,7 @@ function insel(leute_,lv,M,leer,d3){
 const B=GAMES.bf.regeln;B.stumm();
 const TRUPPS=10,STELLUNGEN=4,PLAETZE=3,ZEICHEN='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const EVK=Object.keys(B.EVT),PH=['kampf','laden','wahl','aus'],R2=v=>Math.round(v*100)/100,R3=v=>Math.round(v*1000)/1000,MR=a=>Math.round(a*1000);
-const trupps=new Map(),stellungen=new Set(),inHalle=new Set(),geheim=new Map(),SPAET=new Set(['z','f','rs','r','rx','k','e','a','v','w','neu']);
+const trupps=new Map(),stellungen=new Set(),inHalle=new Set(),geheim=new Map(),SPAET=new Set(['z','f','rs','r','rx','k','e','a','v','w','nl','neu']);
 let halleNeu=false,halleT=0;
 const laufen=()=>[...stellungen].filter(s=>!s.aus).length;
 const halleListe=()=>[...trupps.values()].filter(t=>t.of&&t.mit.length<PLAETZE).map(t=>[t.code,t.mit.length,t.lv()]); // keine Namen: nur Code, wie viele, wie schwer
@@ -291,11 +291,11 @@ function stellung(mit,lv,code,of,an,karte){
     heiss:u=>an1(u.seat,'tu',B.tuDaten(u)),kalt:u=>an1(u.seat,'tu',B.tuDaten(u)),rg:(u,a,n)=>ev.push(['rg',u.seat,MR(a),n]),emp:u=>ev.push(['emp',u?u.seat:-1]),
     hilfe:(u,auto)=>ev.push(['hilfe',u?u.seat:-1,auto,R3(g.uhr)]),hl:(o,p)=>ev.push(['hl',Math.round(o.x+30),Math.round(o.y),Math.round(p.x),Math.round(p.y)]),
     fa:(u,w)=>ev.push(['fa',...B.nW(w)]),rf:(o,e)=>ev.push(['rf',Math.round(o.x),...(e?[Math.round(e.x),Math.round(e.y)]:[])]),rep:(e,z)=>ev.push(['rep',Math.round(e.x),Math.round(e.y),Math.round(z.x),Math.round(z.y)]),
-    welle:(n,e,b,w)=>ev.push(['welle',n,e,b,w]),sn:o=>ev.push(['sn',...B.nS(o)]),rueck:()=>ev.push(['rueck']),unb:x=>ev.push(['unb',x]),
+    welle:(n,e,b,w)=>ev.push(['welle',n,e,b,w]),sn:o=>ev.push(['sn',...B.nS(o)]),rueck:()=>ev.push(['rueck']),kr:(x,y)=>ev.push(['kr',Math.round(x),Math.round(y)]),fd:o=>ev.push(['fd',Math.round(o.x)]),not:()=>ev.push(['not']),tu:u=>an1(u.seat,'tu',B.tuDaten(u)),unb:x=>ev.push(['unb',x]),
     laden:()=>{laden=true},ende:w=>{ende=w}};
   const funk=(k,...a)=>{if(Object.hasOwn(melde,k))melde[k](...a)};
   const noch=()=>g.q.filter(x=>x[1]!=='stein').length+g.en.filter(e=>!e.weg).length;
-  const shopDaten=i=>[wahl.ids.get(i),R3(wahl.bis),wahl.n,wahl.vor,g.mods,g.unbW||0];
+  const shopDaten=i=>[wahl.ids.get(i),R3(wahl.bis),wahl.n,wahl.vor,g.mods,g.unbW||0,sitze[i].u.wurf];
   const daten=(i,zurueck)=>({lv:g.lv,ps:sitze.map((x,j)=>[j,x.name,x.konto?0:1]),w:g.wave,T:R3(g.uhr),tau:R3(g.tau),hp:R2(g.hp),em:R2(g.empMax),e:R2(g.emp),zl:R2(g.zl),ev:g.ev,boss:g.boss,ph:g.phase,ka:g.karte,wi:g.wind,ku:R2(g.kup),wk:g.wirk.map(B.nW),
     bm:g.mods,hd:g.hilfeDa?1:0,tu:g.tu.map(B.tuDaten),en:g.en.filter(e=>!e.tot).map(B.nE),foe:g.foe.filter(b=>!b.dead).map(B.nF),kap:g.kap.filter(c=>!c.dead).map(B.nK),st:g.stein.filter(o=>!o.dead).map(B.nS),
     hi:g.hilfe?R3(g.uhr-g.hilfe.t):0,shop:wahl&&wahl.ids.has(i)?shopDaten(i):null,sitz:i,geheim:sitze[i].geheim,team:g.score,noch:noch(),zurueck:!!zurueck});
@@ -304,7 +304,7 @@ function stellung(mit,lv,code,of,an,karte){
     Object.assign(p,{sah:new Map(),lastT:0,ab:ev.length,feu:vorrat(40,26),ziel:vorrat(24,14),tun:vorrat(8,3)});sag(p,'start',daten(i,zurueck))}
   /* Zeit, die der Browser mitschickt: höchstens LAG zurück und kaum voraus, und nie früher als seine letzte */
   const zeit=(p,t)=>{let T=ganz(t,0,1e15)/1000;T=clamp(T,g.uhr-B.LAG,g.uhr+.05);if(T<p.lastT)T=p.lastT;p.lastT=T;return T};
-  const winkel=a=>clamp(ganz(a,-3200,3200)/1000,-1.45,1.45);
+  const winkel=a=>clamp(ganz(a,-3200,3200)/1000,-B.STEIL,B.STEIL);
   const tut={
     z(p,u,a){if(p.ziel.nimm())u.a=winkel(a)},
     f(p,u,a,t,seq){ganz(seq,0,1e6);const w=winkel(a),T=zeit(p,t),bs=g.phase==='kampf'&&p.feu.nimm()?B.feuer(u,T,w):null;
@@ -317,7 +317,8 @@ function stellung(mit,lv,code,of,an,karte){
     a(p,u,x,y){ganz(x,-2000,3000);ganz(y,-2000,3000);if(p.tun.nimm())B.faehig(u,x,y)},
     v(p,u){if(!p.tun.nimm()||!g.hilfeDa||g.hilfe)return;const da=sitze.filter(x=>x.p).length,j=g.uhr;stimmen.set(u.seat,j); // zu dritt rufen zwei die Verstärkung
       const n=[...stimmen.values()].filter(z=>j-z<3).length;if(da<3||n>=2){stimmen.clear();B.hilfe(u,false)}else ev.push(['hd',n])},
-    w(p,u,n,k){ganz(n,0,1e4);ganz(k,0,9);if(wahl&&n===wahl.n)waehle(u.seat,k)}};
+    w(p,u,n,k){ganz(n,0,1e4);ganz(k,0,9);if(wahl&&n===wahl.n)waehle(u.seat,k)},
+    nl(p,u,n){ganz(n,0,1e4);const i=u.seat;if(!wahl||n!==wahl.n||!p.tun.nimm())return;const l=B.neuLos(u,wahl.ids.get(i),wahl.ohne);if(l){wahl.ids.set(i,l);an1(i,'shop',...shopDaten(i))}}}; // neu auslosen
   /* Nach einer Welle: jeder bekommt sein eigenes Angebot. Weiter geht es, wenn alle gewählt haben, spätestens nach 20 Sekunden. */
   function shop(){
     g.phase='wahl';wahl={n:g.wave,bis:g.uhr+20,ids:new Map(),ohne:new Set(),fertig:new Set(),vor:B.vorschau(g.wave+1)};
@@ -421,4 +422,6 @@ return{
   tick(dt){const T=uhr();for(const r of raeume())try{r.takt(dt,T)}catch(e){wirt.log('Fehler im Takt: '+e+' '+String(e.stack).slice(0,400))}},
   pflege(){for(const p of[...leute.values()])if(!p.ort&&uhr()-p.seit>12)wirt.trenne(p.nr,1008);for(const r of raeume())r.pflege()},
   ende(){for(const r of raeume())r.sichern()},
+  /* Für die Freundesliste: was ein Konto gerade spielt. Den Code eines Trupps nur, wenn er offen ist oder das Konto ihn leitet. */
+  wo(id){for(const p of leute.values())if(p.ort&&p.konto&&p.konto.id===id){const t=p.trupp;return{s:p.art,c:t&&(t.of||t.mit[0]===p)&&t.mit.length<PLAETZE?t.code:''}}return null},
   status(){const n={v:V,fn:0,f3:0,mc:0,bf:0};for(const p of leute.values())if(p.ort)n[p.art]++;return JSON.stringify(n)}}})();

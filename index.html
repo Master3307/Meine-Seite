@@ -9,7 +9,7 @@
 <meta name="claude:search" content="Interaktive Gaming-Seite auf Deutsch zu Battlefront 2, Fortnite und Minecraft. Jede Welt hat ihr eigenes Spielmenü und ein spielbares Mini-Spiel: Geschützstellung gegen Drohnenwellen, kleines Battle Royale in 2D und 3D, Blockwelt zum Graben und Bauen. Dazu die Fortnite-Statistik von RxttenKoenig, ein Link zum NameMC-Profil, ein Rechner, wann die Runde vorbei ist, und ein Quiz, welches Spiel passt. Arcade, Gamer-Profil.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&family=Jersey+25&family=Titillium+Web:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -37,6 +37,7 @@
   <div id="sys">
     <button id="b-pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     <button id="b-snd" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8c2 2 2 6 0 8M18.500 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.400"/></svg></button>
+    <button id="b-mus" aria-label="Musik" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 4l12-2v14.500a3.500 3 0 1 1-2-2.700V7l-8 1.400v10.100a3.500 3 0 1 1-2-2.700z"/><path class="off" d="M2 2l20 20" fill="none" stroke="currentColor" stroke-width="2.400"/></svg></button>
     <button id="b-full" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
   </div>
   <div id="erfolg" class="erfolg" role="status" aria-live="polite"></div>
@@ -88,12 +89,14 @@
   <div class="liga">
     <article class="panel rangliste">
       <h2 id="lTitel">Bestenliste <span id="lSpiel">Battlefront 2</span></h2>
+      <div class="seg" id="lWer" role="group" aria-label="Wen zeigen" hidden><button type="button" data-w="a" aria-pressed="true">Alle</button><button type="button" data-w="f" aria-pressed="false">Freunde</button></div>
       <div class="seg" id="lWahl" role="group" aria-label="Sortieren nach"></div>
       <ol id="lListe" class="rang" aria-live="polite"></ol>
       <p class="klein"><span id="lStand"></span><span id="lHinweis"></span></p>
     </article>
     <aside class="panel konto" id="konto" aria-label="Dein Konto"></aside>
   </div>
+  <article class="panel konto freunde" id="freunde" aria-labelledby="fTitel"></article>
   <article class="panel erfolge">
     <div class="ekopf"><h2>Erfolge <span id="eSpiel">Battlefront 2</span></h2><b id="eZahl"></b></div>
     <p id="eHinweis" class="klein"></p>
@@ -126,13 +129,14 @@
 </main>
 <footer class="band"><p>Private Fanseite von Justus, ohne Verbindung zu den Herstellern der Spiele. Rundenzeiten sind grobe Richtwerte.</p></footer>
 
-<script src="sprache.js?v=1"></script>
-<script src="core.js?v=5"></script>
+<script src="sprache.js?v=2"></script>
+<script src="core.js?v=6"></script>
 <script src="netz.js?v=5"></script>
-<script src="erfolge.js?v=5"></script>
-<script src="konto.js?v=5"></script>
+<script src="erfolge.js?v=6"></script>
+<script src="konto.js?v=6"></script>
 <script src="bfbild.js?v=1"></script>
-<script src="bf.js?v=5"></script>
+<script src="bfklang.js?v=1"></script>
+<script src="bf.js?v=6"></script>
 <script src="fn.js?v=4"></script>
 <script src="fn3r.js?v=1"></script>
 <script src="fn3m.js?v=1"></script>
@@ -140,7 +144,7 @@
 <script src="fn3w.js?v=1"></script>
 <script src="fn3d.js?v=2"></script>
 <script src="mc.js?v=3"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="altbrowser.js?v=1"></script>
 </body>
 </html>

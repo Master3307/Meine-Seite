@@ -353,6 +353,7 @@ label:has(:focus-visible) {
 [data-mode='play'] #cv { touch-action: none; }
 [data-w='bf'] [data-mode='play'] #cv, [data-w='fn'] [data-mode='play'] #cv { cursor: none; }
 [data-w='mc'] [data-mode='play'] #cv { cursor: crosshair; }
+[data-w='mc'] #cv { width: var(--breit, 100%); height: var(--hoch, 100%); }
 [data-w='fn'] #stage { border-block: 6px solid #fff; }
 [data-w='mc'] #stage { border-block: 6px solid var(--line); }
 [data-w='bf'] #stage { border-block: 1px solid var(--line); }

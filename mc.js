@@ -2331,13 +2331,17 @@ GAMES.mc = (() => {
     h = ST.h;
     // ganze Bildpunkte, sonst blitzen auf Bildschirmen mit 125 oder 150 % Größe Fugen zwischen den Blöcken auf
     T = Math.round((fov() < fovMax() ? h / fov() : block0()) * ST.dpr) / ST.dpr;
+    // genau so groß zeigen, wie gemalt ist: Schon ein halber Bildpunkt mehr, und alles Bewegte flimmert
+    const cv = $('cv');
+    cv.style.setProperty('--breit', cv.width / ST.dpr + 'px');
+    cv.style.setProperty('--hoch', cv.height / ST.dpr + 'px');
     if (!resize.an) {
       resize.an = 1;
       MCB.start();
     }
     if (!skin) setSkin();
     // die Kamerafahrt hinter dem Menü läuft einfach weiter
-    if (g && g.kx === undefined) {
+    if (g && g.ka === undefined) {
       g.cx = undefined;
       cam(1);
     }
@@ -2388,7 +2392,8 @@ GAMES.mc = (() => {
       }
     } else {
       /* Himmel, eckige Sonne, Wolken, Stufenhügel in den Farben der Landschaft */
-      const hz = clamp(sy(BODEN + 1), 0, h),
+      /* Der Horizont geht nur ein wenig mit der Kamera auf und ab, sonst hüpft die Ferne mit jeder Stufe im Boden */
+      const hz = px(clamp(h / 2 + (3.4 + (BODEN - 2.4 - g.cy) * 0.3) * T, h * 0.25, h)),
         G = c.createLinearGradient(0, 0, 0, Math.max(60, hz)),
         hb = biom(Math.floor(g.cx)),
         herbst = hb === 0 ? 1 : 0;
@@ -2423,29 +2428,18 @@ GAMES.mc = (() => {
         c.fillStyle = '#b9bfe0';
         c.fillRect(mx - q * 0.2, my - q * 0.1, q * 0.25, q * 0.25);
       }
-      c.globalAlpha = 0.75 * n + 0.12;
-      c.fillStyle = '#fff8ea';
-      // in einem Zug, sonst sieht man, wo sich die durchscheinenden Teile überlappen
-      c.beginPath();
-      for (let i = 0; i < 6; i++) {
-        const x = ((((i * 260 + t * 9 - g.cx * T * 0.12) % (w + 420)) + w + 420) % (w + 420)) - 210,
-          y = hz * 0.12 + ((i * 67) % 90);
-        c.rect(x, y + 14, 170, 16);
-        c.rect(x + 26, y, 96, 16);
-        c.rect(x + 62, y - 12, 44, 14);
-      }
-      if (!hi || !hi.lagen) c.fill();
-      c.globalAlpha = 1;
       const F = BIOM[hb].fern.map(rgb);
       g.fa = g.fa ? g.fa.map((f, i) => f.map((v, j) => lerp(v, F[i][j], 0.03))) : F;
-      [[0.16, 74, 24], [0.34, 40, 20]].forEach(([k, H, st], i) => {
-        c.fillStyle = mixe(rgb(DUNKEL[i]), g.fa[i], n);
-        const o = g.cx * T * k;
-        for (let x = (-((o % st) + st) % st) - st; x < w + st; x += st) {
-          const u = Math.floor((x + o) / st),
-            z = Math.round(Math.sin(u * 0.21 + i * 2) * 2 + Math.sin(u * 0.07 + i) * 3) * 10;
-          c.fillRect(Math.floor(x), hz - H - z, st + 1, h);
-        }
+      MCB.ferne(c, {
+        w,
+        h,
+        hz,
+        cx: g.cx * T,
+        dpr: ST.dpr,
+        zeit: calm ? 0 : t,
+        munter: g.demo && !calm ? 1 : 0,
+        wolken: hi && hi.lagen ? 0 : 0.75 * n + 0.12,
+        farben: g.fa.map((f, i) => [mixe(rgb(DUNKEL[i]), f, n), mixe(rgb(DUNKEL[i]), f.map(v => v + 24), n * 0.9 + 0.1)]),
       });
     }
     /* Blöcke. Hinter allem, was nicht dicht ist, liegt unter der Oberfläche eine dunkle Wand. */
@@ -3134,10 +3128,19 @@ GAMES.mc = (() => {
     idle(dt) {
       t += dt;
       if (!g || ST.mode === 'over') return;
-      if (g.kx === undefined) g.kx = g.cx;
-      g.kx += dt * 1.6;
-      g.cx = g.kx;
-      g.cy = lerp(g.cy, hoehe(Math.round(g.cx)) - 2.4, Math.min(1, dt * 0.8));
+      /* Jedes Bild gleich viele ganze Bildpunkte weiter, auf schnellen Bildschirmen einen alle paar Bilder. Mal einer
+         und mal zwei sieht aus wie Ruckeln */
+      g.kd = lerp(g.kd || dt, dt, 0.05);
+      const v = 1.6 * T * ST.dpr * g.kd;
+      if (!g.kr || v > g.kr * 1.6 || v < g.kr / 1.6) g.kr = v >= 1 ? Math.round(v) : 1 / Math.round(1 / v);
+      g.ka = (g.ka || 0) + g.kr + 1e-9;
+      const weit = Math.floor(g.ka), N = Math.round(((g.p.x - g.cx) * T + w / 2) * ST.dpr) - weit;
+      g.ka -= weit;
+      g.cx = g.p.x - (N / ST.dpr - w / 2) / T;
+      // die Höhe folgt dem Gelände im Mittel, nicht jeder Stufe
+      let m = 0;
+      for (let i = -12; i <= 12; i += 3) m += hoehe(Math.round(g.cx) + i) / 9;
+      g.cy = lerp(g.cy, m - 2.4, Math.min(1, dt * 0.5));
       MCW.raeume(24);
     },
     menu() {

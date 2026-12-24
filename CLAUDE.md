@@ -126,6 +126,7 @@ Die Tests spielen mit festem Zufall und vergleichen Spielstand, Bild, Anzeige un
 - **Hohe Bildraten:** Bei 144 bis 240 Bildern je Sekunde sind die Schritte so klein, dass Vergleiche mit festen Grenzen kippen (Figur flackert zwischen Boden und Luft). Neue Bewegung bei 30, 60 und 240 prüfen, siehe `tests/mcregeln.test.js`.
 - **Klang am Regler vorbei:** Auch der Nachhall muss hinter dem Lautstärkeregler abzweigen. `tests/klang.test.js` verfolgt dafür jeden Klang bis zum Ausgang.
 - **Startmenü abgeschnitten:** Passt es nicht ins Spielfeld, wächst `#stage` im Menü mit. Neue Zeilen im Startmenü trotzdem bei 1366 × 650 und auf dem Handy ansehen.
+- **Zittern in Minecraft:** Kommt von halben Bildpunkten. Die Zeichenfläche wird genau so groß gezeigt, wie sie gemalt ist, die Kamera im Menü rückt je Bild gleich viele ganze Bildpunkte, Wolken und Berge (`MCB.ferne()`) liegen auf einem groben Raster und hängen kaum an der Höhe der Kamera.
 - **CSS-Klassen** gelten für die ganze Seite. Gleiche Namen in zwei Bereichen haben schon das Layout zerschossen.
 
 ## Bekannte Fehler, noch nicht behoben

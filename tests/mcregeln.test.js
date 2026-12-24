@@ -202,3 +202,18 @@ test('Minecraft: Die Figur schaut dahin, wohin man zeigt', () => {
   assert.ok(Math.abs(p.k) < 0.05);
   keys.delete('KeyA');
 });
+
+test('Minecraft: Hinter dem Menü rückt das Land bei jeder Bildrate gleichmäßig weiter', () => {
+  for (const hz of [60, 75, 144, 240]) {
+    const r = seite({ welt: 'mc', saat: 5 }), g = r.js('MCW').g, feld = r.js('GAMES').mc, T = 48, s = [];
+    let x = g.cx;
+    for (let i = 0; i < hz * 3; i++) {
+      feld.idle(1 / hz);
+      if (i > hz) s.push(Math.round((g.cx - x) * T * 100) / 100);
+      x = g.cx;
+    }
+    const weit = s.filter(v => v), abstand = weit.length && s.length / weit.length;
+    assert.equal(new Set(weit).size, 1, `${hz}: jeder Schritt gleich groß, war ${[...new Set(weit)]}`);
+    assert.ok(Math.abs(abstand - Math.round(abstand)) < 0.05, `${hz}: jeder Schritt gleich lang, war ${abstand}`);
+  }
+});

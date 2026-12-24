@@ -574,7 +574,7 @@
         X.say('Such eine Truhe. Bäume geben Holz.', 3200);
       }
     } else if (g.mode === 'run') {
-      R.takt3(p, dt);
+      X.takt(p, dt);
       const o = p.down ? null : X.retten(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
       X.hilfe(o, hilf);
       if (hilf) m.x = m.y = 0;
@@ -635,8 +635,8 @@
       andere3(dt);
       X.kreis(dt);
       melden3(dt);
-    } else if (g.mode === 'run' || g.mode === 'fall' || g.mode === 'seh') R.feinde3(dt);
-    R.umwelt3(dt);
+    } else if (g.mode === 'run' || g.mode === 'fall' || g.mode === 'seh') X.feinde(dt);
+    X.umwelt(dt);
     funken3(dt);
     for (const e of g.men) if (e !== p) glatt(e, dt);
     if (g.mode !== 'run') glatt(p, dt);
@@ -1726,7 +1726,7 @@
     },
     kranz(a) {
       const g = X.g;
-      if (g.boss) R.kranz3(g.boss, a / 1000);
+      if (g.boss) X.kranz(g.boss, a / 1000);
     },
   };
   function los3() {

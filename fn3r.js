@@ -385,36 +385,6 @@ GAMES.fn3 = (() => {
     }
     return null;
   }
-  /* Rückstoß: nur so weit, wie der Boden es zulässt, und in kleinen Schritten, damit er auch bei wenig Bildern je
-     Sekunde nicht durch Wände schiebt */
-  const stoss3 = (e, dt) => {
-    if (!e.kx && !e.ky) return;
-    const f = X.nach(7, dt), n = Math.ceil((Math.hypot(e.kx, e.ky) * f) / 70);
-    e.kl = null;
-    for (let i = 0; i < n; i++) {
-      const px = e.x, py = e.y;
-      e.x += (e.kx * f) / 7 / n;
-      e.y += (e.ky * f) / 7 / n;
-      if (oben(e.x, e.y) > e.z + STEP) {
-        e.x = px;
-        e.y = py;
-        e.kx = e.ky = 0;
-        return;
-      }
-      raus3(e, px, py, 10);
-    }
-    e.kx *= 1 - f;
-    e.ky *= 1 - f;
-    if (Math.hypot(e.kx, e.ky) < 25) e.kx = e.ky = 0;
-  };
-  const takt3 = (e, dt) => {
-    e.cd -= dt;
-    e.bcd -= dt;
-    e.hit -= dt;
-    e.hop -= dt;
-    if (e.rel > 0 && (e.rel -= dt) <= 0 && e.w[e.i]) e.w[e.i].m = WP[e.w[e.i].k].mag;
-    stoss3(e, dt);
-  };
 
   /* ---------- Sicht und Schüsse ---------- */
   /* Freie Linie von den Augen von a zur Brust von b: Gelände, Wände und Häuser versperren sie, Bäume nicht */
@@ -431,196 +401,6 @@ GAMES.fn3 = (() => {
       }
     }
     return true;
-  }
-  /* Kugelring des Königs, waagerecht auf Brusthöhe: wer im richtigen Moment springt, fliegt darüber */
-  function kranz3(e, a0) {
-    for (let i = 0; i < 16; i++) {
-      const a = a0 + (i / 16) * TAU, [x, y] = X.off(e.x, e.y, a, 44);
-      g.bul.push({
-        x, y, z: e.z + 0.55, up: 0, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, vz: 0, l: 620, d: 26 * g.lv.dmg, o: e,
-        c: '#ffd21f', f: 0, k: 1, gross: 1,
-      });
-    }
-    const funk = X.funk;
-    if (funk) {
-      funk('kranz', e, a0);
-      return;
-    }
-    X.sfx.boom(e, 0.5);
-    X.beben(e, 0.25);
-  }
-  /* ---------- Gegner ---------- */
-  /* RxttenKoenig wie in 2D, aber er zielt in der Höhe, und wer im richtigen Moment springt, entgeht dem Stampfer */
-  function king3(e, dt) {
-    const q = e.q, B = g.I.burg, wild = q.ph === 2;
-    for (const k of ['wut', 'cd', 'sc', 'bc', 'rc']) q[k] -= dt;
-    e.ruhe += dt;
-    if ((q.tk -= dt) <= 0) {
-      q.tk = 0.18;
-      let tg = null, bd = 1e9;
-      for (const o of g.all) {
-        const p = o.mensch;
-        if (o.dead || o.wait || o.air > 0 || (p && o.grace > 8)) continue;
-        const r = Math.hypot(o.x - B.x, o.y - B.y), d = dist(o, e) * (p ? 0.5 : 1);
-        if ((r < (p ? (q.tg === o ? 560 : 400) : 230) || (o === e.last && q.wut > 0 && r < 1000)) && d < bd) {
-          tg = o;
-          bd = d;
-        }
-      }
-      q.tg = tg;
-      if (tg && tg.mensch) {
-        q.weg = 0;
-        if (!q.on) {
-          q.on = true;
-          q.cd = Math.max(q.cd, 1.1);
-          X.wach(e);
-        }
-      }
-    }
-    if (q.on && !(q.tg && q.tg.mensch) && (q.weg += dt) > 3.5) {
-      q.on = false;
-      q.act = null;
-    }
-    const tg = q.tg;
-    if (!tg) {
-      if (e.ruhe > 4) {
-        e.sh = Math.min(e.shM, e.sh + 25 * dt);
-        e.hp = Math.min(wild ? e.hpM / 2 : e.hpM, e.hp + 9 * dt);
-      }
-      const dx = B.home.x - e.x, dy = B.home.y - e.y;
-      if (Math.hypot(dx, dy) > 16) walk3(e, dx, dy, 110, dt);
-      else {
-        e.mv = false;
-        e.a = X.turn(e.a, B.home.a, dt * 3);
-        walk3(e, 0, 0, 0, dt);
-      }
-      e.pt = 0;
-      return;
-    }
-    const d = dist(e, tg), see = hoch.sicht(e, tg);
-    let ging = false;
-    if (q.act !== 'stampf' && q.act !== 'ring') {
-      // im Hof umkreisen
-      if (Math.random() < dt * 0.5) q.side *= -1;
-      let [x, y] = X.off(tg.x, tg.y, Math.atan2(e.y - tg.y, e.x - tg.x) + q.side * 0.5, wild ? 150 : 200);
-      const r = Math.hypot(x - B.x, y - B.y);
-      if (r > 165) {
-        x = B.x + ((x - B.x) / r) * 165;
-        y = B.y + ((y - B.y) / r) * 165;
-      }
-      const dx = x - e.x, dy = y - e.y;
-      if (Math.hypot(dx, dy) > 18) {
-        ging = true;
-        const b = walk3(e, dx, dy, wild ? 172 : 128, dt);
-        if (b && b.t === 'wall') X.bruch(b);
-        else if (e.slow) q.side *= -1;
-      } else e.mv = false;
-    } else e.mv = false;
-    if (!ging) walk3(e, 0, 0, 0, dt);
-    X.zielen(e, tg, WP.koenig.v, Math.sin(X.t * 2.3) * (0.055 + g.lv.err * 0.5), wild ? 6 : 4.5, dt);
-    if (q.act === 'salve') {
-      q.at -= dt;
-      if (see) X.shoot(e);
-      if (q.at <= 0) {
-        q.act = null;
-        q.cd = rnd(0.6, 1) * (wild ? 0.7 : 1);
-      }
-    } else if (q.act === 'stampf') {
-      if ((q.at -= dt) <= 0) {
-        q.act = null;
-        q.cd = 0.7;
-      }
-    } else if (q.act === 'ring') {
-      if ((q.at -= dt) <= 0) {
-        q.act = null;
-        q.cd = 0.8;
-        kranz3(e, rnd(0, TAU));
-      }
-    } else if (q.cd <= 0) {
-      if (d < 165 && q.sc <= 0) {
-        q.act = 'stampf';
-        q.at = 0.8;
-        q.sc = wild ? 4 : 5.5;
-        X.drohe(e, 0.8, [{ k: 'stampf', x: e.x, y: e.y, r: 172, l: 0.8, m: 0.8, d: 52 * g.lv.dmg, by: e }]);
-      } else if (wild && q.rc <= 0 && d < 520) {
-        q.act = 'ring';
-        q.at = 0.65;
-        q.rc = 5.5;
-        X.drohe(e, 0.65, []);
-      } else if (q.bc <= 0 && (!see || d > 430 || Math.random() < 0.5)) {
-        q.bc = wild ? 3 : 4.4;
-        q.cd = 0.7;
-        X.drohe(
-          e,
-          0.9,
-          [...Array(wild ? 5 : 3)].map((_, i) => {
-            const l = 0.95 + i * 0.22,
-              [x, y] = i
-                ? X.off(tg.x + (tg.vx || 0) * l * 0.7, tg.y + (tg.vy || 0) * l * 0.7, rnd(0, TAU), rnd(0, 95))
-                : [tg.x, tg.y];
-            return { k: 'blitz', x, y, r: 64, l, m: l, d: 45 * g.lv.dmg, by: e };
-          })
-        );
-      } else if (see && d < WP.koenig.rng) {
-        q.act = 'salve';
-        q.at = rnd(0.45, 0.7) * (wild ? 1.25 : 1);
-      } else q.cd = 0.2;
-    }
-  }
-  /* Angekündigter Einschlag: der Stampfer trifft nur, wer am Boden steht. Blitze kommen von oben und treffen jeden im
-     Kreis. */
-  function knall3(z) {
-    const st = z.k === 'stampf', funk = X.funk;
-    if (!g.on) {
-      for (const e of g.all) {
-        if (e.dead || e.wait || e.air > 0) continue;
-        const d = Math.hypot(e.x - z.x, e.y - z.y);
-        if (d < z.r + 10) {
-          if (st && e.z - boden(e.x, e.y, e.z) > 0.2) continue;
-          if (st) {
-            const a = Math.atan2(e.y - z.y, e.x - z.x), x = Math.cos(a) * 560, y = Math.sin(a) * 560;
-            if (funk && e.mensch) funk('stoss', e, x, y);
-            else {
-              e.kx = x;
-              e.ky = y;
-            }
-          }
-          X.hurt(e, z.d * (1 - (d / (z.r + 10)) * 0.4), z.by);
-        }
-      }
-      for (const o of g.I.ob.filter(o => o.t === 'wall' && Math.hypot(o.x - z.x, o.y - z.y) < z.r + 20)) X.bruch(o);
-    }
-    if (funk) return;
-    if (st) {
-      X.sfx.boom(z);
-      X.beben(z, 0.7);
-      X.ring(z.x, z.y, z.r + 40, 0.45);
-      X.konf(z.x, z.y, 24, 320, 0.7, ['#8f88ab', '#5f5879', '#cbc5e2']);
-    } else {
-      X.sfx.blitz(z);
-      X.sfx.boom(z, 0.35);
-      X.beben(z, 0.25);
-      g.fx.push({ k: 'blitz', x: z.x, y: z.y, l: 0.22, m: 0.22, s: rnd(0, 9) });
-      X.ring(z.x, z.y, z.r + 14, 0.35, '#d9b3ff');
-    }
-  }
-  function feinde3(dt) {
-    for (const e of g.men) {
-      if (e.mensch || !X.lebt(e)) continue;
-      takt3(e, dt);
-      e.boss ? king3(e, dt) : X.bot(e, dt);
-    }
-    X.storm(dt);
-    if (g.tg > 1) X.bluten(dt);
-  }
-  function umwelt3(dt) {
-    if (g.zone.length) {
-      for (const z of g.zone) if ((z.l -= dt) <= 0 && g.mode !== 'end') knall3(z);
-      g.zone = g.zone.filter(z => z.l > 0);
-    }
-    for (const o of g.I.items) o.z -= dt;
-    for (const o of g.I.ob) if (o.z > 0) o.z -= dt;
-    X.kugeln(dt);
   }
 
   /* ---------- Absprung und Gleiter ---------- */
@@ -673,51 +453,6 @@ GAMES.fn3 = (() => {
     e.wet ? X.sfx.splash(e) : X.sfx.land(e);
   }
 
-  /* ---------- Ein Schritt auf dem Server ---------- */
-  /* Menschen bewegen sich selbst (der Server prüft nur), alles andere rechnet er hier. T ist die Serverzeit. */
-  function schritt3(dt, T) {
-    X.t = X.t + dt;
-    g.T = T;
-    g.time += dt;
-    X.flug(dt);
-    const ps = g.all.filter(e => e.mensch && !e.wait && !e.dead);
-    for (const e of ps) {
-      if (e.air > 0) {
-        if ((e.air -= dt) <= 0) {
-          landen3(e);
-          e.grace = 10;
-        }
-        continue;
-      }
-      takt3(e, dt);
-      e.grace -= dt;
-      e.ruhe += dt;
-      e.chop -= dt;
-      e.heiss = (e.heiss || 0) - dt;
-      if (e.crown && e.ruhe > 4 && e.sh < 100 && !e.down) e.sh = Math.min(100, e.sh + 8 * dt);
-      if (
-        e.heiss <= 0 &&
-        X.at(e.x, e.y).some(o => o.t === 'lava' && X.hitBox(o, e.x, e.y, 18) && e.z < mass(o).o + 0.3)
-      ) {
-        e.heiss = 0.35;
-        X.hurt(e, 7, null);
-      }
-      e.offer = e.dead || e.down ? null : X.pickup(e);
-    }
-    X.truhen(
-      ps.filter(e => X.lebt(e) && !e.down),
-      dt
-    );
-    feinde3(dt);
-    umwelt3(dt);
-    g.fx.length = g.txt.length = 0;
-    for (const e of g.men)
-      if (X.lebt(e)) {
-        const l = e.sp || (e.sp = []);
-        l.push([T, e.x, e.y, e.z]);
-        if (l.length > 20) l.shift();
-      }
-  }
 
   /* Die Fassung mit Höhe für g.raum. Was die Teile tun, steht bei der flachen Fassung in fn.js */
   const hoch = {
@@ -733,9 +468,15 @@ GAMES.fn3 = (() => {
           (b.goT === 'fight' && b.tg && Math.random() < dt * (g.lv === LV[2] ? 0.7 : g.lv === LV[1] ? 0.4 : 0.18)))
       );
     },
+    landen: landen3,
+    inDerLuft: e => e.z - boden(e.x, e.y, e.z) > 0.2,
+    tief: (e, o) => e.z < mass(o).o + 0.3,
+    kante: e => oben(e.x, e.y) > e.z + STEP,
+    heraus: (e, px, py) => raus3(e, px, py, 10),
     /* ---------- Schüsse ---------- */
     sicht: sicht3,
     muendung: e => e.z + mund(e),
+    ring: e => e.z + 0.55, // Brusthöhe: Wer im richtigen Moment springt, fliegt darüber
     streu: (spr, q) => rnd(-1, 1) * spr * q * 0.6,
     sende() {}, // im Browser setzt fn3d.js die richtige Meldung ein
     // zur Brust des Ziels
@@ -797,17 +538,9 @@ GAMES.fn3 = (() => {
       dach3,
       fall3,
       walk3,
-      stoss3,
-      takt3,
-      kranz3,
-      king3,
-      knall3,
-      feinde3,
-      umwelt3,
       ab3,
       gleiten3,
       landen3,
-      schritt3,
       raum: hoch,
       get g() {
         return g;

@@ -1238,8 +1238,7 @@ const dienst = (() => {
         if (aus) return;
         hinein();
         for (const { e } of ps) F.kraft(e, F.haltung(e) % 2 ? dt : dt * 1.15);
-        if (d3) F3.schritt3(dt, T);
-        else F.schritt(dt, T);
+        F.schritt(dt, T);
         if (aus) return;
         // wer schläft, springt am Ende der Insel
         const P = g.plane,

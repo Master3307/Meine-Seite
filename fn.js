@@ -3514,11 +3514,21 @@ GAMES.fn = (() => {
   const flach = {
     oben: H, // so hoch liegt etwas, das bei (x, y) auf dem Boden landet
     /* ---------- Bewegung ---------- */
-    geh: (...a) => walk(...a), // ein Schritt zu Fuß, der letzte Wert heißt springen. Liefert das Hindernis im Weg
+    geh: walk, // ein Schritt zu Fuß, der letzte Wert heißt springen. Liefert das Hindernis im Weg
     springt: () => false, // soll der Computer e jetzt springen?
+    landen, // nach dem Absprung am Boden ankommen
+    inDerLuft: () => false, // springt e gerade über etwas hinweg?
+    tief: () => true, // ist e so tief unten, dass die Lava o brennt?
+    /* Rückstoß: Steht e vor einer Kante, die zu hoch ist? Sonst schiebt heraus die Figur aus Hindernissen */
+    kante: e => H(e.x, e.y) > e.z + EDGE,
+    heraus(e) {
+      shove(e);
+      stand(e);
+    },
     /* ---------- Schüsse ---------- */
     sicht: sicht2, // freie Schusslinie von a nach b?
     muendung: e => e.z, // Höhe, in der die Kugel startet
+    ring: e => e.z, // Höhe, in der der Kugelring des Königs fliegt
     streu: () => 0, // Streuung nach oben und unten
     sende: (e, s) => schuss(e, s), // eigenen Schuss an den Server melden
     neige() {}, // die Waffe beim Zielen heben oder senken
@@ -4121,11 +4131,12 @@ GAMES.fn = (() => {
         e.hp = Math.min(wild ? e.hpM / 2 : e.hpM, e.hp + 9 * dt);
       }
       const dx = B.home.x - e.x, dy = B.home.y - e.y;
-      if (Math.hypot(dx, dy) > 16) walk(e, dx, dy, 110, dt);
+      if (Math.hypot(dx, dy) > 16) g.raum.geh(e, dx, dy, 110, dt);
       else {
-        walk(e, 0, 0, 0, dt);
         e.a = turn(e.a, B.home.a, dt * 3);
+        g.raum.geh(e, 0, 0, 0, dt);
       }
+      e.pt = 0;
       return;
     }
     const d = dist(e, tg), see = g.raum.sicht(e, tg);
@@ -4140,11 +4151,11 @@ GAMES.fn = (() => {
       }
       const dx = x - e.x, dy = y - e.y;
       if (Math.hypot(dx, dy) > 18) {
-        const b = walk(e, dx, dy, wild ? 172 : 128, dt);
+        const b = g.raum.geh(e, dx, dy, wild ? 172 : 128, dt);
         if (b && b.t === 'wall') bruch(b);
         else if (e.slow) q.side *= -1;
-      } else walk(e, 0, 0, 0, dt);
-    } else walk(e, 0, 0, 0, dt);
+      } else g.raum.geh(e, 0, 0, 0, dt);
+    } else g.raum.geh(e, 0, 0, 0, dt);
     zielen(e, tg, WP.koenig.v, Math.sin(t * 2.3) * (0.055 + g.lv.err * 0.5), wild ? 6 : 4.5, dt);
     if (q.act === 'salve') {
       q.at -= dt;
@@ -4219,7 +4230,7 @@ GAMES.fn = (() => {
     for (let i = 0; i < 16; i++) {
       const a = a0 + (i / 16) * TAU, [x, y] = off(e.x, e.y, a, 44);
       g.bul.push({
-        x, y, z: e.z, up: 0, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, vz: 0, l: 620, d: 26 * g.lv.dmg, o: e,
+        x, y, z: g.raum.ring(e), up: 0, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, vz: 0, l: 620, d: 26 * g.lv.dmg, o: e,
         c: '#ffd21f', f: 0, k: 1, gross: 1,
       });
     }
@@ -4295,6 +4306,7 @@ GAMES.fn = (() => {
         if (e.dead || e.wait || e.air > 0) continue;
         const d = Math.hypot(e.x - z.x, e.y - z.y);
         if (d < z.r + 10) {
+          if (st && g.raum.inDerLuft(e)) continue;
           if (st) {
             const a = Math.atan2(e.y - z.y, e.x - z.x), x = Math.cos(a) * 560, y = Math.sin(a) * 560;
             if (funk && e.mensch) funk('stoss', e, x, y);
@@ -4511,14 +4523,13 @@ GAMES.fn = (() => {
       const px = e.x, py = e.y;
       e.x += (e.kx * f) / 7 / n;
       e.y += (e.ky * f) / 7 / n;
-      if (H(e.x, e.y) > e.z + EDGE) {
+      if (g.raum.kante(e)) {
         e.x = px;
         e.y = py;
         e.kx = e.ky = 0;
         return;
       }
-      shove(e);
-      stand(e);
+      g.raum.heraus(e, px, py);
     }
     e.kx *= 1 - f;
     e.ky *= 1 - f;
@@ -4855,7 +4866,7 @@ GAMES.fn = (() => {
     for (const e of ps) {
       if (e.air > 0) {
         if ((e.air -= dt) <= 0) {
-          landen(e);
+          g.raum.landen(e);
           e.grace = 10;
         }
         continue;
@@ -4866,7 +4877,7 @@ GAMES.fn = (() => {
       e.chop -= dt;
       e.heiss = (e.heiss || 0) - dt;
       if (e.crown && e.ruhe > 4 && e.sh < 100 && !e.down) e.sh = Math.min(100, e.sh + 8 * dt);
-      if (e.heiss <= 0 && at(e.x, e.y).some(o => o.t === 'lava' && hitBox(o, e.x, e.y, 18))) {
+      if (e.heiss <= 0 && at(e.x, e.y).some(o => o.t === 'lava' && hitBox(o, e.x, e.y, 18) && g.raum.tief(e, o))) {
         e.heiss = 0.35;
         hurt(e, 7, null);
       }
@@ -6490,7 +6501,8 @@ GAMES.fn = (() => {
       auf,
       helfbar,
       bluten,
-      bot,
+      feinde,
+      umwelt,
       kugeln,
       dick,
       give,

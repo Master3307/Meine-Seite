@@ -2212,6 +2212,7 @@ GAMES.mc = (() => {
     menu(
       `<div class="box einst"><h2>Einstellungen</h2><div class="seg" role="tablist" aria-label="Einstellungen">${EREITER.map(([k, n]) => `<button role="tab" id="et-${k}" data-act="et" data-i="${k}" aria-controls="mcE" aria-selected="${k === tab}" aria-pressed="${k === tab}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join('')}</div><div id="mcE" role="tabpanel" aria-labelledby="et-${tab}">${EINST[tab]()}</div><div class="stack">${g.demo ? '<button class="btn" data-act="menu">Zurück</button>' : '<button class="btn" data-act="close">Zurück ins Spiel</button>'}</div></div>`
     );
+    if (typeof MCO === 'object') MCO.zeig();
     const an = (id, f, zeigt, zuletzt) => {
       const e = $(id);
       if (!e) return;
@@ -2358,7 +2359,8 @@ GAMES.mc = (() => {
       g.li = MCW.licht(X0 - 17, Y0 - 17, cols + 34, rows + 34);
     }
     const s = sun(), n = (s - 0.16) / 0.84, ende = g.cx > ENDM;
-    if (ende) {
+    const endHimmel = ende && MCB.himmel && MCB.himmel.ende && MCB.himmel.ende(c, w, h, g.cx * T, g.cy * T);
+    if (ende && !endHimmel) {
       c.fillStyle = '#0d0816';
       c.fillRect(0, 0, w, h);
       const o = Math.floor(g.cx * T * 0.1), u = Math.floor(g.cy * T * 0.1);
@@ -2383,7 +2385,8 @@ GAMES.mc = (() => {
       G.addColorStop(1, mixe(rgb('#3a2a55'), [lerp(206, 255, g.hm), lerp(230, 230, g.hm), lerp(248, 173, g.hm)], n));
       c.fillStyle = G;
       c.fillRect(0, 0, w, h);
-      if (n < 0.5) {
+      const hi = MCB.himmel && MCB.himmel(c, { w, h, hz, n, tag: g.day, cx: g.cx * T });
+      if (n < 0.5 && !(hi && hi.lagen)) {
         c.fillStyle = '#fff';
         for (let i = 0; i < 46; i++) {
           c.globalAlpha = (1 - n * 2) * (0.4 + (0.6 * ((i * 7) % 5)) / 5);
@@ -2395,15 +2398,19 @@ GAMES.mc = (() => {
         a = g.day * TAU,
         ox = w / 2 - Math.cos(a) * w * 0.42,
         oy = hz - 40 - Math.sin(a) * hz * 0.8;
-      c.fillStyle = '#fffbe0';
-      c.fillRect(ox - q * 0.6, oy - q * 0.6, q * 1.2, q * 1.2);
-      c.fillStyle = '#ffe08a';
-      c.fillRect(ox - q * 0.42, oy - q * 0.42, q * 0.84, q * 0.84);
+      if (!hi || !hi.sonne(ox, oy, q)) {
+        c.fillStyle = '#fffbe0';
+        c.fillRect(ox - q * 0.6, oy - q * 0.6, q * 1.2, q * 1.2);
+        c.fillStyle = '#ffe08a';
+        c.fillRect(ox - q * 0.42, oy - q * 0.42, q * 0.84, q * 0.84);
+      }
       const mx = w / 2 + Math.cos(a) * w * 0.42, my = hz - 40 + Math.sin(a) * hz * 0.8;
-      c.fillStyle = '#e6e9ff';
-      c.fillRect(mx - q * 0.4, my - q * 0.4, q * 0.8, q * 0.8);
-      c.fillStyle = '#b9bfe0';
-      c.fillRect(mx - q * 0.2, my - q * 0.1, q * 0.25, q * 0.25);
+      if (!hi || !hi.mond(mx, my, q)) {
+        c.fillStyle = '#e6e9ff';
+        c.fillRect(mx - q * 0.4, my - q * 0.4, q * 0.8, q * 0.8);
+        c.fillStyle = '#b9bfe0';
+        c.fillRect(mx - q * 0.2, my - q * 0.1, q * 0.25, q * 0.25);
+      }
       c.globalAlpha = 0.75 * n + 0.12;
       c.fillStyle = '#fff8ea';
       // in einem Zug, sonst sieht man, wo sich die durchscheinenden Teile überlappen
@@ -2415,7 +2422,7 @@ GAMES.mc = (() => {
         c.rect(x + 26, y, 96, 16);
         c.rect(x + 62, y - 12, 44, 14);
       }
-      c.fill();
+      if (!hi || !hi.lagen) c.fill();
       c.globalAlpha = 1;
       const F = BIOM[hb].fern.map(rgb);
       g.fa = g.fa ? g.fa.map((f, i) => f.map((v, j) => lerp(v, F[i][j], 0.03))) : F;
@@ -2561,7 +2568,8 @@ GAMES.mc = (() => {
       const z = o ? 0 : e * (2 + pg * 1.7),
         q = o ? 0 : Math.round(2 + pg * 1.7),
         lava = B[b].fq === ID.lava || b === ID.lava;
-      c.drawImage(MCB.tex(b), 0, q, 16, 16 - q, X, Y + z, T, T - z);
+      const bild = MCB.tex(b), f = bild.width / 16;
+      c.drawImage(bild, 0, q * f, 16 * f, (16 - q) * f, X, Y + z, T, T - z);
       if (!o) {
         c.fillStyle = lava ? '#ffe27a' : '#bfe0ffb0';
         c.fillRect(X, Y + z, T, e);

@@ -186,6 +186,12 @@ label:has(:focus-visible) {
   filter: drop-shadow(0 0 1px #0a1d57) drop-shadow(0 1px 1px #0a1d5799);
 }
 [data-w='mc'] #worlds button { font-size: 25px; }
+[data-orig][data-w='mc'] #t-mc svg {
+  width: 34px;
+  background: var(--t-reiter) center / contain no-repeat;
+  image-rendering: pixelated;
+}
+[data-orig][data-w='mc'] #t-mc use { display: none; }
 
 /* Knöpfe */
 .btn {
@@ -2039,3 +2045,70 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
   #stage.d3:fullscreen #fnKe { right: 262px; bottom: 230px; }
 }
 #hud.seh .f3k, [data-w='fn'] #hud:has(#fnGo:not([hidden])) .f3k { visibility: hidden; }
+
+/* Letzte Insel: Auf breiten Bildschirmen stehen Team und Ansicht sowie beide Startknöpfe nebeneinander, dann ist das
+   Startmenü nicht höher als das Spielfeld */
+@media (min-width: 1000px) {
+  [data-w='fn'] .box.title { width: min(100%, 680px); padding-block: 14px; }
+  [data-w='fn'] .box.title .seg { margin-top: 12px; }
+  [data-w='fn'] .box.title .seg ~ .seg { display: inline-flex; margin-right: 14px; }
+  [data-w='fn'] .box.title > .btn.big { margin: 14px 26px 0 0; vertical-align: top; }
+  [data-w='fn'] .box.title .nzk { display: inline-grid; vertical-align: top; }
+}
+
+/* ---------- Minecraft: Texturpakete wählen (mcoriginal.js) ---------- */
+#origB { width: 100%; margin-top: 8px; }
+#pk { display: flex; flex-direction: column; max-height: 100%; }
+#pk > * { flex: none; }
+#stage:has(#pk) #sys { display: none; }
+#pk .pks {
+  flex: 0 1 auto;
+  min-height: 160px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+#pk section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+#pk h3 { text-align: center; font-size: 24px; margin: 0 0 6px; }
+#pk ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #0009;
+  min-height: 120px;
+  max-height: 340px;
+}
+#pk li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; color: #fff; padding: 4px; }
+#pk li:hover { background: #ffffff1a; }
+#pk li.leer { display: block; color: #bbb; }
+#pk li img { width: 56px; height: 56px; image-rendering: pixelated; }
+#pk li > div { min-width: 0; }
+#pk li b { display: block; font-weight: 400; color: #fff; overflow-wrap: anywhere; line-height: 1.1; }
+#pk li small { display: block; color: #b0b0b0; font-size: 18px; line-height: 1.1; overflow-wrap: anywhere; }
+#pk .pkk { display: grid; gap: 2px; }
+#pk .pkk .btn {
+  min-height: 0;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  line-height: 1;
+}
+#pk .pkk svg { width: 16px; height: 16px; fill: currentColor; }
+#pk .pkz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+#pk .pkz .btn { margin: 0; display: grid; place-items: center; text-align: center; }
+#origP { margin: 8px 0 0; min-height: 1.2em; }
+@media (max-width: 620px) {
+  #pk .pks { grid-template-columns: 1fr; overflow: auto; }
+  #pk ul { max-height: 220px; min-height: 70px; }
+  #pk .pkk .btn { width: 44px; height: 44px; }
+}

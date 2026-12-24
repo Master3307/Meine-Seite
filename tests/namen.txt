@@ -2,10 +2,14 @@
 "Luckiest Guy",Impact,sans-serif
 "Michroma",system-ui,sans-serif
 % Siegquote
+'Jersey 10', monospace
+'McOriginal'
+'McPaket'
 (Auto)
 (pointer:coarse)
 (prefers-reduced-motion:reduce)
 ,"jetzt":
+...........W.... ..........Whm... ..W......Whcm... .Whm.....hcmd... .hcmd...hcmdk... .hcmdk...mdk.... ..cmdk....k..... ...mdk.......... ....k....W...... ........Whm..... ..Wm...Whcmd.... .Whcm..hcmmdk.W. .hcmdk.hcmdk.Whm ..cmdk..mdk..hcm ...mk....k...cmd ..............dk
 /konto
 /rangliste
 /spiel
@@ -27,6 +31,7 @@
 :not(:disabled)
 ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
 ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+ATLauncher
 ArrowDown
 ArrowLeft
 ArrowRight
@@ -132,6 +137,8 @@ Level
 Lichtschalter
 Luftmatratze
 Marathon
+McOriginal
+McPaket
 Min.
 Mine
 Minecraft
@@ -148,10 +155,12 @@ NotSupportedError
 Nova
 Nudelholz
 Nudeln mit 10 Minuten Kochzeit: jetzt ins Wasser, dann kann ich noch {}den Tisch decken.
+OS/2
 Online
 POST
 Pause
 Pfannkuchen
+Pixel
 Pixelkatze
 Platz
 Plätze
@@ -211,6 +220,8 @@ Was Justus zockt
 Wasserbombe
 Welt
 Werkbank{}
+Whcmd
+WhcmdkW
 Wolkenkratzer
 WrongDocumentError
 Zahnbürste
@@ -247,6 +258,7 @@ boostBis
 bossAn
 bossArten
 bossTot
+box wide
 bumL
 bumM
 bumS
@@ -265,6 +277,8 @@ eListe
 eSpiel
 eZahl
 eine Frage
+endFadeIn
+endFadeOut
 erfolg in
 fBis
 fForm
@@ -342,6 +356,7 @@ mcArme
 mcBar
 mcBio
 mcDep
+mcE
 mcFov
 mcGoal
 mcHeim
@@ -369,6 +384,10 @@ nzN
 nzS
 nzT
 onlineAbgebaut
+origB
+origE
+origP
+origT
 railBis
 railLade
 railSchuss
@@ -380,7 +399,9 @@ siegeHart
 siegeOnline
 skinFile
 skinMsg
+span span
 spielen gerade
+startFadeIn
 stats.json
 stoerS
 tagP
@@ -449,5 +470,6 @@ ziel fortschritt sieg blaettern
 {} online
 {}CPU {} ms
 {}Stand {} Uhr.
+ÉæÆôöòûùÿÖÜø£Ø×ƒ
 überleben
 mcSkinN

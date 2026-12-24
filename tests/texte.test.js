@@ -6,8 +6,8 @@ const assert = require('node:assert');
 const { SEITE, SERVER, ort, lies, seite } = require('./werkzeug.js');
 
 /* mcwelt.js bringt die englischen Namen selbst mit ('Fackel|Torch') und hat unten einen eigenen Test. mcbild.js enthält
-   nur Bilder */
-const OHNE = ['sprache.js', 'mcwelt.js', 'mcbild.js', 'umgebung.js'];
+   nur Bilder, mcnamen.js nur Dateinamen aus dem Original */
+const OHNE = ['sprache.js', 'mcwelt.js', 'mcbild.js', 'mcnamen.js', 'umgebung.js'];
 const DATEIEN = [...new Set([...SEITE, ...SERVER.map(ort)])].filter(d => !OHNE.includes(d.split('/').pop()));
 
 /* Alle Zeichenketten einer JS-Datei. Einsetzungen in Vorlagen werden {}, ihr Inhalt wird extra gelesen */
@@ -108,7 +108,8 @@ const teile = t => [
 const CSS = new RegExp(
   [
     '^[#.\\[][\\w-]', '[;{}]\\s*$', '^[a-z-]+:[^ ]', '^(M|m)\\s*-?[\\d.]', '^rgba?\\(', '^\\d+ ?px', 'gradient',
-    '^[a-z0-9_-]+$', '^[A-Za-z]$', '^var\\(', '^--',
+    '^[a-z0-9_-]+$', '^[a-z0-9_.-]*/[a-z0-9_./-]*$', '^[\\w.-]+\\.(png|jar|json|properties|mcmeta)$',
+    '^:', '^(@media|border:|0 [.:#])', '^[A-Za-z]$', '^var\\(', '^--',
   ].join('|')
 );
 const istText = x => /[A-Za-zÄÖÜäöüß]{2}/.test(x.replace(/\{\}/g, '')) && !CSS.test(x.replace(/\{\}/g, '0'));

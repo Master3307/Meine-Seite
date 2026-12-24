@@ -157,3 +157,16 @@ test('Minecraft online: Skins gehen an alle in der Welt, auch an Spätere, Unfug
   assert.equal(sende(png(256)), undefined);
   assert.equal(sende(png(128)), png(128));
 });
+
+test('Minecraft: Ein Skin aus der alten Fassung bleibt, neben denen von Justus', () => {
+  const alt = 'data:image/png;base64,alt',
+    r = seite({ welt: 'mc', saat: 5, speicher: { 'was-justus-zockt-skin': JSON.stringify(alt) } }),
+    menue = () => r.js('document').getElementById('menu').innerHTML;
+  r.js('MCO').zeig = () => {}; // das nachgebaute Dokument kennt die Paketauswahl nicht
+  r.js('GAMES').mc.act('einst', { dataset: {} });
+  r.js('GAMES').mc.act('et', { dataset: { i: 'skin' } });
+  assert.deepEqual([...menue().matchAll(/data-act="eskin" data-i="(\w+)" aria-pressed="(\w+)"/g)].map(m => m[1] + m[2]), [
+    'justusfalse', 'winterfalse', 'eigentrue',
+  ]);
+  assert.match(menue(), /data-act="skinweg"/);
+});

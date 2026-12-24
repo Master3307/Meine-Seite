@@ -3233,9 +3233,22 @@ GAMES.fn = (() => {
     if (g.on) schuss(e, s);
     feuer(e, s);
   }
+  /* Steht man direkt an einem Hindernis, läge die Mündung schon dahinter. Dann beginnt die Kugel kurz davor und trifft
+     es */
+  function vorne(e, x, y) {
+    const n = Math.ceil(Math.hypot(x - e.x, y - e.y) / 6);
+    let u = e.x, v = e.y;
+    for (let i = 1; i <= n; i++) {
+      const a = lerp(e.x, x, i / n), b = lerp(e.y, y, i / n);
+      if (at(a, b).some(o => !o.low && hitBox(o, a, b, 1))) return [u, v];
+      u = a;
+      v = b;
+    }
+    return [x, y];
+  }
   /* Abdrücken: s sind die Abweichungen der einzelnen Kugeln von der Blickrichtung, lag nur auf dem Server */
   function feuer(e, s, lag) {
-    const W = e.w[e.i], K = WP[W.k], [x, y] = off(e.x, e.y, e.a, e.boss ? 48 : 30);
+    const W = e.w[e.i], K = WP[W.k], [x, y] = vorne(e, ...off(e.x, e.y, e.a, e.boss ? 48 : 30));
     W.m--;
     e.cd = 1 / K.rate;
     e.grace = 0;

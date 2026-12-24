@@ -49,6 +49,7 @@ GAMES.mc = (() => {
   const ALT = 'was-justus-zockt-welt',
     LISTE = 'was-justus-zockt-welten',
     OKEY = 'was-justus-zockt-online',
+    NEULAND = 'was-justus-zockt-neuland',
     HERZEN = 10,
     LUFT = 15,
     HOCH = -38,
@@ -763,10 +764,14 @@ GAMES.mc = (() => {
     nimm(MCW.neueWelt(d.mode === 'kreativ' ? 'kreativ' : 'überleben', d.s));
     g.alt = MCW.alteWelt(d.alt);
     MCW.ausText(d.e);
-    g.v1 = MCW.v1Von(d.v1);
+    g.v1 = MCW.landVon(d.v1);
+    g.v2 = MCW.landVon(d.v2);
     g.dr = Math.floor(zahl(d.dr, 0, 1e6, 0));
-    if (!('v1' in d))
-      MCW.altesLand([d.p, d.heim].filter(q => Array.isArray(q) && Math.abs(q[0]) < MCW.WEIT).map(q => q[0]));
+    const orte = [d.p, d.heim].filter(q => Array.isArray(q) && Math.abs(q[0]) < MCW.WEIT).map(q => q[0]);
+    if (!('v1' in d)) MCW.altesLand('v1', orte);
+    // noch ohne die dritte Landschaft: Vor dem Spielen wird gefragt, bis dahin bleibt die Datei, wie sie ist
+    g.frage = !('v2' in d);
+    if (g.frage) MCW.altesLand('v2', orte);
     if (!d.oh) MCW.hausWeg();
     g.day = zahl(d.day, 0, 1, 0.2);
     g.name = txt(d.n) || 'Welt';
@@ -779,7 +784,8 @@ GAMES.mc = (() => {
     return ok;
   };
   const alsDatei = () => ({
-    v: 2, n: g.name, mode: g.mode, s: g.s, alt: g.alt, v1: g.v1, dr: g.dr, oh: 1, e: MCW.alsText(), day: g.day,
+    v: 2, n: g.name, mode: g.mode, s: g.s, alt: g.alt, v1: g.v1, v2: g.frage ? undefined : g.v2, dr: g.dr, oh: 1,
+    e: MCW.alsText(), day: g.day,
     ...stand(),
   });
   function store() {
@@ -2126,6 +2132,15 @@ GAMES.mc = (() => {
       if (f) dazu(f);
     };
   }
+  /* Vor dem ersten Öffnen einer Welt von früher, wie im Original. Bis zum Ja ändert sich an ihr nichts */
+  function frageMenue(id) {
+    g.demo = true;
+    g.cx = undefined;
+    cam(1);
+    menu(
+      `<div class="box nz"><h2>Neues Land</h2><p>Diese Welt stammt aus einer früheren Fassung. Rund um deine Bauten bleibt alles, wie es ist. Weiter draußen entsteht neues Land, auch dort, wo du schon warst, aber nichts gebaut hast. Das lässt sich nicht rückgängig machen.</p><div class="stack"><button class="btn big" data-act="neuland" data-id="${id}" data-i="1">Sichern und öffnen</button><button class="btn" data-act="neuland" data-id="${id}">Ohne Sicherung öffnen</button><button class="btn alt" data-act="menu">Abbrechen</button></div></div>`
+    );
+  }
   /* Eine Welt aus einer Datei: wird geprüft wie jeder fremde Text und bekommt eine neue Kennung */
   async function dazu(f) {
     let d = null;
@@ -2928,13 +2943,15 @@ GAMES.mc = (() => {
       K = k === 'k',
       s = l.v === 2 ? l : Array.isArray(l.inv) ? { ...alterStand(l), p: null, id: l.id } : l,
       ort = Array.isArray(s.p) && s.p.every(Number.isFinite);
+    let drin = false;
     Netz.auf(
       [
-        'hallo', FASSUNG, 'mc', S.name, k.toUpperCase() + 3,
+        'hallo', FASSUNG, 'mc', S.name, k.toUpperCase() + 4,
         ...(s.id ? [s.id, ...(ort ? [Math.round(s.p[0] * 100), Math.round(s.p[1] * 100)] : [])] : []),
       ],
       {
-        welt(wid, saat, alt, day, ich, x, y, da, v1, dr) {
+        welt(wid, saat, alt, day, ich, x, y, da, v1, dr, v2) {
+          drin = true;
           // ein Server von früher schickt hier die ganze Karte oder kennt die neue Landschaft nicht
           if (!Number.isInteger(saat) || v1 === undefined) {
             Netz.zu();
@@ -2946,7 +2963,8 @@ GAMES.mc = (() => {
             on: k,
             wid,
             alt: MCW.alteWelt(alt),
-            v1: MCW.v1Von(v1),
+            v1: MCW.landVon(v1),
+            v2: MCW.landVon(v2),
             dr: dr | 0,
             day,
             name: 'Online',
@@ -2968,11 +2986,16 @@ GAMES.mc = (() => {
           da.forEach(q => neuer(...q.slice(0, 3), q[3] / 100, q[4] / 100));
           play();
           liste();
+          // einmal je Welt: Hier konnte niemand gefragt werden
+          const neu = g.v2 && load(NEULAND) !== wid;
+          if (neu) lege(NEULAND, wid);
           note(
-            da.length
-              ? `${da.length === 1 ? da[0][1] + ' ist' : da.length + ' andere sind'} gerade in der Welt`
-              : 'Noch ist keiner da. Die Welt bleibt für alle gespeichert.',
-            4200
+            neu
+              ? 'Rund um alle Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.'
+              : da.length
+                ? `${da.length === 1 ? da[0][1] + ' ist' : da.length + ' andere sind'} gerade in der Welt`
+                : 'Noch ist keiner da. Die Welt bleibt für alle gespeichert.',
+            neu ? 9000 : 4200
           );
         },
         c(cx, e) {
@@ -3097,7 +3120,8 @@ GAMES.mc = (() => {
           g.dort = z.x;
           reist(z, ende);
         },
-        weg: c => Netz.getrennt('mc', c),
+        // ein Server von früher kennt diese Welt nicht und wirft einen gleich wieder hinaus
+        weg: c => Netz.getrennt('mc', c === 1008 && !drin ? 4003 : c),
       }
     );
   }
@@ -3177,8 +3201,15 @@ GAMES.mc = (() => {
         name = () => txt($('wN').value);
       if (a === 'online' || a === 'nz-los') Netz.act('mc', a, el, los);
       if (a === 'go') {
-        if (lies(id)) play();
-        else weltenMenue('Diese Welt lässt sich nicht mehr öffnen.');
+        if (!lies(id)) weltenMenue('Diese Welt lässt sich nicht mehr öffnen.');
+        else if (g.frage) frageMenue(id);
+        else play();
+      }
+      if (a === 'neuland' && lies(id)) {
+        if (el.dataset.i) alsDownload(id);
+        g.frage = false;
+        if (store()) play();
+        else weltenMenue('Dafür ist im Speicher deines Browsers kein Platz mehr. Lösch erst eine alte Welt.');
       }
       if (a === 'einst') einstellungen('spiel');
       if (a === 'et') einstellungen(el.dataset.i);

@@ -1538,6 +1538,13 @@ const SPRACHE = (() => {
       'Do you have Minecraft (Java Edition)? Then play here with its textures and sounds.',
     'Die Texturen aus deinem Minecraft holst du am Computer. Texturpakete gehen auch hier.':
       'You can only get the textures from your Minecraft on a computer. Texture packs work here too.',
+    'Neues Land': 'New land',
+    'Diese Welt stammt aus einer früheren Fassung. Rund um deine Bauten bleibt alles, wie es ist. Weiter draußen entsteht neues Land, auch dort, wo du schon warst, aber nichts gebaut hast. Das lässt sich nicht rückgängig machen.':
+      'This world comes from an earlier version. Everything around your buildings stays as it is. Further out there will be new land, even where you have been but built nothing. This can’t be undone.',
+    'Sichern und öffnen': 'Back up and open',
+    'Ohne Sicherung öffnen': 'Open without a backup',
+    'Rund um alle Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.':
+      'Everything around all buildings is as before. Further out there is new land.',
     'Texturen aus Minecraft holen': 'Get textures from Minecraft',
     'Texturen und Klänge aus deinem Minecraft': 'Textures and sounds from your Minecraft',
     'Minecraft-Ordner wählen': 'Choose Minecraft folder',

@@ -1720,7 +1720,11 @@ const MCW = (() => {
     MILD2 = [0, 1, 1, 2, 2, 16, 3, 3, 4, 17, 13, 34, 37, 40],
     WARM2 = [8, 8, 9, 39, 7, 7, 5, 30, 6],
     KALT2 = [10, 31, 32, 11, 33, 2],
-    HOELLE = 20;
+    HOELLE = 20,
+    /* Dritte Fassung: nach Feuchte sortiert, von trocken bis nass */
+    MILD3 = [34, 1, 1, 17, 16, 0, 0, 2, 2, 4, 3, 40, 37, 13],
+    WARM3 = [8, 8, 9, 39, 7, 7, 5, 30, 6],
+    KALT3 = [33, 11, 11, 10, 10, 32, 32, 31];
 
   /* ---------- Rauschen ---------- */
   let g = null; // die Welt, mit der gerade gerechnet wird
@@ -1750,9 +1754,10 @@ const MCW = (() => {
   const los = (l, z) => l[Math.min(l.length - 1, Math.floor(z * l.length))];
 
   /* ---------- Oberfläche ---------- */
-  /* Fassung der Landschaft: Welten von früher behalten rund um ihre Bauten (g.v1: von, bis) genau die alte, alles
-     weiter draußen ist neu */
-  const frueher = x => !!g.v1 && x >= g.v1[0] && x <= g.v1[1];
+  /* Drei Fassungen der Landschaft: Welten von früher behalten rund um ihre Bauten genau die alte, alles weiter draußen
+     ist neu. g.v1 (von, bis): die erste, g.v2 (von, bis): die zweite, darin liegt auch g.v1. Sonst gilt die dritte */
+  const frueher = x => !!g.v1 && x >= g.v1[0] && x <= g.v1[1],
+    zweite = x => !!g.v2 && x >= g.v2[0] && x <= g.v2[1];
   /* Höhe des Bodens. Am Start und an einer alten Karte (g.alt) geht die Landschaft sanft über. f: Breite der Berge und
      Meere */
   function roheHoehe(x, F) {
@@ -1771,8 +1776,66 @@ const MCW = (() => {
     if (d < 48) h = z + (h - z) * weich(d / 48);
     return clamp(Math.round(h), 12, TIEF - 4);
   }
-  function hoehe(x) {
-    if (x > ENDM) return endBoden(x);
+  /* Dritte Fassung. Drei langsame Rauschen wie im Original: k Meer oder Land, e sanft oder rau, dazu Gipfel und Täler.
+     Liefert Höhe + 256, wo Meer ist, + 512, wo Gebirge ist */
+  const KNICK = [
+    [-1, SEE + 32], [-0.62, SEE + 22], [-0.44, SEE + 9], [-0.36, SEE + 1], [-0.28, SEE - 3], [0, SEE - 6],
+    [0.5, SEE - 10], [1, SEE - 16],
+  ];
+  function neueForm(x) {
+    const s = g.s,
+      k = n1(s + 110, x / 620) * 0.75 + n1(s + 111, x / 170) * 0.25,
+      e1 = n1(s + 112, x / 430),
+      e = e1 * 0.85 + n1(s + 113, x / 120) * 0.15,
+      land = clamp((k + 0.25) / 0.25, 0, 1),
+      berg = weich(clamp((-e - 0.2) / 0.4, 0, 1)) * land,
+      tafel = weich(clamp((n1(s + 114, x / 310) + 0.05) / 0.3, 0, 1)) * land;
+    let i = 1;
+    while (i < KNICK.length - 1 && k > KNICK[i][0]) i++;
+    const [k0, h0] = KNICK[i - 1], [k1, h1] = KNICK[i], fein = n1(s + 116, x / 13);
+    let h = h0 + ((h1 - h0) * (k - k0)) / (k1 - k0);
+    // sanfte Hügel, mal flacher, mal höher
+    h -= n1(s + 115, x / 46) * 3.4 + fein * 1.3 + (n1(s + 117, x / 260) + 1) * 2.5 * land * n1(s + 118, x / 70);
+    if (berg) {
+      const p = 1 - Math.abs(n1(s + 119, x / 95));
+      h -= berg * (p * p * 36 + n1(s + 120, x / 21) * 5);
+    }
+    if (tafel) {
+      // Tafeln mit Klippen: Die Höhe rastet in Stufen von 8 Blöcken ein
+      const u = (h - n1(s + 121, x / 130) * 13 * tafel) / 8, st = Math.floor(u);
+      h += ((st + weich(clamp((u - st - 0.42) / 0.12, 0, 1))) * 8 - h) * tafel;
+    }
+    const fluss = clamp((0.13 - Math.abs(n1(s + 122, x / 340))) / 0.09, 0, 1) * (berg < 0.6 ? land : 0);
+    if (fluss && h < SEE + 4) h += (SEE + 4 - h) * weich(fluss);
+    const d = x < -3 ? -3 - x : x > 10 ? x - 10 : 0;
+    if (d < 48) h = BODEN + (h - BODEN) * weich(d / 48);
+    return clamp(Math.round(h), 12, TIEF - 4) + (k < -0.26 ? 256 : 0) + (e1 < -0.42 && land > 0.5 ? 512 : 0);
+  }
+  /* Wird je Spalte oft gebraucht, darum gemerkt, solange es dieselbe Welt mit denselben Grenzen ist */
+  const formen = new Map();
+  let fuer = [];
+  function form(x) {
+    if (fuer[0] !== g || fuer[1] !== g.v1 || fuer[2] !== g.v2 || fuer[3] !== g.alt || formen.size > 30000) {
+      formen.clear();
+      fuer = [g, g.v1, g.v2, g.alt];
+    }
+    let f = formen.get(x);
+    if (f === undefined) {
+      const v = g.v2, d = !v ? 1e9 : x < v[0] ? v[0] - x : x - v[1];
+      if (d <= 0) f = zweiteHoehe(x);
+      else {
+        f = neueForm(x);
+        if (d < 64) {
+          const h = f % 256, z = zweiteHoehe(x < v[0] ? v[0] : v[1]);
+          f += Math.round(z + (h - z) * weich(d / 64)) - h;
+        }
+      }
+      formen.set(x, f);
+    }
+    return f;
+  }
+  const hoehe = x => (x > ENDM ? endBoden(x) : form(x) % 256);
+  function zweiteHoehe(x) {
     const v = g.v1;
     if (!v) return roheHoehe(x, 1.4);
     const d = x < v[0] ? v[0] - x : x - v[1];
@@ -1783,8 +1846,24 @@ const MCW = (() => {
     return Math.round(z + (h - z) * weich(d / 48));
   }
   const altHier = x => g.alt && x >= g.alt.x - 20 && x < g.alt.x + g.alt.top.length + 20;
+  function neuesBiom(x, h) {
+    const s = g.s,
+      u = x / 240,
+      i = Math.floor(u),
+      c = u - i < misch(s + 9, i) * 0.4 ? i - 1 : i,
+      t = n1(s + 1, c * 0.17),
+      kalt = t < -0.25,
+      f = form(x);
+    if (f & 256 && h > SEE + 1) return kalt ? 15 : t > 0.3 ? 19 : misch(s + 76, Math.round(x / 620)) < 0.45 ? 38 : 18;
+    if (Math.abs(x) < 64) return 0;
+    if (f & 256 && h > SEE - 5) return kalt ? 11 : 14;
+    if (f & 512) return los([35, 36, 12], misch(s + 75, Math.round(x / 430)));
+    const nass = (n1(s + 123, c * 0.45) + 1) * 0.36 + misch(s + 2, c) * 0.28;
+    return los(kalt ? KALT3 : t > 0.25 ? WARM3 : MILD3, nass);
+  }
   function biomBei(x, h) {
     if (x > ENDM) return Math.abs(x - ENDX) < 260 ? ENDE : ENDHOCH;
+    if (!zweite(x)) return neuesBiom(x, h);
     const s = g.s,
       neu = !frueher(x),
       u = x / (neu ? 240 : 150),
@@ -1832,6 +1911,31 @@ const MCW = (() => {
     36: ['posten', 'ruine'], 37: ['huette', 'huette', 'portal'], 38: ['monument', 'monument', 'wrack'],
     39: ['portal', 'ruine'], 40: ['ruine'],
   };
+  const UNTERWASSER = { tempel: 9, wrack: 7, monument: 21 };
+  /* In der dritten Fassung sucht sich ein Bauwerk im selben Abschnitt den ebensten Platz */
+  function neuesBauwerk(j, z, x0) {
+    const bi = biomBei(x0 + 10, hoehe(x0 + 10));
+    if (!ORTE[bi]) return null;
+    const art = los(ORTE[bi], misch(g.s + 43, j)), n = BREIT[art];
+    let best = null, wert = 15;
+    for (let i = 0; i < 6; i++) {
+      const x = i ? j * SW + 8 + Math.floor(((SW - n - 20) * (i - 1)) / 4) : x0;
+      if (zweite(x - 8) || zweite(x + n + 8) || biomBei(x + (n >> 1), hoehe(x + (n >> 1))) !== bi) continue;
+      let a = 255, b = 0;
+      for (let q = 0; q < n; q += 3) {
+        const h = hoehe(x + q);
+        if (h < a) a = h;
+        if (h > b) b = h;
+      }
+      // an Land trocken, im Meer ganz unter Wasser
+      if (BIOM[bi].see ? a < SEE + (UNTERWASSER[art] || 0) : b > SEE - 1) continue;
+      if (b - a < wert) {
+        wert = b - a;
+        best = x;
+      }
+    }
+    return best === null ? null : [art, best, n, bi];
+  }
   /* Was in Abschnitt j an der Oberfläche steht: [Art, linke Spalte, Breite, Landschaft] oder null */
   function bauwerk(j) {
     const z = misch(g.s + 40, j);
@@ -1844,6 +1948,7 @@ const MCW = (() => {
       (g.alt && x > g.alt.x - 90 && x < g.alt.x + g.alt.top.length + 40)
     )
       return null;
+    if (!zweite(x - 4) && !zweite(x + 62)) return neuesBauwerk(j, z, x);
     const bi = biomBei(x + 10, hoehe(x + 10));
     if (frueher(x - 4) || frueher(x + 62)) {
       if (z > 0.62) return null;
@@ -2209,7 +2314,13 @@ const MCW = (() => {
                   : z < 0.6
                     ? 'kammer'
                     : 'fossil';
-    return art ? [art, x, y, ...UNTEN[art]] : null;
+    if (!art) return null;
+    // in der dritten Fassung nicht mitten in geflutete Höhlen
+    if (y < GLUT - 4 && !zweite(x))
+      for (const q of [0, 0.5, 1])
+        for (const k of [0, 1])
+          if (n2(s + 134, (x + q * UNTEN[art][0]) / 110, (y - k * UNTEN[art][1]) / 48) > 0.33) return null;
+    return [art, x, y, ...UNTEN[art]];
   }
   function untergrund(i, j, put) {
     const w = wasUnten(i, j);
@@ -2642,6 +2753,69 @@ const MCW = (() => {
     [ID.smaragderz, ID.smaragderzT, 0.7, 30, 190], [ID.diamanterz, ID.diamanterzT, 1.6, 142, 195],
     [0, ID.kristall, 3.4, TIEF, 194], [ID.ton, ID.ton, 1.2, 62, 96],
   ];
+  /* Dritte Fassung: dazu die Tiefe, in der es am häufigsten ist: von, am meisten, bis */
+  const ADER3 = [
+    [ID.kohleerz, ID.kohleerzT, 14, 12, 66, 140], [ID.eisenerz, ID.eisenerzT, 11, 62, 112, 190],
+    [ID.eisenerz, ID.eisenerzT, 9, 8, 28, 62], [ID.kupfererz, ID.kupfererzT, 9, 62, 88, 128],
+    [ID.golderz, ID.golderzT, 5, 108, 164, 194], [ID.redstoneerz, ID.redstoneerzT, 6, 125, 193, 196],
+    [ID.lapiserz, ID.lapiserzT, 4, 90, 136, 192], [ID.smaragderz, ID.smaragderzT, 1.6, 8, 24, 120],
+    [ID.diamanterz, ID.diamanterzT, 3.6, 140, 194, 196], [0, ID.kristall, 6, TIEF, 150, 195],
+    [ID.ton, ID.ton, 2.4, 60, 74, 96],
+  ];
+  /* Höhleneingänge der dritten Fassung: etwa alle 150 bis 200 Blöcke ein Gang, der schräg hinunterführt: [x, Höhe, Richtung] */
+  const EIN = 125,
+    EINTIEF = 52;
+  function eingang(j) {
+    const s = g.s, x = j * EIN + 10 + Math.floor(misch(s + 130, j) * 105), h = hoehe(x), r = misch(s + 131, j) < 0.5 ? -1 : 1;
+    if (misch(s + 132, j) > 0.88 || Math.abs(x) < 70 || Math.abs(x) > WEIT || h > SEE - 4) return null;
+    if (zweite(x - 60) || zweite(x + 60)) return null;
+    for (let i = Math.floor(x / SW) - 1; i <= Math.floor(x / SW) + 1; i++) {
+      const w = bauwerk(i);
+      if (w && x + 12 > w[1] && x - 12 < w[1] + w[2]) return null;
+    }
+    return [x, h, r];
+  }
+  const amEingang = x => {
+    const j = Math.floor(x / EIN);
+    for (let i = j - 1; i <= j + 1; i++) {
+      const e = eingang(i);
+      if (e && Math.abs(x - e[0]) < 9) return true;
+    }
+    return false;
+  };
+  /* Hohlraum an einer Stelle der dritten Fassung: -1 Fels, 0 Luft, sonst Wasser oder Lava. Geflutete Gegenden haben
+     ringsum einen Rand aus Fels, der dicker ist als ein Block, darum hängt nirgends Wasser in der Luft */
+  const NASS = 108,
+    LAVA = 187;
+  // die großen Hallen ändern sich langsam: Es reicht jeder vierte Block, dazwischen eine gerade Linie
+  let hx = NaN,
+    hj = 0,
+    ha = 0,
+    hb_ = 0;
+  function hohl(x, y) {
+    const s = g.s, j = Math.floor(y / 4);
+    if (x !== hx || j !== hj) {
+      ha = x === hx && j === hj + 1 ? hb_ : n2(s + 11, x / 54, j / 6);
+      hb_ = n2(s + 11, x / 54, (j + 1) / 6);
+      hx = x;
+      hj = j;
+    }
+    let auf = ha + (hb_ - ha) * (y / 4 - j) > 0.7 - y * 0.0013;
+    if (!auf) {
+      const a = n2(s + 10, x / 34, y / 15); // lange Gänge
+      auf = a * a < 0.0026 + y * 0.00003 && n2(s + 12, x / 90, y / 60) > -0.25;
+      if (a > 0.45 || a < -0.45) return -1; // spart Zeit: weitab von langen Gängen auch keine dünnen
+    }
+    if (!auf) {
+      const a = n2(s + 133, x / 15, y / 11); // dünne, verwinkelte
+      auf = a * a < 0.0035 && n2(s + 12, x / 90, y / 60) < 0.05;
+    }
+    if (!auf) return -1;
+    if (y <= NASS) return 0;
+    const w = n2(s + 134, x / 110, y / 48);
+    if (w > 0.36) return y > 180 || w < 0.48 ? -1 : ID.wasser;
+    return y >= LAVA ? ID.lava : 0;
+  }
   const offen = x => n1(g.s + 14, x / 23) > 0.58; // hier dürfen Höhlen bis an die Oberfläche
   function erzeuge(cx) {
     const s = g.s, x0 = cx * CW, m = new Uint16Array(CW * WY), top = new Int16Array(CW), bi = new Uint8Array(CW);
@@ -2652,6 +2826,7 @@ const MCW = (() => {
         if (!frei || !m[k] || (B[m[k]].soft && !B[m[k]].fl)) m[k] = n;
       },
       hol = (x, y) => m[y * CW + x - x0];
+    hx = NaN; // andere Welt, andere Hallen
     if (x0 > ENDM) erzeugeEnde(cx, m, top, bi, put);
     else {
       for (let i = 0; i < CW; i++) {
@@ -2663,10 +2838,21 @@ const MCW = (() => {
           dick = 4 + Math.floor(misch(s + 7, x >> 2) * 2),
           tg = TIEF + Math.floor(n1(s + 8, x / 15) * 4),
           gl = GLUT + Math.floor(n1(s + 16, x / 12) * 3),
-          spalt = offen(x) && h < SEE - 1 && !alt && Math.abs(x) > 24,
+          spalt = !zweite(x) ? false : offen(x) && h < SEE - 1 && !alt && Math.abs(x) > 24,
           O = Q.berg ? (h < 34 ? ID.schnee : h < 38 ? ID.kies : Q.o) : Q.o,
           neu = !frueher(x),
-          hb = neu ? hoelle(x) : HOELLE;
+          hb = neu ? hoelle(x) : HOELLE,
+          jung = !zweite(x);
+        let decke = 0, // bis hierhin bleibt es dicht, sonst liefe Wasser hinein
+          seite = 0; // so tief ist es nebenan: Bis dahin gibt es in rauem Gelände Überhänge und Bögen
+        if (jung) {
+          const l = hoehe(x - 1), r = hoehe(x + 1);
+          decke = h + 6;
+          for (const n of [l, h, r]) if (n > SEE - 2) decke = Math.max(decke, n + 8);
+          if (form(x) & 512 || Math.abs(hoehe(x - 6) - hoehe(x + 6)) > 4)
+            for (let q = 1; q < 11; q++) seite = Math.max(seite, hoehe(x - q), hoehe(x + q));
+          seite = Math.min(seite, SEE) - 2;
+        }
         if (h > SEE) for (let y = SEE; y < h; y++) m[y * CW + i] = y === SEE && Q.kalt ? ID.eis : ID.wasser;
         for (let y = h; y < WY; y++) {
           const d = y - h, k = y * CW + i;
@@ -2675,7 +2861,16 @@ const MCW = (() => {
             continue;
           }
           /* Höhlen: schmale Gänge, große Hallen, in der Unterwelt weite Räume */
-          if (d > (h >= SEE - 1 ? 9 : spalt ? -1 : 6) && y < WY - 3) {
+          if (jung && y < gl - 3) {
+            if (d > 2 && y < seite && n2(s + 135, x / 11, y / 6) > 0.02) continue;
+            if (y > decke) {
+              const n = hohl(x, y);
+              if (n >= 0) {
+                m[k] = n;
+                continue;
+              }
+            }
+          } else if (d > (h >= SEE - 1 ? 9 : spalt ? -1 : 6) && y < WY - 3) {
             if (y > gl + 3) {
               if (n2(s + 13, x / 34, y / 15) > -0.12 + (y > 248 ? 0.4 : 0)) {
                 m[k] = y >= 238 ? ID.lava : 0;
@@ -2693,7 +2888,7 @@ const MCW = (() => {
             }
           }
           let n;
-          if (d === 0) n = O;
+          if (d === 0) n = jung && h > SEE && !Q.see ? (Q.kalt ? ID.kies : ID.sand) : O;
           else if (d < dick) n = Q.u;
           else if (Q.tiefU && d < dick + 8) n = ID[Q.tiefU];
           else if (Q.bunt && d < 34) n = BAND[Math.floor(y / 2) % BAND.length];
@@ -2718,10 +2913,24 @@ const MCW = (() => {
           m[k] = n;
         }
       }
+      for (let j = Math.floor((x0 - 60) / EIN) - 1; j <= Math.floor((x0 + CW + 60) / EIN); j++) {
+        const e = eingang(j);
+        if (!e) continue;
+        for (let q = -2; q <= EINTIEF; q++) {
+          const x = e[0] + q * e[2];
+          if (x < x0 || x >= x0 + CW) continue;
+          const h = top[x - x0],
+            l = Math.max(h, hoehe(x - 1), hoehe(x + 1)),
+            y0 = e[1] + 1 + q * 0.72 + n1(s + 136, x / 9) * 1.6,
+            r = 2.6 + n1(s + 137, x / 7) * 0.8;
+          for (let y = Math.max(h, Math.ceil(q < 6 ? h : y0 - r)); y <= y0 + r && y < NASS; y++)
+            if (l <= SEE - 2 || y > l + 8) m[y * CW + x - x0] = 0;
+        }
+      }
       /* Adern auf einem Raster von 8 mal 8, auch die der Nachbarn ragen herein */
       for (let a = (x0 >> 3) - 1; a <= (x0 + CW) >> 3; a++)
-        for (let c = 7; c < 31; c++) {
-          const z = misch(s + 30, a, c);
+        for (let c = zweite(a * 8) ? 7 : 1; c < 31; c++) {
+          const z = misch(s + 30, a, c), jung = !zweite(a * 8);
           let x = a * 8 + Math.floor(misch(s + 31, a, c) * 8),
             y = c * 8 + Math.floor(misch(s + 32, a, c) * 8),
             A = null,
@@ -2733,13 +2942,20 @@ const MCW = (() => {
           } else {
             if (z > 0.42) continue;
             let G = 0;
-            for (const e of ADER) if (y >= e[3] && y <= e[4]) G += e[2];
+            // Gewicht in dieser Tiefe. In der dritten Fassung nimmt es zur Mitte hin zu
+            const wert = jung
+              ? e => (y <= e[3] || y >= e[5] ? 0 : (e[2] * (y < e[4] ? y - e[3] : e[5] - y)) / (y < e[4] ? e[4] - e[3] : e[5] - e[4]))
+              : e => (y >= e[3] && y <= e[4] ? e[2] : 0);
+            const L = jung ? ADER3 : ADER;
+            for (const e of L) G += wert(e);
             let r = misch(s + 33, a, c) * G;
-            for (const e of ADER)
-              if (y >= e[3] && y <= e[4] && (r -= e[2]) < 0) {
+            for (const e of L) {
+              const w = wert(e);
+              if (w && (r -= w) < 0) {
                 A = e;
                 break;
               }
+            }
             if (!A) continue;
           }
           const n =
@@ -2753,7 +2969,11 @@ const MCW = (() => {
               const o = hol(x, y);
               if (B2 ? B2.includes(o) : o === 3 || o === 4 || o === ID.basalt || o === ID.tuff || o === ID.granit) {
                 const v = B2 ? A : A[o === 4 || o === ID.basalt || y >= TIEF + 4 ? 1 : 0] || A[1];
-                if (!(v === ID.kristall && o !== 4)) m[y * CW + x - x0] = v;
+                // Diamanten liegen seltener offen in der Höhlenwand, wie im Original
+                const zeigt =
+                  jung && v === ID.diamanterzT && misch(s + 138, x, y) < 0.6 &&
+                  (!hol(x, y - 1) || !hol(x, y + 1) || (x > x0 && !hol(x - 1, y)) || (x < x0 + CW - 1 && !hol(x + 1, y)));
+                if (!(v === ID.kristall && o !== 4) && !zeigt) m[y * CW + x - x0] = v;
               }
             }
             const w = Math.floor(misch(s + 35, x * 3 + j, y) * 4);
@@ -2833,6 +3053,10 @@ const MCW = (() => {
         const f = feste(k);
         if (f && f[0] < x0 + CW && f[0] + 72 > x0) festeBauen(f, put);
       }
+      // schneidet eine Festung geflutete Höhlen an, kommt dort Fels hin statt hängendem Wasser
+      if (!zweite(x0) && !zweite(x0 + CW))
+        for (let k = (NASS + 1) * CW; k < GLUT * CW; k++)
+          if (m[k] === ID.wasser && (!m[k + CW] || (k % CW && !m[k - 1]) || (k % CW < CW - 1 && !m[k + 1]))) m[k] = 4;
       /* Riesenpilze der Unterwelt */
       for (let a = Math.floor((x0 - 5) / 9); a <= Math.floor((x0 + CW + 5) / 9); a++) {
         const x = a * 9 + Math.floor(misch(s + 45, a) * 6), [w, q0] = unten(x);
@@ -2846,7 +3070,7 @@ const MCW = (() => {
       /* Pflanzen, dann Bäume und Bauwerke davor */
       for (let i = 0; i < CW; i++) {
         const x = x0 + i, y = top[i], Q = BIOM[bi[i]], k = y * CW + i;
-        if (altHier(x) || (m[k] !== Q.o && !(Q.berg && m[k]))) continue;
+        if (altHier(x) || (m[k] !== Q.o && !(Q.berg && m[k])) || (!zweite(x) && y > SEE && !Q.see)) continue;
         if (!g.alt && x > -4 && x < 12) continue;
         if (misch(s + 46, x) >= Q.pd || !Q.pf.length) continue;
         const p = los(Q.pf, misch(s + 47, x)),
@@ -2866,6 +3090,7 @@ const MCW = (() => {
           if (
             (BIOM[bi[i]].o === ID.schlamm || BIOM[bi[i]].nass) &&
             top[i] === SEE - 2 &&
+            (zweite(x0 + i) || (hoehe(x0 + i - 1) <= SEE - 2 && hoehe(x0 + i + 1) <= SEE - 2)) &&
             misch(s + 49, x0 + i) < 0.25
           ) {
             put(x0 + i, top[i], ID.wasser);
@@ -2873,8 +3098,9 @@ const MCW = (() => {
           }
       for (let a = Math.floor((x0 - 7) / 5); a <= Math.floor((x0 + CW + 7) / 5); a++) {
         const x = a * 5 + Math.floor(misch(s + 55, a) * 4), h = hoehe(x), Q = BIOM[biomBei(x, h)], z = misch(s + 56, a);
-        if (Q.see || altHier(x) || (!g.alt && x > -6 && x < 14) || (offen(x) && h < SEE - 1) || (Q.berg && h < 40))
+        if (Q.see || altHier(x) || (!g.alt && x > -6 && x < 14) || (zweite(x) && offen(x) && h < SEE - 1) || (Q.berg && h < 40))
           continue;
+        if (!zweite(x) && (h > SEE || amEingang(x))) continue;
         const w = bauwerk(Math.floor(x / SW));
         if (w && x > w[1] - 5 && x < w[1] + w[2] + 5) continue;
         if (z < (Q.gpilz || 0)) riesenpilz(x, h, misch(s + 57, a), put);
@@ -3045,11 +3271,12 @@ const MCW = (() => {
 
   /* ---------- Welt anlegen, sichern, laden ---------- */
   const neueWelt = (mode, s) => ({
-    s: s | 0, mode, alt: null, v1: null, dr: 0, e: new Map(), en: 0, ch: new Map(), nr: 0, day: 0.2, crit: [],
+    s: s | 0, mode, alt: null, v1: null, v2: null, dr: 0, e: new Map(), en: 0, ch: new Map(), nr: 0, day: 0.2, crit: [],
     relight: true, q: new Map(), uhr: 0, an: new Set(), erst: new Set(), w: new Map(),
   });
-  /* Eine Welt der vorigen Fassung: Um alles Gebaute und die Orte ps herum bleibt die alte Landschaft */
-  function altesLand(ps = []) {
+  /* Eine Welt einer früheren Fassung (f: 'v1' oder 'v2'): Um alles Gebaute und die Orte ps herum bleibt die alte
+     Landschaft */
+  function altesLand(f, ps = []) {
     let a = 0, z = 0;
     for (const cx of g.e.keys())
       if (cx * CW < ENDM) {
@@ -3060,9 +3287,14 @@ const MCW = (() => {
       a = Math.min(a, Math.floor(p));
       z = Math.max(z, Math.ceil(p));
     }
-    g.v1 = [a - 160, z + 160];
+    if (f === 'v2' && g.alt) {
+      a = Math.min(a, g.alt.x);
+      z = Math.max(z, g.alt.x + g.alt.top.length);
+    }
+    const v = (g[f] = [a - 160, z + 160]);
+    if (f === 'v2' && g.v1) g.v2 = [Math.min(v[0], g.v1[0]), Math.max(v[1], g.v1[1])];
   }
-  const v1Von = v =>
+  const landVon = v =>
     Array.isArray(v) &&
     v.length === 2 &&
     v.every(Number.isInteger) &&
@@ -3134,11 +3366,15 @@ const MCW = (() => {
   function uebernimm(m, top, br) {
     const x0 = -(br >> 1);
     g.alt = { x: x0, top: top.map(y => clamp(Math.round(y) + ALTY, 1, TIEF - 4)) };
+    g.v2 = [-WEIT, WEIT];
     for (let x = 0; x < br; x++)
       for (let y = 0; y < 56; y++) {
         const n = m[y * br + x];
         if (n < 13 && n !== 12 && n !== at(x + x0, y + ALTY)) set(x + x0, y + ALTY, n);
       }
+    altesLand('v2');
+    g.ch.clear();
+    zg = null;
   }
 
   /* ---------- Licht ---------- */
@@ -4581,7 +4817,9 @@ const MCW = (() => {
     neueWelt,
     altesLand,
     hausWeg,
-    v1Von,
+    landVon,
+    zweite,
+    eingang,
     ENDX,
     ENDM,
     EY,

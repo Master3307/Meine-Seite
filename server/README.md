@@ -37,7 +37,7 @@ Zum Ausprobieren ohne Mac gibt es `node tests/testserver.js`, siehe [README](../
 | `server.sb`, `tunnel.sb` | Abschottung der beiden Programme durch macOS |
 | `einrichten.sh` | Baut, installiert, startet und entfernt alles |
 
-Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten, `konten.json` und `laufzeit.json` liegen in `daten`, dazu je Wochentag eine Sicherung), die Protokolle liegen in `~/Library/Logs/WasJustusZockt`.
+Installiert wird nach `~/Library/Application Support/WasJustusZockt` (die Welten, `konten.json` und `laufzeit.json` liegen in `daten`, dazu je Wochentag eine Sicherung). Bevor ein neuer Server die Minecraft-Welten umbaut, legt er von jeder einmal eine Kopie daneben (zuletzt `welt-ueberleben-alt4.json` und `welt-kreativ-alt4.json` für die neue Landschaft). Klappt das nicht, startet er nicht. Zurück geht es, indem man den Server anhält und die Kopie über die Welt legt. Die Protokolle liegen in `~/Library/Logs/WasJustusZockt`.
 
 ## Konten und Bestenliste
 

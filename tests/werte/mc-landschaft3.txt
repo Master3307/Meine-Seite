@@ -1,0 +1,4 @@
+Saat 1: 381326f7 fern add57ce8 3e0c09ff
+Saat 42: 5fae6f0a fern 9268a1ca 78160e98
+Saat 4711: ab8a6633 fern 3aff0ed3 a6699f9c
+Saat -77: 51beb882 fern 0556c0d6 f64df121

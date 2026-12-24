@@ -3,7 +3,7 @@
    Bildrate, ruhige Monster, Rennen über Stufen, Höhengrenze, die Schalter und das Weiterreichen der Skins. */
 const test = require('node:test');
 const assert = require('node:assert');
-const { seite, server, verbinde } = require('./werkzeug.js');
+const { seite, server, verbinde, abdruck, vergleiche } = require('./werkzeug.js');
 const { knopf } = require('./mensch.js');
 
 /* Eine Welt mit ebenem Steinboden auf Höhe 40 und freiem Himmel, die Figur steht bei x = 0.5 darauf */
@@ -234,4 +234,97 @@ test('Minecraft: Das eigene Texturpaket ist ein gültiges zip', async () => {
   assert.equal(z.readUInt16LE(ende + 10), 2);
   assert.equal(z.readUInt32LE(inhalt), 0x02014b50);
   assert.equal(inhalt + z.readUInt32LE(ende + 12), ende);
+});
+
+/* ---------- Landschaft der dritten Fassung ---------- */
+const stueck = (M, c) => {
+  const s = M.stueck(c);
+  return abdruck([[...s.m], [...s.top], [...s.bi]]);
+};
+test('Minecraft: Die neue Landschaft entsteht überall gleich und ohne hängendes Wasser', () => {
+  const M = seite({ welt: 'mc' }).js('MCW'), zeilen = [];
+  for (const s of [1, 42, 4711, -77]) {
+    M.g = M.neueWelt('überleben', s);
+    const vor = [], zurueck = [];
+    for (let c = -15; c <= 15; c++) vor.push(stueck(M, c));
+    let haengt = 0;
+    for (let x = -470; x < 470; x++)
+      for (let y = 109; y < 190; y++)
+        if (M.at(x, y) === M.ID.wasser && (!M.at(x, y + 1) || !M.at(x - 1, y) || !M.at(x + 1, y))) haengt++;
+    assert.ok(haengt < 4, `Saat ${s}: ${haengt} Blöcke Wasser hängen in der Luft`);
+    M.g = M.neueWelt('überleben', s);
+    for (let c = 15; c >= -15; c--) zurueck.unshift(stueck(M, c));
+    assert.deepEqual(zurueck, vor, 'die Reihenfolge ändert nichts');
+    zeilen.push(`Saat ${s}: ${abdruck(vor)} fern ${stueck(M, 3000)} ${stueck(M, -9000)}`);
+  }
+  vergleiche('mc-landschaft3', zeilen);
+});
+test('Minecraft: Der Startplatz ist frei, und es gibt Eingänge zu Höhlen', () => {
+  const M = seite({ welt: 'mc' }).js('MCW');
+  let ein = 0;
+  for (let s = 1; s <= 60; s++) {
+    M.g = M.neueWelt('überleben', s * 104729);
+    const y = M.hoehe(0);
+    assert.ok(M.at(0, y) && !M.at(0, y - 1) && !M.at(0, y - 2) && y < M.SEE, `Saat ${s * 104729}`);
+    for (let j = -12; j < 12; j++) if (M.eingang(j)) ein++;
+  }
+  assert.ok(ein > 500, `${ein} Eingänge auf 60 Welten`);
+});
+test('Minecraft: Eine Welt von früher fragt vor dem Umbau, und alles Gebaute bleibt', () => {
+  const L = 'was-justus-zockt-welten', A = 'was-justus-zockt-welt-frueher1';
+  const q = seite({ welt: 'mc', saat: 3 }), M = q.js('MCW');
+  // eine Welt der zweiten Fassung mit einem Bau weit weg vom Start
+  M.g = M.neueWelt('überleben', 4711);
+  M.g.v2 = [-M.WEIT, M.WEIT];
+  const bau = [];
+  for (let x = 900; x < 910; x++) {
+    M.set(x, 40, 7);
+    bau.push(x);
+  }
+  const land = {}, block = M.at(900, 40);
+  for (let c = -4; c <= 30; c++) land[c] = stueck(M, c);
+  const d = JSON.stringify({ v: 2, n: 'Alt', mode: 'überleben', s: 4711, alt: null, v1: null, oh: 1, e: M.alsText(), p: [0.5, 50, 10] });
+  const r = seite({
+    welt: 'mc', saat: 4,
+    speicher: { [L]: [{ id: 'frueher1', n: 'Alt', m: 'u', t: 1, z: 20, f: 0 }], [A]: JSON.parse(d) },
+  });
+  const vorher = r.TEST.speicher.get(A), N = r.js('MCW');
+  knopf(r, 'go', { id: 'frueher1' });
+  assert.match(r.js('document').getElementById('menu').innerHTML, /Neues Land/);
+  r.spiel.idle(1 / 60);
+  assert.ok(Number.isFinite(N.g.cx), 'die Kamera steht auch hinter der Frage');
+  knopf(r, 'menu');
+  assert.equal(r.TEST.speicher.get(A), vorher, 'Abbrechen ändert nichts');
+  knopf(r, 'go', { id: 'frueher1' });
+  knopf(r, 'neuland', { id: 'frueher1' });
+  assert.deepEqual([...JSON.parse(r.TEST.speicher.get(A)).v2], [-160, 1088]);
+  for (const x of bau) assert.equal(N.at(x, 40), block, 'der Bau steht noch');
+  // am Rand liegen Bauwerke, die halb draußen sind: Die äußersten zwei Stücke dürfen abweichen
+  for (let c = -3; c <= 30; c++) assert.equal(stueck(N, c), land[c], `Stück ${c} ist wie vorher`);
+  assert.notEqual(N.hoehe(3000), M.hoehe(3000));
+  r.js('toMenu')();
+  knopf(r, 'go', { id: 'frueher1' });
+  assert.equal(r.ST.mode, 'play', 'gefragt wird nur einmal');
+});
+test('Minecraft online: Der Server hebt die alten Welten einmal auf und baut dann um', () => {
+  const M = seite({ welt: 'mc' }).js('MCW');
+  M.g = M.neueWelt('überleben', 4711);
+  M.g.v2 = [-M.WEIT, M.WEIT];
+  M.set(700, 40, 7);
+  const alt = JSON.stringify({ v: 2, id: 'gemeinsam', s: 4711, alt: null, v1: null, dr: 1, oh: 1, day: 0.4, e: M.alsText() });
+  const s = server({ saat: 5, dateien: { 'welt-ueberleben': alt } }), D = s.TEST.dateien;
+  assert.equal(D['welt-ueberleben-alt4'], alt, 'die Kopie ist die Datei von vorher');
+  s.dienst.ende();
+  const neu = JSON.parse(D['welt-ueberleben']);
+  assert.deepEqual([neu.v2, neu.id, neu.dr, neu.e], [[-160, 864], 'gemeinsam', 1, JSON.parse(alt).e]);
+  // beim nächsten Start keine zweite Kopie
+  const vorher = Object.keys(D).length, z = server({ saat: 6, dateien: { ...D } }).TEST.dateien;
+  assert.equal(Object.keys(z).filter(n => /-alt/.test(n)).length, 1);
+  assert.ok(Object.keys(z).length <= vorher);
+  // schrieb zwischendurch ein alter Server, bleibt die erste Kopie trotzdem liegen
+  const rueck = { ...neu, dr: 2 };
+  delete rueck.v2;
+  const w = server({ saat: 7, dateien: { ...D, 'welt-ueberleben': JSON.stringify(rueck) } }).TEST.dateien;
+  assert.equal(w['welt-ueberleben-alt4'], alt);
+  assert.equal(JSON.parse(w['welt-ueberleben-alt4-2']).dr, 2);
 });

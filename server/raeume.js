@@ -76,13 +76,20 @@ const dienst = (() => {
         g.alt = M.alteWelt(d.alt);
         M.g = g;
         M.ausText(d.e);
-        g.v1 = M.v1Von(d.v1);
+        g.v1 = M.landVon(d.v1);
+        g.v2 = M.landVon(d.v2);
         g.dr = d.dr | 0;
         if (!('v1' in d)) {
-          M.altesLand();
+          M.altesLand('v1');
           neu = true;
           kopie = '-alt2';
           wirt.log(datei + ': rund um alle Bauten bleibt die Landschaft, weiter draußen ist sie neu');
+        }
+        if (!('v2' in d)) {
+          M.altesLand('v2');
+          neu = true;
+          if (kopie === '-kaputt') kopie = '-alt4';
+          wirt.log(datei + ': neue Landschaft, rund um alle Bauten bleibt alles, wie es war');
         }
         if (!d.oh) {
           M.hausWeg();
@@ -109,7 +116,9 @@ const dienst = (() => {
       kopie = '-kaputt';
       wirt.log(datei + ' ist unlesbar, es gibt eine neue Welt');
     }
-    // lieber gar kein Start als verlorene Bauten
+    /* Vor jedem Umbau einmal eine Kopie. Eine frühere Kopie wird dabei nie überschrieben. Lieber gar kein Start als
+       verlorene Bauten */
+    for (let n = 2, k = kopie, d; (d = wirt.lade(datei + kopie)) && d !== alt; n++) kopie = k + '-' + n;
     if (alt && (neu || !g) && !wirt.speichere(datei + kopie, alt))
       throw new Error(datei + ': die alte Fassung ließ sich nicht aufheben');
     if (!g) {
@@ -387,7 +396,8 @@ const dienst = (() => {
           Math.round(p.y * C),
           [...ps.values()].map(q => [q.id, q.name, q.c, Math.round(q.x * C), Math.round(q.y * C)]),
           g.v1,
-          g.dr
+          g.dr,
+          g.v2
         );
         alle(ps.values(), ['da', p.id, p.name, p.c, Math.round(p.x * C), Math.round(p.y * C)]);
         for (const q of ps.values()) if (q.haut) sag(p, 'skin', q.id, ...q.haut);
@@ -469,7 +479,7 @@ const dienst = (() => {
         if (!neu) return;
         M.g = g;
         const s = JSON.stringify({
-          v: 2, id: g.id, s: g.s, alt: g.alt, v1: g.v1, dr: g.dr, oh: 1, day: g.day, e: M.alsText(),
+          v: 2, id: g.id, s: g.s, alt: g.alt, v1: g.v1, v2: g.v2, dr: g.dr, oh: 1, day: g.day, e: M.alsText(),
         }),
           tag = datei + '-' + ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'][new Date().getDay()];
         if (wirt.speichere(datei, s)) {
@@ -481,7 +491,7 @@ const dienst = (() => {
       },
     };
   }
-  const welten = { U3: bauwelt('welt-ueberleben', 'überleben'), K3: bauwelt('welt-kreativ', 'kreativ') };
+  const welten = { U4: bauwelt('welt-ueberleben', 'überleben'), K4: bauwelt('welt-kreativ', 'kreativ') };
 
   /* ---------- Fortnite: Warteraum und laufende Runden ---------- */
   const F = GAMES.fn.regeln,
@@ -2121,7 +2131,7 @@ const dienst = (() => {
   /* ---------- Anmelden, Nachrichten verteilen, Takt ---------- */
   let naechste = 1,
     schlag = 0;
-  const raeume = () => [welten.U3, welten.K3, ...warte.slice(1), ...warte3.slice(1), ...runden, bf];
+  const raeume = () => [welten.U4, welten.K4, ...warte.slice(1), ...warte3.slice(1), ...runden, bf];
   function hallo(p, m) {
     let k = null;
     const o = m[m.length - 1];
@@ -2140,8 +2150,8 @@ const dienst = (() => {
       wirt.trenne(p.nr, 4003);
       return;
     }
-    // eine Seite von früher, sie kennt weder das Ende noch fließendes Wasser
-    if (art === 'mc' && ['u', 'k', 'U', 'K'].includes(rest[0])) {
+    // eine Seite von früher, sie kennt die neue Landschaft nicht und zeigte falsches Land
+    if (art === 'mc' && ['u', 'k', 'U', 'K', 'U3', 'K3'].includes(rest[0])) {
       wirt.trenne(p.nr, 4000);
       return;
     }

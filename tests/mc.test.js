@@ -28,6 +28,7 @@ test('Minecraft: Landschaft aus acht Saaten', () => {
   };
   for (const s of [1, 5, 42, 4711, 12345, -77, 99999, 2147483647]) {
     M.g = M.neueWelt('überleben', s);
+    M.g.v2 = [-M.WEIT, M.WEIT]; // die zweite Fassung der Landschaft, sie darf sich nie mehr ändern
     const nah = stuecke(-12, 12), fern = stuecke(3000, 3005) + stuecke(-9005, -9000), ende = stuecke(624990, 625010);
     const biome = [], bauten = [];
     for (let x = -20000; x < 20000; x += 64) biome.push([M.biomBei(x, M.hoehe(x)), M.hoelle(x)]);
@@ -252,11 +253,13 @@ test('Minecraft: Sichern und Laden, Welten von früher', () => {
   /* Welt vor dem Landschaftsumbau: ohne v1 und oh. Wo gebaut wurde, bleibt das Land von damals */
   const d = JSON.parse(text);
   delete d.v1;
+  delete d.v2;
   delete d.oh;
   delete d.adv;
   const eintrag = { id: 'frueher1', n: 'Früher', m: 'u', t: 1, z: 20, f: 0 };
   const f = seite({ welt: 'mc', saat: 24, speicher: { [LISTE]: [eintrag], [ALT + '-frueher1']: d } });
   knopf(f, 'go', { id: 'frueher1' });
+  knopf(f, 'neuland', { id: 'frueher1' });
   const F = f.js('MCW');
   zeilen.push(
     `Vor dem Umbau: ${abdruck(stand(f))} ` + `Boden ${abdruck(Array.from({ length: 400 }, (_, i) => F.dach(i - 200)))}`

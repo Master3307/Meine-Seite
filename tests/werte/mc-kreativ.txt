@@ -1,15 +1,15 @@
-  0 s bei 0.5/60.0, Leben 10, Werkzeug 44444, 0 Tiere, 0 Blöcke geändert | stand 1a894638 klang 0/00000000 anzeige de4bc6f7 bild df7fc863
- 10 s bei 11.1/29.9, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand 0a6870f3 klang 17/e346c934 anzeige d4826d80
- 20 s bei 71.1/3.3, Leben 10, Werkzeug 44444, 4 Tiere, 8 Blöcke geändert | stand d0a1b8b5 klang 23/3d05c1d3 anzeige 2315e4c1 bild e3d2ba9a
- 30 s bei 723.0/13.4, Leben 10, Werkzeug 44444, 7 Tiere, 8 Blöcke geändert | stand 082c8099 klang 28/69b6ce06 anzeige ba09212b
- 40 s bei 760.8/-33.3, Leben 10, Werkzeug 44444, 0 Tiere, 8 Blöcke geändert | stand cfa423e5 klang 30/95a1cd01 anzeige cbd46b1e bild b09f3987
- 50 s bei -1469.2/28.3, Leben 10, Werkzeug 44444, 3 Tiere, 8 Blöcke geändert | stand 0b4df339 klang 31/2e8f1e5a anzeige 349c167a
- 60 s bei -1447.3/15.0, Leben 10, Werkzeug 44444, 5 Tiere, 8 Blöcke geändert | stand 6da9f8fc klang 35/8c6b2c78 anzeige cc43dfc0 bild bc1c4068
- 70 s bei 43.2/171.8, Leben 10, Werkzeug 44444, 0 Tiere, 25 Blöcke geändert | stand 72334af9 klang 80/2bf1db48 anzeige e3778b63
- 80 s bei 46.7/170.8, Leben 10, Werkzeug 44444, 3 Tiere, 45 Blöcke geändert | stand 07ffe72e klang 145/76610f34 anzeige 6bc471ea bild 72b71d9d
- 90 s bei 64.1/241.7, Leben 8, Werkzeug 44444, 1 Tiere, 45 Blöcke geändert | stand 5f702f15 klang 178/7280d437 anzeige e3246da1
-100 s bei 67.4/243.5, Leben 9, Werkzeug 44444, 1 Tiere, 48 Blöcke geändert | stand 60143482 klang 205/cb22fb9a anzeige 02dbbec2 bild 982531f6
-110 s bei 20000004.8/118.6, Leben 10, Werkzeug 44444, 5 Tiere, 48 Blöcke geändert | stand 5e60d30a klang 239/c21b3d46 anzeige 533b70bf
-120 s bei 20000023.8/118.2, Leben 10, Werkzeug 44444, 18 Tiere, 49 Blöcke geändert | stand 9ab2bb38 klang 296/faecd8fd anzeige 346b0509 bild b648b0a9
-130 s bei 5005.5/55.2, Leben 10, Werkzeug 44444, 6 Tiere, 57 Blöcke geändert | stand 41adaac8 klang 353/51bf854d anzeige bc34622d
-140 s bei 5001.9/55.2, Leben 10, Werkzeug 44444, 6 Tiere, 65 Blöcke geändert | stand f59ec8b9 klang 390/68d5b223 anzeige 84d6bbf5 bild 79a09434
+  0 s bei 0.5/60.0, Leben 10, Werkzeug 44444, 0 Tiere, 0 Blöcke geändert | stand 1a894638 klang 0/00000000 anzeige de4bc6f7 bild 51f9b2de
+ 10 s bei 11.1/29.9, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand f3cf81e1 klang 17/4988e53c anzeige d4826d80
+ 20 s bei 71.1/3.3, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand 4c211e87 klang 23/25754509 anzeige 2315e4c1 bild e3d2ba9a
+ 30 s bei 723.0/17.4, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand d44f6e7d klang 26/728c1d87 anzeige 02450b71
+ 40 s bei 760.8/-29.3, Leben 10, Werkzeug 44444, 0 Tiere, 8 Blöcke geändert | stand 2115e063 klang 29/57cc5d7f anzeige 44d9dd59 bild b8bfb2ca
+ 50 s bei -1469.2/30.3, Leben 10, Werkzeug 44444, 4 Tiere, 8 Blöcke geändert | stand c5b6b511 klang 31/7d3ca0ec anzeige dcac52e0
+ 60 s bei -1447.3/17.0, Leben 10, Werkzeug 44444, 8 Tiere, 8 Blöcke geändert | stand d71e7aea klang 36/f3c68897 anzeige 7efc5d17 bild 92657628
+ 70 s bei 44.5/172.8, Leben 10, Werkzeug 44444, 2 Tiere, 23 Blöcke geändert | stand 57a42cd6 klang 68/4b49f236 anzeige 32511d2b
+ 80 s bei 50.4/171.8, Leben 10, Werkzeug 44444, 2 Tiere, 39 Blöcke geändert | stand bbd29982 klang 102/33fd917d anzeige 65130166 bild a542048e
+ 90 s bei 64.1/241.7, Leben 8, Werkzeug 44444, 1 Tiere, 39 Blöcke geändert | stand 20de902e klang 136/362230e6 anzeige cc077e7e
+100 s bei 67.4/243.5, Leben 9, Werkzeug 44444, 1 Tiere, 42 Blöcke geändert | stand d0874c36 klang 161/2d1e04d5 anzeige 7d783e19 bild 3070abde
+110 s bei 20000004.3/117.3, Leben 10, Werkzeug 44444, 10 Tiere, 43 Blöcke geändert | stand a42fd75b klang 203/1e6f36a9 anzeige 220bbc4e
+120 s bei 20000019.4/118.2, Leben 9.5, Werkzeug 44444, 12 Tiere, 44 Blöcke geändert | stand 5d648c6d klang 271/d0fc9b61 anzeige 4e19268e bild 7901412f
+130 s bei 5004.0/58.2, Leben 10, Werkzeug 44444, 6 Tiere, 45 Blöcke geändert | stand 9394f6d5 klang 300/52ccf3f2 anzeige e48fd63c
+140 s bei 5000.6/64.9, Leben 10, Werkzeug 44444, 6 Tiere, 69 Blöcke geändert | stand e082ac1f klang 364/270e6b87 anzeige 9e372079 bild fd4d85b7

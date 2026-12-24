@@ -76,7 +76,7 @@ test('Die Startseite führt zum Testserver, alles andere bleibt verschlossen', a
 
 test('Jedes Spiel lässt sich online betreten', async () => {
   const offen = [];
-  for (const [art, ...rest] of [['fn', 1, 1], ['f3', 1, 4], ['mc', 'U3'], ['mc', 'K3'], ['bf', 'halle', 0]]) {
+  for (const [art, ...rest] of [['fn', 1, 1], ['f3', 1, 4], ['mc', 'U4'], ['mc', 'K4'], ['bf', 'halle', 0]]) {
     const a = await spiele(['hallo', V, art, 'Probe', ...rest]);
     assert.ok(a.m, `${art} ${rest}: getrennt mit ${a.zu}`);
     offen.push(a.w);

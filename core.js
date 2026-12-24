@@ -34,7 +34,7 @@ function menu(html){$('menu').innerHTML=html;$('menu').scrollTop=0}
 const online=()=>!!(ST.g&&ST.g.online&&ST.g.online());
 function toMenu(){if(ST.g.quit)ST.g.quit();if(ST.g.leave)ST.g.leave();Netz.zu();setMode('menu');menu(ST.g.menu());$('hud').innerHTML='';ST.g.idleInit()}
 function play(...a){$('hud').innerHTML=ST.g.hud();setMode('play');ST.g.start(...a);$('cv').focus({preventScroll:true})}
-function pause(){if(ST.mode!=='play')return;if(ST.g.leave)ST.g.leave();setMode('pause');menu(`<div class="box small"><h2>Pause</h2>${online()?'<p>Online läuft das Spiel weiter, auch wenn du hier bist.</p>':''}<div class="stack"><button class="btn" data-act="resume">Weiterspielen</button><button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);$('menu').querySelector('button').focus({preventScroll:true})}
+function pause(){if(ST.mode!=='play')return;if(ST.g.leave)ST.g.leave();setMode('pause');menu(`<div class="box small"><h2>Pause</h2>${online()?'<p>Online läuft das Spiel weiter, auch wenn du hier bist.</p>':''}<div class="stack"><button class="btn" data-act="resume">Weiterspielen</button>${ST.g.pausen?ST.g.pausen():''}<button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);$('menu').querySelector('button').focus({preventScroll:true})}
 function resume(){setMode('play');$('cv').focus({preventScroll:true})}
 function over(html){setMode('over');menu(html)}
 const seg=(name,list,sel)=>`<div class="seg" role="group" aria-label="${name}">${list.map((l,i)=>`<button data-lvl="${i}" aria-pressed="${i===sel}">${l}</button>`).join('')}</div>`;

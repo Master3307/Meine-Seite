@@ -1,5 +1,5 @@
 'use strict';
-/* Ersatz für alles, was es nur im Browser gibt. So laufen core.js, fn.js und mc.js unverändert auf dem Server. */
+/* Ersatz für alles, was es nur im Browser gibt. So laufen core.js, fn.js und mcwelt.js unverändert auf dem Server. */
 const nix=()=>{};
 var window=this;
 var document={getElementById:()=>null,createElement:()=>null,querySelectorAll:()=>[],addEventListener:nix,documentElement:{style:{setProperty:nix},dataset:{}}};

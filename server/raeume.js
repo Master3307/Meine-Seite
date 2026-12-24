@@ -14,56 +14,69 @@ const eigen=(n,ps)=>{const da=new Set([...ps].map(p=>p.name.toLowerCase()));let 
 const zaehle=(p,s,r)=>{if(p&&p.konto&&typeof konten!=='undefined')konten.online(p.konto.id,s,r)};
 const vorrat=(max,proS)=>({v:max,t:uhr(),nimm(n=1){const j=uhr();this.v=Math.min(max,this.v+(j-this.t)*proS);this.t=j;if(this.v<n)return false;this.v-=n;return true}});
 
-/* ---------- Minecraft: zwei gemeinsame Welten. Sie bleiben auch nach einem Neustart erhalten. ---------- */
-const M=GAMES.mc.regeln,WELTVOLL=20;M.breit();
+/* ---------- Minecraft: zwei gemeinsame, endlose Welten. Sie bleiben auch nach einem Neustart erhalten. ---------- */
+/* Die Landschaft rechnet jeder Browser aus der Saat. Hier liegt nur, was daran geändert wurde, und davon bekommt jeder die Stücke um sich herum. */
+const M=MCW,ID=M.ID,TIER=Object.keys(M.MOB),WELTVOLL=20,WEIT=M.WEIT,NAH=5; // NAH: so viele Stücke zu jeder Seite darf man anfragen
+/* shortcut: höchstens so viele geänderte Blöcke je Welt (rund 2 MB, werden beim Sichern am Stück geschrieben); je Stück eine Datei, falls das einmal knapp wird */
+const VOLL=500000;
 function bauwelt(datei,mode){
-  let g=null,neu=false,gesichert=uhr(),tagT=0,sendT=0;const ps=new Map();
-  try{const d=JSON.parse(wirt.lade(datei)||'null');if(d&&d.m.length===M.BREIT*M.WY&&d.top.length===M.BREIT)g={id:d.id,m:M.unb(d.m),top:d.top,day:d.day}}catch(e){wirt.log(datei+' ist unlesbar, es gibt eine neue Welt')}
-  if(!g){const n=M.gen(mode);g={id:Math.random().toString(36).slice(2,10),m:n.m,top:n.top,day:.2};neu=true}
-  Object.assign(g,{mode,crit:[],relight:true});
-  const start=()=>({x:M.BREIT>>1,y:g.top[M.BREIT>>1]-.01}),frei=mode==='kreativ';
+  let g=null,neu=false,gesichert=uhr(),tagT=0,sendT=0,wer=0;const ps=new Map(),frei=mode==='kreativ',alt=wirt.lade(datei);
+  try{
+    const d=JSON.parse(alt||'null');
+    if(d&&Number.isInteger(d.s)){g=M.neueWelt(mode,d.s);g.alt=M.alteWelt(d.alt);M.g=g;M.ausText(d.e)}
+    else if(d&&d.top.length===200&&d.m.length===200*58){g=M.neueWelt(mode,Math.random()*2**32);M.g=g;M.uebernimm(M.altText(d.m),d.top,200);neu=true;wirt.log(datei+' ist jetzt endlos, die Bauten sind noch da')} // Welt der Fassung mit festen Rändern
+    if(g){g.id=String(d.id);g.day=+d.day||.2}}catch(e){g=null;wirt.log(datei+' ist unlesbar, es gibt eine neue Welt')}
+  if(alt&&(neu||!g)&&!wirt.speichere(datei+(neu?'-alt':'-kaputt'),alt))throw new Error(datei+': die alte Fassung ließ sich nicht aufheben'); // lieber gar kein Start als verlorene Bauten
+  if(!g){g=M.neueWelt(mode,Math.random()*2**32);g.id=Math.random().toString(36).slice(2,10);neu=true}
+  const jeder=(x,y,r,...m)=>{for(const p of ps.values())if(Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r+99)sag(p,...m)};
+  const setze=(x,y,b)=>{M.set(x,y,b);neu=true;jeder(x,y,M.CW*(NAH+2),'b',x,y,b,wer)},dran=()=>{M.g=g;M.um.setze=setze};
+  const start=()=>{const s={x:.5,y:M.hoehe(0)-.01};for(let i=0;i<M.WY&&M.hits(s.x,s.y);i++)s.y--;return s};
   const nah=(p,x,y)=>Math.hypot(x+.5-p.x,y+1.5-p.y)<M.REACH+1.2; // etwas Nachsicht, die Meldung hinkt hinterher
-  const setze=(x,y,b,wer)=>{M.set(x,y,b);neu=true;alle(ps.values(),['b',x,y,b,wer.id])};
-  const zahl=()=>({abgebaut:0,gebaut:0,holz:0,kohle:0,eisen:0,kristall:0,schleim:0,tiefe:0,t:uhr()}),SORTE={5:'holz',8:'kohle',9:'eisen',10:'kristall'};
-  const melde=p=>{const z=p.mz;if(!z)return;p.mz=zahl();if(z.abgebaut||z.gebaut||z.schleim||z.tiefe)zaehle(p,'mc',{...z,zeit:Math.round(uhr()-z.t),online:1,kreativ:frei?1:0,ziele:0,fertig:0})};
+  const feld=(p,x,y)=>{ganz(x,-WEIT,WEIT);ganz(y,0,M.WY-1);return nah(p,x,y)},platzDa=(p,x,y)=>{const c=g.e.get(M.cxVon(x));if(g.en<VOLL||c&&c.has(y*M.CW+x-M.cxVon(x)*M.CW))return true;sag(p,'voll');return false};
+  const zahl=()=>({...M.zneu(),t:uhr()}),melde=p=>{const z=p.mz;if(!z)return;p.mz=zahl();if(z.abgebaut||z.gebaut||z.besiegt||z.tiere||z.tiefe||z.weg>20)zaehle(p,'mc',{...z,weg:Math.round(z.weg),zeit:Math.round(uhr()-z.t),online:1,kreativ:frei?1:0,ziele:0,fertig:0})};
   const anders={ // was eine Spielerin oder ein Spieler tun kann
     p(p,x,y,f,arm){
-      x=ganz(x,0,M.BREIT*C)/C;y=ganz(y,-4000,M.WY*C)/C;const s=start(),heim=Math.hypot(x-s.x,y-s.y)<3;
-      if(!heim&&!p.weg.nimm(Math.hypot(x-p.x,y-p.y))||M.hits(x,y,.2,1.5)){sag(p,'zurueck',Math.round(p.x*C),Math.round(p.y*C));return}
-      if(p.x!==x||p.y!==y)p.aktiv=uhr();p.x=x;p.y=y;p.f=f<0?-1:1;p.arm=arm?1:0;const X=Math.min(M.BREIT-1,Math.max(0,Math.floor(x)));p.mz.tiefe=Math.max(p.mz.tiefe,Math.round(y-g.top[X]))},
-    a(p,x,y,pk){ // abbauen
-      ganz(x,0,M.BREIT-1);ganz(y,0,M.WY-1);ganz(pk,0,3);const b=M.at(x,y),K=M.B[b];
-      const dauer=!b||b===12?99:frei?.12:K.h/(K.s?M.SP[pk]:1+pk*.35);
-      if(!b||b===12||(K.s||0)>(frei?3:pk)||M.tabu(x,y)||!nah(p,x,y)||!p.kraft.nimm(dauer*.8)){sag(p,'b',x,y,b);return}
-      setze(x,y,0,p);const d=M.beute(b);if(d)sag(p,'plus',d,x,y);p.mz.abgebaut++;if(SORTE[d])p.mz[SORTE[d]]++;if(y&&M.at(x,y-1)===11){setze(x,y-1,0,p);sag(p,'plus',11,x,y-1)}},
+      x=ganz(x,-WEIT*C,WEIT*C)/C;y=ganz(y,-4000,M.WY*C)/C;const s=start(),heim=Math.hypot(x-s.x,y-s.y)<3,w=Math.hypot(x-p.x,y-p.y),lauf=p.weg.nimm(w);
+      /* Weiter weg geht es nur nach Hause: an den Start oder in ein Bett */
+      if(!lauf&&!heim&&!(p.sprung.nimm()&&M.at(Math.floor(x),Math.floor(y-.5))===ID.bett)||M.hits(x,y,.2,1.5)){sag(p,'zurueck',Math.round(p.x*C),Math.round(p.y*C));return}
+      if(w)p.aktiv=uhr();if(lauf&&!frei)p.mz.weg+=Math.abs(x-p.x);p.x=x;p.y=y;p.f=f<0?-1:1;p.arm=arm?1:0;const X=Math.floor(x);p.mz.tiefe=Math.max(p.mz.tiefe,Math.round(y-M.oben(X)));p.mz.bio|=1<<M.biom(X,y)},
+    c(p,cx){ganz(cx,-WEIT/M.CW,WEIT/M.CW);if(Math.abs(cx-M.cxVon(p.x))<=NAH&&p.karte.nimm())sag(p,'c',cx,M.pack(g.e.get(cx)))}, // Bauten in einem Stück Welt
+    a(p,x,y,st){ // abbauen
+      const da=feld(p,x,y);ganz(st,0,5);if(!da)return;const b=M.at(x,y),K=M.B[b];
+      if(!b||K.h>1e8||(K.s||0)>(frei?5:st)||M.tabu(x,y)||!p.kraft.nimm(Math.min(1.6,frei?.1:M.dauer(b,st)*.8))||!platzDa(p,x,y)){sag(p,'b',x,y,b);return}
+      const l=M.abbau(x,y);if(!frei)l.forEach(([d,k],i)=>sag(p,'plus',d,k,x,y-i));M.zBlock(p.mz,b,l)},
     s(p,x,y,b){ // setzen
-      ganz(x,0,M.BREIT-1);ganz(y,0,M.WY-1);ganz(b,1,11);
-      if(!M.passt(x,y)||M.tabu(x,y)||!nah(p,x,y)||!M.B[b].soft&&[...ps.values()].some(q=>q!==p&&M.steht(q,x,y))||!p.bau.nimm()){sag(p,'b',x,y,M.at(x,y));sag(p,'z',b);return}
-      setze(x,y,b,p);p.mz.gebaut++},
-    h(p,id,pk){ // Schleimwürfel hauen
-      ganz(id,0,1e9);ganz(pk,0,3);const e=g.crit.find(e=>e.id===id);if(!e||Math.hypot(e.x-p.x,e.y-p.y+1)>5||!p.hieb.nimm())return;
-      if(M.treffer(e,p,frei?3:pk)){alle(ps.values(),['tot',id]);sag(p,'plus',8,Math.floor(e.x),Math.floor(e.y-1));p.mz.schleim++}}};
+      const da=feld(p,x,y);ganz(b,1,M.ANZ-1);if(!da)return;
+      if(!M.setzbar(b)||!M.passt(x,y,b)||M.tabu(x,y)||!M.B[b].soft&&!M.B[b].halb&&[...ps.values()].some(q=>q!==p&&M.steht(q,x,y))||!p.bau.nimm()||!platzDa(p,x,y)){sag(p,'b',x,y,M.at(x,y));sag(p,'z',b);return}
+      setze(x,y,b);p.mz.gebaut++},
+    n(p,x,y,k){ // düngen oder den Altar berühren
+      const da=feld(p,x,y);ganz(k,0,1);if(!da||!p.bau.nimm())return;if(k){if(platzDa(p,x,y))M.reif(x,y)}else if(M.at(x,y)===ID.altar&&!frei&&M.rufe(x,y-1))jeder(x,y,60,'ruf')},
+    h(p,id,st){ // Tiere und Monster hauen
+      ganz(id,0,1e9);ganz(st,0,5);const e=g.crit.find(e=>e.id===id),A=e&&M.MOB[e.typ];if(!e||A.gesch||Math.hypot(e.x-p.x,e.y-A.h/2-p.y+1)>5+A.w||!p.hieb.nimm())return;
+      if(!M.treffer(e,p,frei?5:st))return;
+      for(const q of ps.values()){const mit=q===p||A.boss&&Math.hypot(e.x-q.x,e.y-q.y)<40;sag(q,'tot',id,TIER.indexOf(e.typ),mit?1:0);if(!mit||frei)continue;M.zTier(q.mz,e.typ);M.tierBeute(e.typ).forEach(([n,k],i)=>sag(q,'plus',n,k,Math.floor(e.x),Math.floor(e.y-1)-i))}}}; // beim Wächter bekommt jeder in der Nähe Beute
   return{
     get voll(){return ps.size>=WELTVOLL},get n(){return ps.size},
     rein(p,k,wid,x,y){
-      M.g=g;const s=start();p.name=eigen(p.name,ps.values());p.c=farbe(ps.values());
-      if(wid===g.id){x=ganz(x,0,M.BREIT*C)/C;y=ganz(y,-4000,M.WY*C)/C;if(!M.hits(x,y)){s.x=x;s.y=y}} // weiter, wo man aufgehört hat
-      Object.assign(p,s,{f:1,arm:0,aktiv:uhr(),weg:vorrat(26,24),kraft:vorrat(1.6,1),bau:vorrat(8,9),hieb:vorrat(3,4),mz:zahl()});
-      sag(p,'welt',g.id,M.b64(g.m),g.top,Math.round(g.day*1e4)/1e4,p.id,Math.round(p.x*C),Math.round(p.y*C),[...ps.values()].map(q=>[q.id,q.name,q.c,Math.round(q.x*C),Math.round(q.y*C)]));
+      dran();const s=start();p.name=eigen(p.name,ps.values());p.c=farbe(ps.values());
+      if(wid===g.id&&x!==undefined){x=ganz(x,-WEIT*C,WEIT*C)/C;y=ganz(y,-4000,M.WY*C)/C;if(!M.hits(x,y)){s.x=x;s.y=y}} // weiter, wo man aufgehört hat
+      Object.assign(p,s,{f:1,arm:0,aktiv:uhr(),weg:vorrat(26,24),sprung:vorrat(2,.1),karte:vorrat(30,5),kraft:vorrat(1.6,1),bau:vorrat(8,9),hieb:vorrat(3,4),mz:zahl()});
+      sag(p,'welt',g.id,g.s,g.alt,Math.round(g.day*1e4)/1e4,p.id,Math.round(p.x*C),Math.round(p.y*C),[...ps.values()].map(q=>[q.id,q.name,q.c,Math.round(q.x*C),Math.round(q.y*C)]));
       alle(ps.values(),['da',p.id,p.name,p.c,Math.round(p.x*C),Math.round(p.y*C)]);ps.set(p.id,p)},
-    raus(p){melde(p);ps.delete(p.id);alle(ps.values(),['fort',p.id]);if(!ps.size){g.crit=[];this.sichern()}},
-    text(p,art,...m){M.g=g;if(Object.hasOwn(anders,art))anders[art](p,...m);else throw UNFUG},
+    raus(p){melde(p);ps.delete(p.id);alle(ps.values(),['fort',p.id]);if(!ps.size){g.crit=[];g.ch.clear();this.sichern()}},
+    text(p,art,...m){dran();wer=p.id;if(Object.hasOwn(anders,art))anders[art](p,...m);else throw UNFUG},
     takt(dt,T){
-      if(!ps.size)return;M.g=g;g.day=(g.day+dt/170)%1;if(g.relight)M.light();M.critters(dt,[...ps.values()]);
-      if((tagT-=dt)<=0){tagT=10;alle(ps.values(),['tag',Math.round(g.day*1e4)/1e4])}
+      if(!ps.size)return;dran();wer=0;g.day=(g.day+dt/M.TAG)%1;const l=[...ps.values()];M.raeume(60+l.length*14);if(g.en<VOLL)M.wachse(dt,l);
+      M.critters(dt,l,(was,x,y,r)=>jeder(x,y,40,'knall',Math.round(x*C),Math.round(y*C),r));
+      if((tagT-=dt)<=0){tagT=10;alle(l,['tag',Math.round(g.day*1e4)/1e4])}
       if((sendT-=dt)>0)return;sendT+=.075;if(sendT<0)sendT=0;
-      for(const p of ps.values()){const da=[];for(const q of ps.values())if(q!==p){const z=Math.round(q.x*C)+','+Math.round(q.y*C)+','+q.f+','+q.arm;if(p['s'+q.id]!==z){p['s'+q.id]=z;da.push([q.id,Math.round(q.x*C),Math.round(q.y*C),q.f,q.arm])}}
-        sag(p,'t',rund(T),da,g.crit.filter(e=>Math.abs(e.x-p.x)<30).map(e=>[e.id,Math.round(e.x*C),Math.round(e.y*C),e.gr?1:0]))}},
+      for(const p of l){const da=[];for(const q of l)if(q!==p){const z=Math.round(q.x*C)+','+Math.round(q.y*C)+','+q.f+','+q.arm;if(p['s'+q.id]!==z){p['s'+q.id]=z;da.push([q.id,Math.round(q.x*C),Math.round(q.y*C),q.f,q.arm])}}
+        sag(p,'t',rund(T),da,g.crit.filter(e=>Math.abs(e.x-p.x)<34&&Math.abs(e.y-p.y)<34).map(e=>[e.id,TIER.indexOf(e.typ),Math.round(e.x*C),Math.round(e.y*C),(e.gr?1:0)|(e.b?2:0)|(e.zu>0?4:0)|(e.f>0?8:0),M.MOB[e.typ].boss?e.hp:0]))}},
     pflege(){for(const p of[...ps.values()]){if(uhr()-p.aktiv>1200)wirt.trenne(p.nr,4001);else if(uhr()-p.mz.t>120)melde(p)}if(neu&&uhr()-gesichert>15)this.sichern()},
     sichern(){
-      if(!neu)return;const s=JSON.stringify({id:g.id,m:M.b64(g.m),top:g.top,day:g.day}),tag=datei+'-'+['so','mo','di','mi','do','fr','sa'][new Date().getDay()];
+      if(!neu)return;M.g=g;const s=JSON.stringify({v:2,id:g.id,s:g.s,alt:g.alt,day:g.day,e:M.alsText()}),tag=datei+'-'+['so','mo','di','mi','do','fr','sa'][new Date().getDay()];
       if(wirt.speichere(datei,s)){neu=false;gesichert=uhr();wirt.speichere(tag,s)}}}} // für jeden Wochentag eine Sicherung
-const welten={u:bauwelt('welt-ueberleben','überleben'),k:bauwelt('welt-kreativ','kreativ')};
+const welten={U:bauwelt('welt-ueberleben','überleben'),K:bauwelt('welt-kreativ','kreativ')};
 
 /* ---------- Fortnite: Warteraum und laufende Runden ---------- */
 const F=GAMES.fn.regeln,F3=GAMES.fn3.regeln,PLATZ=16,RUNDEN=6,SICHT=1100,SICHT3=1500,G=Math.round,W=a=>G((a%TAU+TAU)%TAU*1000),art=k=>F.WK.indexOf(k);F.stumm();
@@ -406,11 +419,12 @@ const bf={
 
 /* ---------- Anmelden, Nachrichten verteilen, Takt ---------- */
 let naechste=1,schlag=0;
-const raeume=()=>[welten.u,welten.k,...warte.slice(1),...warte3.slice(1),...runden,bf];
+const raeume=()=>[welten.U,welten.K,...warte.slice(1),...warte3.slice(1),...runden,bf];
 function hallo(p,m){
   let k=null;const o=m[m.length-1];if(m.length>4&&o&&typeof o==='object'&&!Array.isArray(o)){m=m.slice(0,-1);if(typeof konten!=='undefined'&&typeof o.t==='string')k=konten.wer(o.t)}
   const[a,v,art,name,...rest]=m;if(a!=='hallo')throw UNFUG;if(v!==V){wirt.trenne(p.nr,4000);return}if(art!=='mc'&&art!=='fn'&&art!=='f3'&&art!=='bf'){wirt.trenne(p.nr,4003);return} // ein Spiel, das dieser Server noch nicht kennt
-  p.konto=k;p.name=k?k.n:sauber(name);const r=art==='mc'?welten[rest[0]==='k'?'k':'u']:art==='fn'?warte[ganz(rest[1],1,4)]:art==='f3'?warte3[ganz(rest[1],1,4)]:bf;if(!p.name||!r)throw UNFUG;if(r.voll){wirt.trenne(p.nr,4002);return}
+  if(art==='mc'&&(rest[0]==='u'||rest[0]==='k')){wirt.trenne(p.nr,4000);return} // eine Seite von früher, sie kennt nur die kleine Karte
+  p.konto=k;p.name=k?k.n:sauber(name);const r=art==='mc'?Object.hasOwn(welten,rest[0])&&welten[rest[0]]:art==='fn'?warte[ganz(rest[1],1,4)]:art==='f3'?warte3[ganz(rest[1],1,4)]:bf;if(!p.name||!r)throw UNFUG;if(r.voll){wirt.trenne(p.nr,4002);return}
   p.id=naechste++;p.art=art;r.rein(p,...rest);p.ort=p.ort||r;tempo()}
 /* Nur rechnen, solange jemand da ist */
 function tempo(){const z=[...leute.values()].some(p=>p.ort)?25:0;if(z!==schlag){schlag=z;wirt.takt(z)}}

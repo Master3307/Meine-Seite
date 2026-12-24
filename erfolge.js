@@ -139,16 +139,20 @@ const SPIELE={
       ['f15','Seriensieger','Gewinne 10 Runden.',3,['siege',10]],
       ['f16','Online-Champion','Gewinne eine Online-Runde.',3,['siegeOnline',1]]]},
   mc:{
+    /* 12 Blöcke in der Sekunde: so schnell gräbt eine Netheritschaufel durch Erde */
     pruefe(r,sek){
       const zeit=zahl(r.zeit,0,7200);if(zeit<3||zeit>sek+15)return null;
-      const x={zeit,kreativ:r.kreativ?1:0,abgebaut:zahl(r.abgebaut,0,40000),gebaut:zahl(r.gebaut,0,40000),holz:zahl(r.holz,0,5000),kohle:zahl(r.kohle,0,5000),eisen:zahl(r.eisen,0,3000),kristall:zahl(r.kristall,0,400),schleim:zahl(r.schleim,0,3000),tiefe:zahl(r.tiefe,0,60),ziele:zahl(r.ziele,0,9),fertig:zahl(r.fertig,0,1e6)};
-      if(x.abgebaut>zeit*6+40||x.gebaut>zeit*10+50||x.holz+x.kohle+x.eisen+x.kristall>x.abgebaut+x.schleim+10||x.kristall>zeit/10+4||x.schleim>zeit/2+3||(x.fertig&&x.fertig<150))return null;
+      const x={zeit,kreativ:r.kreativ?1:0,abgebaut:zahl(r.abgebaut,0,40000),gebaut:zahl(r.gebaut,0,40000),holz:zahl(r.holz,0,5000),kohle:zahl(r.kohle,0,5000),eisen:zahl(r.eisen,0,3000),kristall:zahl(r.kristall,0,400),schleim:zahl(r.schleim,0,3000),tiefe:zahl(r.tiefe,0,256),ziele:zahl(r.ziele,0,18),fertig:zahl(r.fertig,0,1e6),
+        diamant:zahl(r.diamant,0,1000),besiegt:zahl(r.besiegt,0,5000),tiere:zahl(r.tiere,0,2147483647),waechter:zahl(r.waechter,0,20),truhen:zahl(r.truhen,0,400),weg:zahl(r.weg,0,1e5),bio:zahl(r.bio,0,2097151),arten:zahl(r.arten,0,700),werk:zahl(r.werk,0,1e5),ernte:zahl(r.ernte,0,5000)};
+      if(x.abgebaut>zeit*12+60||x.gebaut>zeit*10+50||x.holz+x.kohle+x.eisen+x.kristall+x.diamant>x.abgebaut+x.schleim+x.truhen*12+10||x.kristall>zeit/10+4||x.diamant>zeit/6+8||x.besiegt>zeit+5||x.schleim>x.besiegt&&x.besiegt>0||x.waechter>zeit/20+1||bits(x.tiere)>zeit/1.5+4
+        ||x.truhen>zeit/6+3||x.weg>zeit*12+80||bits(x.bio)>zeit/4+4||x.werk>zeit*70+300||x.ernte>x.abgebaut||x.schleim>zeit/2+3||(x.fertig&&x.fertig<150))return null;
       if(x.kreativ)return{zeit,kreativ:1,gebaut:x.gebaut};return x},
     summe(s,r){add(s,'zeit',r.zeit);add(s,'sitzungen',1);if(r.kreativ){add(s,'gebautKreativ',r.gebaut);return}
       add(s,'abgebaut',r.abgebaut);add(s,'gebaut',r.gebaut);add(s,'holz',r.holz);add(s,'kohle',r.kohle);add(s,'eisen',r.eisen);add(s,'kristall',r.kristall);add(s,'schleim',r.schleim);max(s,'tiefe',r.tiefe);add(s,'ziele',r.ziele);
+      for(const k of['diamant','besiegt','waechter','truhen','weg','werk','ernte'])if(r[k])add(s,k,r[k]);if(r.arten)max(s,'arten',r.arten);sammle(s,'tierArten',r.tiere||0);sammle(s,'biome',r.bio||0);
       if(r.fertig){add(s,'fertig',1);min(s,'bestzeit',r.fertig)}if(r.online)add(s,'onlineAbgebaut',r.abgebaut)},
-    zeige:[['abgebaut','Blöcke abgebaut'],['gebaut','Blöcke gesetzt'],['tiefe','Tiefster Punkt'],['kristall','Kristalle'],['schleim','Schleimwürfel'],['bestzeit','Bestzeit alle Ziele']],
-    rang:[['bestzeit','Bestzeit alle Ziele',1],['abgebaut','Blöcke abgebaut'],['kristall','Kristalle']],
+    zeige:[['abgebaut','Blöcke abgebaut'],['gebaut','Blöcke gesetzt'],['tiefe','Tiefster Punkt'],['kristall','Kristalle'],['diamant','Diamanten'],['besiegt','Monster besiegt'],['biome','Landschaften'],['weg','Blöcke gelaufen'],['bestzeit','Bestzeit bis zu den Kristallen']],
+    rang:[['bestzeit','Bestzeit bis zu den Kristallen',1],['abgebaut','Blöcke abgebaut'],['kristall','Kristalle']],
     liste:[
       ['m1','Holzfäller','Sammle 20 Stämme.',1,['holz',20]],
       ['m2','Erste Schicht','Baue 100 Blöcke ab.',1,['abgebaut',100]],
@@ -159,13 +163,53 @@ const SPIELE={
       ['m7','Kristallklar','Finde einen Kristall.',2,['kristall',1]],
       ['m8','Schleimbekämpfer','Besiege 10 Schleimwürfel.',2,['schleim',10]],
       ['m9','Zusammen graben','Baue online 100 Blöcke ab.',2,['onlineAbgebaut',100]],
-      ['m10','Alle Ziele','Schaff alle Ziele einer Welt.',3,['fertig',1]],
-      ['m11','Schnell unten','Schaff alle Ziele in unter 20 Minuten.',3,null,(r,s)=>s.bestzeit>0&&s.bestzeit<=1200],
+      ['m10','Drei Kristalle','Finde in einer Welt drei Kristalle.',3,['fertig',1]],
+      ['m11','Schnell unten','Finde drei Kristalle in unter 20 Minuten.',3,null,(r,s)=>s.bestzeit>0&&s.bestzeit<=1200],
       ['m12','Bergwerk','Baue 2.000 Blöcke ab.',3,['abgebaut',2000]],
       ['m13','Architekt','Setze 1.000 Blöcke.',3,['gebaut',1000]],
       ['m14','Schatzkammer','Sammle 25 Kristalle.',3,['kristall',25]],
-      ['m15','Ganz unten','Grab dich 40 Blöcke tief.',3,['tiefe',40]],
-      ['m16','Schleimjäger','Besiege 100 Schleimwürfel.',3,['schleim',100]]]}};
+      ['m15','Im Schiefer','Grab dich 40 Blöcke tief.',3,['tiefe',40]],
+      ['m16','Schleimjäger','Besiege 100 Schleimwürfel.',3,['schleim',100]],
+      ['m17','Spaziergang','Lauf 1.000 Blöcke weit.',1,['weg',1000]],
+      ['m18','Neugierig','Entdecke 3 Landschaften.',1,['biome',3]],
+      ['m19','Selbst gemacht','Stell 25 Mal etwas her.',1,['werk',25]],
+      ['m20','Erntezeit','Ernte 10 reifen Weizen.',1,['ernte',10]],
+      ['m21','Erste Nacht','Besiege 5 Monster.',1,['besiegt',5]],
+      ['m22','Schatzfund','Öffne eine Schatztruhe.',1,['truhen',1]],
+      ['m23','Sammeln macht Spaß','Hab in einer Welt 30 verschiedene Dinge gefunden oder gebaut.',1,['arten',30]],
+      ['m24','Ziel für Ziel','Schaff 5 Ziele.',1,['ziele',5]],
+      ['m25','Kreativer Kopf','Setze im Kreativmodus 100 Blöcke.',1,['gebautKreativ',100]],
+      ['m26','Kohlenkeller','Sammle 64 Kohle.',1,['kohle',64]],
+      ['m27','Fernwanderung','Lauf 10.000 Blöcke weit.',2,['weg',10000]],
+      ['m28','Reiselust','Entdecke 10 Landschaften.',2,['biome',10]],
+      ['m29','Werkstatt','Stell 250 Mal etwas her.',2,['werk',250]],
+      ['m30','Bauernhof','Ernte 100 reifen Weizen.',2,['ernte',100]],
+      ['m31','Monsterjagd','Besiege 50 Monster.',2,['besiegt',50]],
+      ['m32','Grabräuber','Öffne 10 Schatztruhen.',2,['truhen',10]],
+      ['m33','Tierkunde','Besiege 10 verschiedene Tiere und Monster.',2,['tierArten',10]],
+      ['m34','Wunderkammer','Hab in einer Welt 100 verschiedene Dinge gefunden oder gebaut.',2,['arten',100]],
+      ['m35','Diamanten!','Finde einen Diamanten.',2,['diamant',1]],
+      ['m36','Ssssss','Besiege einen Creeper, bevor er hochgeht.',2,null,(r,s)=>(s.tierArtenM&1<<23)!==0],
+      ['m37','Schau mir in die Augen','Besiege einen Enderman.',2,null,(r,s)=>(s.tierArtenM&1<<18)!==0],
+      ['m38','Unter Tage','Grab dich 80 Blöcke tief.',2,['tiefe',80]],
+      ['m39','Kahlschlag','Sammle 500 Stämme.',2,['holz',500]],
+      ['m40','Eisenhütte','Finde 100 Eisen.',2,['eisen',100]],
+      ['m41','Traumhaus','Setze im Kreativmodus 1.000 Blöcke.',2,['gebautKreativ',1000]],
+      ['m42','Bautrupp','Baue online 2.000 Blöcke ab.',3,['onlineAbgebaut',2000]],
+      ['m43','Heiß hier','Betritt die Unterwelt.',3,null,(r,s)=>(s.biomeM&1<<20)!==0],
+      ['m44','Feuerfest','Besiege Magmawürfel, Lohe, Ghast und Witherskelett.',3,null,(r,s)=>(s.tierArtenM>>26&15)===15],
+      ['m45','Der Wächter','Besiege den Wächter.',3,['waechter',1]],
+      ['m46','Altarmeister','Besiege den Wächter 5 Mal.',3,['waechter',5]],
+      ['m47','Weltreise','Entdecke 20 Landschaften.',3,['biome',20]],
+      ['m48','Marathon','Lauf 42.195 Blöcke weit.',3,['weg',42195]],
+      ['m49','Nachtwache','Besiege 500 Monster.',3,['besiegt',500]],
+      ['m50','Tierlexikon','Besiege 25 verschiedene Tiere und Monster.',3,['tierArten',25]],
+      ['m51','Diamantenfieber','Finde 50 Diamanten.',3,['diamant',50]],
+      ['m52','Museum','Hab in einer Welt 200 verschiedene Dinge gefunden oder gebaut.',3,['arten',200]],
+      ['m53','Meisterhandwerk','Stell 2.000 Mal etwas her.',3,['werk',2000]],
+      ['m54','Berge versetzen','Baue 20.000 Blöcke ab.',3,['abgebaut',20000]],
+      ['m55','Baumeister','Setze 10.000 Blöcke.',3,['gebaut',10000]],
+      ['m56','Schatzkarte','Öffne 50 Schatztruhen.',3,['truhen',50]]]}};
 
 /* Neue Erfolge nach einer Runde: Liste der Kennungen, die vorher noch fehlten */
 function neue(spiel,s,r,hat){const L=SPIELE[spiel].liste,n=[];for(const[id,,, ,z,f]of L){if(hat&&hat[id])continue;if(z?(s[z[0]]||0)>=z[1]:f&&f(r,s))n.push(id)}return n}

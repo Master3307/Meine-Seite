@@ -27,7 +27,7 @@ enum Grenzen {
     static let stau = 600 * 1024        // so viel darf auf eine langsame Leitung warten
     static let kopf = 16 * 1024         // Größe einer HTTP-Anfrage
     static let stille = 40.0            // Sekunden ohne Lebenszeichen
-    static let datei = 400 * 1024       // Größe eines Spielstands
+    static let datei = 4 << 20          // Größe eines Spielstands
     static let zeilen = 200             // Meldungen der Regeln pro Stunde, damit das Protokoll klein bleibt
     static let protokoll = 2 << 20      // ab dieser Größe fängt das Protokoll beim Start von vorn an
     static let haengt = 20.0            // Sekunden ohne Antwort, dann startet der Server neu
@@ -197,7 +197,7 @@ final class Server {
         wirt.setObject(vergleich, forKeyedSubscript: "gleich" as NSString)
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
-        for name in ["umgebung.js", "core.js", "fn.js", "fn3r.js", "mc.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
+        for name in ["umgebung.js", "core.js", "fn.js", "fn3r.js", "mcwelt.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {
                 log("\(name) fehlt im Programmordner")

@@ -20,21 +20,21 @@ const zahlen = o =>
   );
 
 test('Klangrezepte von Battlefront', () => {
-  const P = seite().js('BFK').probe, zeilen = [];
+  const r = seite(), { rechne, SR } = r.js('Snd'), P = r.js('BFK').probe, zeilen = [];
   for (const [n, D] of Object.entries(P.TON))
     zeilen.push(
-      `${n}: ${zahlen(D)} ` + Array.from({ length: D.n }, (_, i) => welle(P.rechne(D.d, D.f, P.SR, i))).join(' ')
+      `${n}: ${zahlen(D)} ` + Array.from({ length: D.n }, (_, i) => welle(rechne(D.d, D.f, SR, i))).join(' ')
     );
   for (const [n, D] of Object.entries(P.BETT))
-    zeilen.push(`Umgebung ${n}: ${zahlen(D)} ${welle(P.rechne(1, D.f, 22050))}`);
+    zeilen.push(`Umgebung ${n}: ${zahlen(D)} ${welle(rechne(1, D.f, 22050))}`);
   for (const [n, [d, f, endlos]] of Object.entries(P.INSTR))
-    zeilen.push(`Instrument ${n}: ${d} ${!!endlos} ${welle(P.rechne(Math.min(d, 1), f(220)))}`);
-  for (const [n, [d, f]] of Object.entries(P.SCHLAG)) zeilen.push(`Schlagzeug ${n}: ${d} ${welle(P.rechne(d, f))}`);
+    zeilen.push(`Instrument ${n}: ${d} ${!!endlos} ${welle(rechne(Math.min(d, 1), f(220)))}`);
+  for (const [n, [d, f]] of Object.entries(P.SCHLAG)) zeilen.push(`Schlagzeug ${n}: ${d} ${welle(rechne(d, f))}`);
   vergleiche('klang-bf', zeilen);
 });
 
 test('Klangrezepte von Minecraft', () => {
-  const r = seite({ welt: 'mc' }), R = r.js('BFK').probe.rechne, P = r.js('MCK').probe, zeilen = [];
+  const r = seite({ welt: 'mc' }), R = r.js('Snd').rechne, P = r.js('MCK').probe, zeilen = [];
   for (const [n, D] of Object.entries(P.TON))
     zeilen.push(`${n}: ${zahlen(D)} Bereich ${P.kreisTon(n, 1)} ${welle(R(D.d, D.f))}`);
   for (const [n, [laut, rezept]] of Object.entries(P.STIMME)) {

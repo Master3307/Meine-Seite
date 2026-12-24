@@ -317,8 +317,7 @@ GAMES.fn3 = (() => {
           e.gr = false;
           e.vz = 0;
           return null;
-        }
-        else if (oben(px + dx, py, R - 1) <= e.z + STEP) e.x = px + dx;
+        } else if (oben(px + dx, py, R - 1) <= e.z + STEP) e.x = px + dx;
         else if (oben(px, py + dy, R - 1) <= e.z + STEP) e.y = py + dy;
       } else {
         e.x = px + dx;
@@ -438,9 +437,8 @@ GAMES.fn3 = (() => {
   const damals3 = (e, T) => {
     const l = e.sp;
     if (!l || !l.length) return [e.x, e.y, e.z];
-    let i = l.length - 1;
-    while (i > 0 && l[i][0] > T) i--;
-    return [l[i][1], l[i][2], l[i][3]];
+    const [a] = zwischen(l, T);
+    return [a[1], a[2], a[3]];
   };
   /* Zielen mit Vorhalt, waagerecht wie 2D, dazu die Neigung zur Brust des Ziels */
   function zielen3(e, tg, v, err, k, dt) {
@@ -725,8 +723,7 @@ GAMES.fn3 = (() => {
           b.go = { x, y };
           b.goT = 'team';
         }
-      }
-      else if (
+      } else if (
         !b.go ||
         b.goT === 'fight' ||
         b.goT === 'umweg' ||

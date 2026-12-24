@@ -19,7 +19,7 @@ test('Der Server lädt ohne Bild, Ton und Seite und meldet sich', () => {
   const r = server(), { v, ...spieler } = JSON.parse(r.dienst.status());
   assert.deepEqual(r.TEST.fehler, []);
   assert.deepEqual(spieler, { fn: 0, f3: 0, mc: 0, bf: 0 });
-  assert.equal(v, seite().js('Netz.V'), 'Seite und Server haben dieselbe Fassung');
+  assert.equal(v, seite().js('FASSUNG'), 'Seite und Server haben dieselbe Fassung');
 });
 
 const js = ordner =>
@@ -28,7 +28,7 @@ const js = ordner =>
     .filter(d => d.endsWith('.js'))
     .sort();
 test('index.html lädt jede Datei der Seite genau einmal', () => {
-  assert.deepEqual([...SEITE].sort(), js('.'));
+  assert.deepEqual([...SEITE].sort(), [...js('.'), ...js('gemeinsam').map(d => 'gemeinsam/' + d)].sort());
   const ohne = SEITE.filter(d => !new RegExp(`<script src="${d}\\?v=\\d+"`).test(lies('index.html')));
   assert.deepEqual(ohne, [], 'ohne Versionsnummer');
 });
@@ -44,11 +44,11 @@ test('server.swift lädt jede Datei aus server/, der Rest stammt von der Seite',
 });
 
 test('einrichten.sh kopiert genau, was server.swift lädt', () => {
-  const zeile = lies('server/einrichten.sh')
-    .split('\n')
-    .find(z => z.includes('/programm/"') && z.includes('cp '));
-  const kopiert = [...zeile.matchAll(/"\$QUELLE\/([^"]+)"/g)].map(m => path.normalize('server/' + m[1]));
-  assert.deepEqual(kopiert.sort(), SERVER.map(ort).sort());
+  const kopiert = [];
+  for (const [, was, ziel] of lies('server/einrichten.sh').matchAll(/^ *cp (.+) "\$ORDNER\/programm\/(.*)"$/gm))
+    for (const [, d] of was.matchAll(/"\$QUELLE\/([^"]+)"/g))
+      kopiert.push([path.normalize('server/' + d), ziel + path.basename(d)]);
+  assert.deepEqual(kopiert.sort(), SERVER.map(d => [ort(d), d]).sort());
 });
 
 const gleich = (a, b, spiel) => Math.abs(a - b) <= spiel * Math.max(1, Math.abs(b));

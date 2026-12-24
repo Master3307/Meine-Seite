@@ -320,9 +320,9 @@ const SPRACHE = (() => {
     'Knallhart': 'Hardcore',
     'Moment noch': 'Not yet',
     'Bereit': 'Ready',
-    'Computer füllen auf 48 Spieler auf. Schwierigkeit: {}.': 'Bots fill the match up to 48 players. Difficulty: {}.',
-    'Computer füllen auf 48 Spieler auf, Gegnerteams sind immer voll. Schwierigkeit: {}.':
-      'Bots fill the match up to 48 players, enemy teams are always full. Difficulty: {}.',
+    'Computer füllen auf {n} Spieler auf. Schwierigkeit: {}.': 'Bots fill the match up to {} players. Difficulty: {}.',
+    'Computer füllen auf {n} Spieler auf, Gegnerteams sind immer voll. Schwierigkeit: {}.':
+      'Bots fill the match up to {} players, enemy teams are always full. Difficulty: {}.',
     'Drück auf Bereit, dann geht es los.': 'Press Ready to get going.',
     'Start in {n} s': 'Starting in {} s',
     'Deine Runden zählen für dein Konto und die Bestenliste.':

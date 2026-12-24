@@ -22,7 +22,8 @@ Der ganze Code wird in Phasen neu geordnet. **Vor jeder größeren Änderung kl�
 |---|---|---|
 | 0 | Tests halten das heutige Verhalten fest | fertig |
 | 1 | alles einheitlich formatiert | fertig, Commit `298dbdd` |
-| 2 | gemeinsamer Stamm | läuft, entsteht in kleinen Commits **nur auf Justus' Mac** |
+| 2 | gemeinsamer Stamm in `gemeinsam/` | fertig, Commit `37d555f` |
+| 3 | „Letzte Insel“ in 2D und 3D zusammenführen, danach `fn.js` aufteilen | wartet auf Justus' Okay, entsteht **nur auf Justus' Mac** |
 
 Ziel ist dieser Baum: `gemeinsam/` (kern, buehne, klang, netz, sprache), `spiele/bf/`, `spiele/fn/` mit `3d/`, `spiele/mc/`, `seite/`, `stil/` und `server/`.
 
@@ -30,7 +31,7 @@ Regeln für den Umbau:
 
 - Das Verhalten bleibt gleich, die Prüfwerte in `tests/werte/` ändern sich nicht. Schon eine vertauschte Zufallszahl ändert jede Runde danach.
 - Unterschiede zwischen 2D und 3D können Absicht sein. Im Zweifel fragen, nicht angleichen.
-- Der Server kopiert alles in einen einzigen Ordner, gleiche Dateinamen überschreiben sich dort. Seite und Server ziehen deshalb zusammen um.
+- `server/einrichten.sh` kopiert die Dateien einzeln in dieselben Ordner wie hier. Zieht eine um, ändern sich die `cp`-Zeilen dort und die Liste in `server/server.swift` mit. Seite und Server ziehen deshalb zusammen um.
 - Nach jeder Phase berichten und auf Justus' Okay warten.
 - Fehler, die dabei auffallen, nicht nebenbei beheben. Jeder bekommt später einen eigenen Commit mit Test.
 
@@ -83,14 +84,13 @@ Der echte Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit 
 
 Klassische Skripte ohne Module. Alle teilen sich einen globalen Raum, die Reihenfolge in `index.html` zählt. Die Liste aller Dateien steht im README.
 
-- `core.js` hat die gemeinsamen Helfer, den Spielstand `S`, das Spielfeld `ST` und `GAMES`. Jedes Spiel trägt sich mit `GAMES.bf`, `GAMES.fn` oder `GAMES.mc` ein.
+- `gemeinsam/` ist der Stamm für alle Spiele und weiß nichts über einzelne Spiele: `kern.js` (Helfer, Zufall, Speicher `S`, `GAMES`), `klang.js` (Klangbausteine und Mischpult), `buehne.js` (Spielfeld `ST`, Menü, Eingabe), `netz.js` (Leitung, Warteraum), `sprache.js`. Jedes Spiel trägt sich mit `GAMES.bf`, `GAMES.fn` oder `GAMES.mc` ein und bringt seine Klänge und Texte selbst mit. Was dort schon steht, nicht noch einmal bauen.
 - Je Spiel getrennt: Regeln (`bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js`), Bilder (`bfbild.js`, `mcbild.js`, `fn3m.js`, `fn3g.js`, `fn3w.js`) und Klänge (`bfklang.js`, `mcklang.js`).
 - `fn3d.js` legt sich als Weiche vor die Methoden von `GAMES.fn`. Fehlt eine 3D-Datei, muss 2D unverändert laufen.
-- `mcklang.js` benutzt die Bausteine und das Mischpult aus `bfklang.js`.
 
 ### Dateien, die auch auf dem Server laufen
 
-`core.js`, `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js` und `erfolge.js` laufen unverändert auf der Seite **und** auf dem Server. Darum:
+`kern.js`, `klang.js` und `buehne.js` aus `gemeinsam/`, dazu `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js` und `erfolge.js` laufen unverändert auf der Seite **und** auf dem Server. Darum:
 
 - Beim Laden kein Bild, kein Ton und kein Zugriff auf das Dokument. Was der Server statt des Browsers bekommt, steht in `server/umgebung.js`.
 - Der Server entscheidet und prüft alles, was von außen kommt. Neue Bewegungen, Werte oder Nachrichten brauchen ihre Prüfung in `server/raeume.js`. Ehrliche Spieler dürfen dabei nicht zurückgesetzt werden, auch nicht bei 30 oder 144 Bildern je Sekunde.
@@ -101,9 +101,9 @@ Klassische Skripte ohne Module. Alle teilen sich einen globalen Raum, die Reihen
 ## Checkliste bei Änderungen
 
 1. **Version hochzählen:** Für jede geänderte JS- oder CSS-Datei in `index.html` das `?v=` um eins erhöhen. Sonst sehen Besucher den alten Stand. Die Tests prüfen nur, dass eine Nummer da ist, nicht, ob sie erhöht wurde.
-2. **Englisch:** Jeder neue sichtbare Text braucht einen Eintrag in `sprache.js`. Bleibt er auf Englisch gleich, gehört er in `tests/namen.txt`. In `mcwelt.js` steht der englische Name direkt dabei (`'Fackel|Torch'`).
-3. **Neue Datei:** In `index.html` eintragen, in die Liste im README und hier. Läuft sie auf dem Server, auch in `server/server.swift` und in die `cp`-Zeile von `server/einrichten.sh`.
-4. **Protokoll:** Verstehen sich alte Seite und neuer Server nicht mehr, `V` in `netz.js` und `server/raeume.js` gemeinsam erhöhen. Kennt der Server ein Spiel noch nicht, muss die Seite das sagen, statt kaputtzugehen.
+2. **Englisch:** Jeder neue sichtbare Text braucht einen Eintrag in `gemeinsam/sprache.js`. Bleibt er auf Englisch gleich, gehört er in `tests/namen.txt`. In `mcwelt.js` steht der englische Name direkt dabei (`'Fackel|Torch'`).
+3. **Neue Datei:** In `index.html` eintragen, in die Liste im README und hier. Läuft sie auf dem Server, auch in `server/server.swift` und in die `cp`-Zeilen von `server/einrichten.sh`.
+4. **Protokoll:** Verstehen sich alte Seite und neuer Server nicht mehr, `FASSUNG` in `gemeinsam/kern.js` erhöhen, Seite und Server lesen sie beide dort. Kennt der Server ein Spiel noch nicht, muss die Seite das sagen, statt kaputtzugehen.
 5. **Gespeichertes:** Spielstände im `localStorage`, Online-Welten und Konten gehören den Spielern. Alte Stände müssen weiter laden oder von selbst umziehen, kein selbst gebauter Block darf verschwinden. Die Reihenfolge der Blöcke in `mcwelt.js` ist das Speicherformat: Neues nur hinten anhängen. Umzüge an einer Kopie prüfen.
 6. **Fremde Adressen:** Die Content-Security-Policy in `index.html` erlaubt nur bestimmte Quellen und keine Skripte im HTML.
 7. **`altbrowser.js`** muss auch ein uralter Browser verstehen: kein `const`, keine Pfeilfunktionen, keine Vorlagen mit Backticks.

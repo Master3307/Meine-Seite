@@ -19,7 +19,7 @@ Seite auf GitHub Pages  →  justus-api.master3307.org (Cloudflare-Tunnel)  → 
 
 Einmal eingerichtet, startet alles bei jeder Anmeldung am Mac von selbst und nach einem Absturz neu. Schläft der Mac, ist der Server nicht erreichbar.
 
-**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `core.js`, `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich die Versionsnummer `V` in `netz.js` und `raeume.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
+**Wichtig:** Server und Seite rechnen mit denselben Regeln. Nach jeder Änderung an `gemeinsam/`, `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js`, `erfolge.js` oder in diesem Ordner einmal `./einrichten.sh` ausführen. Ändert sich `FASSUNG` in `gemeinsam/kern.js`, müssen Seite und Server gleichzeitig neu sein, sonst meldet die Seite, dass beide nicht zusammenpassen.
 
 Zum Ausprobieren ohne Mac gibt es `node tests/testserver.js`, siehe [README](../README.md#mit-online-modus).
 

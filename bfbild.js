@@ -12,12 +12,6 @@ const BFB = (() => {
       v = clamp((v - a) / (b - a), 0, 1);
       return v * v * (3 - 2 * v);
     };
-  const zuf = s => () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let r = Math.imul(s ^ (s >>> 15), 1 | s);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
   const neu = (w, h) => {
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.ceil(w));
@@ -27,7 +21,7 @@ const BFB = (() => {
 
   /* ---------- Rauschen: rn glatt, fbm in mehreren Größen übereinander, grat mit scharfen Kämmen wie Fels ---------- */
   const NT = (() => {
-    const R = zuf(90210), a = new Float32Array(65536);
+    const R = zufall(90210), a = new Float32Array(65536);
     for (let i = 0; i < 65536; i++) a[i] = R();
     return a;
   })();
@@ -109,7 +103,7 @@ const BFB = (() => {
     c.fillRect(0, 0, w, h);
   }
   function sterne(c, w, h, n, s, hell = 1) {
-    const R = zuf(s);
+    const R = zufall(s);
     for (let i = 0; i < n; i++) {
       const x = R() * w, y = R() * R() * h, r = 0.4 + R() * R() * 1.3;
       c.globalAlpha = (0.25 + R() * 0.7) * hell;
@@ -495,7 +489,7 @@ const BFB = (() => {
     for (const h of [14, 48]) traeger(c, -66, h, 66, h + 4, 6, F.m, F.d);
     const st = (d, f) => {
       c.fillStyle = f;
-      c.fill(P2(d));
+      c.fill(new Path2D(d));
     };
     st('M-92-34H92l-8 18H-84z', F.m);
     st('M-92-34H92v5H-92z', F.l);
@@ -537,7 +531,7 @@ const BFB = (() => {
     c.fillRect(0, y, w, 3);
     c.fillStyle = F.d;
     c.fillRect(0, y + 3, w, 5);
-    const R = zuf(5);
+    const R = zufall(5);
     for (let x = -20, i = 0; x < w; x += 64, i++)
       for (let z = 0; z < 3; z++) {
         const X = x + (z % 2) * 30, yy = y + 8 + z * 18;
@@ -663,7 +657,7 @@ const BFB = (() => {
             w,
             h
           );
-          const R = zuf(21);
+          const R = zufall(21);
           for (let i = 0; i < w / 26; i++) {
             const x = R() * w;
             baum(
@@ -794,7 +788,7 @@ const BFB = (() => {
             w,
             h
           );
-          const R = zuf(3);
+          const R = zufall(3);
           c.save();
           for (let i = 0; i < 46; i++) {
             const u = i / 46,
@@ -918,7 +912,7 @@ const BFB = (() => {
             h
           );
           for (let r = 0; r < 3; r++) {
-            const R = zuf(40 + r),
+            const R = zufall(40 + r),
               [st, d, m2, s] = [P.r[r][3], P.r[r][0], P.r[r][1], P.r[r][2]],
               gr = [0.34, 0.52, 0.74][r] * h,
               n = Math.round(w / [17, 30, 58][r]);
@@ -954,7 +948,7 @@ const BFB = (() => {
             w,
             h
           );
-          const R = zuf(77);
+          const R = zufall(77);
           c.lineCap = 'round';
           for (let i = 0; i < w * 1.5; i++) {
             const x = R() * w, y = h - 57 + R() * 24 + (fbm(x * 0.006 + 6, 2, 3) - 0.5) * 30, l = 4 + R() * 11;
@@ -1509,7 +1503,7 @@ const BFB = (() => {
     const S = SHIP[art];
     c.lineJoin = 'round';
     for (const [p, f] of S.t) {
-      const P = P2(p);
+      const P = new Path2D(p);
       c.fillStyle = f;
       c.fill(P);
       c.strokeStyle = '#05090c66';
@@ -1517,7 +1511,7 @@ const BFB = (() => {
       c.stroke(P);
     }
     if (S.l) {
-      const P = P2(S.l);
+      const P = new Path2D(S.l);
       c.save();
       c.translate(0.7, 0.7);
       c.strokeStyle = '#ffffff2e';
@@ -1623,7 +1617,7 @@ const BFB = (() => {
     const key = a + '-' + (f & 3);
     let c = st.get(key);
     if (c) return c;
-    const R = zuf(a * 97 + (f & 3) * 13 + 5),
+    const R = zufall(a * 97 + (f & 3) * 13 + 5),
       N = 11,
       form = Array.from({ length: N }, () => 0.74 + R() * 0.26),
       A = [

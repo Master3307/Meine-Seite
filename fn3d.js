@@ -301,7 +301,8 @@
   /* ---------- Start ---------- */
   function nachStart() {
     X.frisch();
-    X.A.n = X.A.t = 0;
+    X.leer();
+    X.A.t = 0;
     X.A.b = 2;
     $('hud').classList.remove('karte', 'seh');
     put('fnSeh', '');
@@ -1563,8 +1564,8 @@
   G.idle = function (dt) {
     return O.idle.call(G, dt);
   };
-  /* Unter 20 Bildern je Sekunde kappt core.js die Zeit je Bild, und das Spiel liefe langsamer als auf dem Server.
-     Online holen weitere Schritte sie nach, höchstens eine Viertelsekunde je Bild */
+  /* Unter 20 Bildern je Sekunde kappt gemeinsam/buehne.js die Zeit je Bild, und das Spiel liefe langsamer als auf dem
+     Server. Online holen weitere Schritte sie nach, höchstens eine Viertelsekunde je Bild */
   let uhr3 = 0;
   G.update = function (dt) {
     if (!aktiv()) return O.update.call(G, dt);
@@ -1624,13 +1625,6 @@
       if (l[0][0] > T && e.wait) continue;
       const neu = e.wait, x = e.x, y = e.y;
       Netz.folge(e, T);
-      let i = l.length - 1;
-      while (i > 0 && l[i][0] > T) i--;
-      const a = l[i], b = l[i + 1], u = b ? clamp((T - a[0]) / (b[0] - a[0] || 1), 0, 1) : 0;
-      if (a.length > 5) {
-        e.z = b ? lerp(a[4], b[4], u) : a[4];
-        e.pt = b ? lerp(a[5], b[5], u) : a[5];
-      }
       e.hit -= dt;
       e.hop -= dt;
       e.chop = Math.max(0, e.chop - dt);
@@ -1741,7 +1735,7 @@
       raum: (...a) => {
         X.g = null;
         R.g = null;
-        Netz.raum(...a);
+        X.raum(...a);
       },
       start: d => {
         D3 = true;
@@ -1754,6 +1748,6 @@
         const g = X.g;
         if (g && g.on && g.d3) post3[k](...a);
       };
-    Netz.auf(['hallo', Netz.V, 'f3', S.name, S.lvl.fn, X.modus()], h);
+    Netz.auf(['hallo', FASSUNG, 'f3', S.name, S.lvl.fn, X.modus()], h);
   }
 })();

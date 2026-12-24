@@ -2,33 +2,12 @@
 /* Klänge und Musik für „Meine Kraft“. Wie in bfklang.js gibt es keine Klangdateien: Alles wird aus Schwingungen, Rauschen
    und Filtern gerechnet.
    Jedes Tier und jedes Monster hat seine eigene Stimme, jedes Material seinen eigenen Klang. Läuft nur im Browser.
-   Die Bausteine und das Mischpult gehören BFK (bfklang.js), hier stehen nur die Klänge selbst und wann sie spielen. */
+   Die Bausteine und das Mischpult stehen in gemeinsam/klang.js, hier nur die Klänge selbst und wann sie spielen. */
 const MCK = (() => {
   const {
-    rau,
-    z01,
-    ab,
-    auf,
-    bis,
-    sinus,
-    saege,
-    filter,
-    braun,
-    knister,
-    metall,
-    saegen,
-    glas,
-    einzeln,
-    stereo,
-    quelle,
-    puffer,
-    hole,
-    vorrat,
-    pult,
-    regler,
-    zu,
-    sieb,
-  } = BFK.werk,
+      SR, ferne, hertz, rau, z01, ab, auf, bis, sinus, saege, filter, braun, knister, metall, saegen, glas, einzeln,
+      stereo, quelle, puffer, hole, vorrat, pult, regler, zu, sieb,
+    } = Snd,
     { sin, tanh, max, min, floor } = Math,
     PI2 = Math.PI * 2;
 
@@ -159,11 +138,11 @@ const MCK = (() => {
     let q = 9, F = 400;
     const s = sinus();
     return t => {
-      if (q > 0.06 && z01() < p / 44100) {
+      if (q > 0.06 && z01() < p / SR) {
         q = 0;
         F = f0 + (f1 - f0) * z01();
       }
-      q += 1 / 44100;
+      q += 1 / SR;
       return s(F * (1 + q * 9)) * auf(q, 0.003) * ab(q, 0.016) * min(1, (d - t) / 0.05);
     };
   };
@@ -770,7 +749,7 @@ const MCK = (() => {
           let p = 0;
           return t => {
             const f = (a === 'au' ? 46 : 17) + 26 * sin(PI2 * (0.9 + i * 0.2) * t) ** 2;
-            p += f / 44100;
+            p += f / SR;
             let x = 0;
             if (p >= 1) {
               p -= 1;
@@ -1811,7 +1790,6 @@ const MCK = (() => {
 
   /* ---------- Abspielen ---------- */
   let P = null,
-    laeuft = new Map(),
     letzte = {},
     M = null,
     pause = 20,
@@ -1841,13 +1819,13 @@ const MCK = (() => {
     };
   const tonKey = (n, i) => ['mct' + n + i, einzeln(TON[n].d, TON[n].f, i)],
     blockKey = (s, k, i) => ['mcb' + s + k + i, einzeln(k === 'l' ? 0.42 : 0.2, STOFF[s](k === 'l' ? 2 : 1), i)],
-    instrKey = (n, m) => ['mci' + n + m, einzeln(INSTR[n][0], INSTR[n][1](440 * 2 ** ((m - 69) / 12)))],
+    instrKey = (n, m) => ['mci' + n + m, einzeln(INSTR[n][0], INSTR[n][1](hertz(m)))],
     bettKey = n => ['mcu' + n, stereo(7.4, BETT[n].f)];
   /* Wie laut und von welcher Seite: ohr ist die Spielfigur */
   const ort = (x, y, weit = 17) => {
     if (!ohr || x === undefined) return [1, 0];
-    const d = Math.hypot(x - ohr.x, y - ohr.y + 1);
-    return d > weit ? null : [(1 - d / weit) ** 1.4, max(-0.85, min(0.85, (x - ohr.x) / 11))];
+    const v = ferne(Math.hypot(x - ohr.x, y - ohr.y + 1), weit);
+    return v === null ? null : [v, max(-0.85, min(0.85, (x - ohr.x) / 11))];
   };
   function los(key, v, x, h = 0, r = 1, t = 0) {
     const p = an();
@@ -1944,28 +1922,15 @@ const MCK = (() => {
         r * (1 + (Math.random() - 0.5) * 0.16)
       );
   }
-  function umgebung(soll) {
-    const p = P;
-    for (const [n, q] of laeuft)
-      if (!soll[n]) {
-        zu(q.g.gain, 0, 0.7);
-        q.s.stop(p.c.currentTime + 3.5);
-        laeuft.delete(n);
-      }
-    for (const n in soll) {
-      let q = laeuft.get(n);
-      if (!q) {
-        if (!hole('mcu' + n)) {
-          vorrat([bettKey(n)]);
-          continue;
-        }
-        q = quelle(puffer(bettKey(n)), p.natur, 0, 0, 0, 1, p.c.currentTime);
-        q.s.loop = true;
-        laeuft.set(n, q);
-      }
-      zu(q.g.gain, soll[n] * BETT[n].v * 2.2 * anteil('natur'), 1);
-    }
-  }
+  const umgebung = Snd.umgebung({
+    bett: bettKey,
+    ziel: () => P.natur,
+    laut: (n, v) => v * BETT[n].v * 2.2 * anteil('natur'),
+    ein: 1,
+    aus: 0.7,
+    rest: 3.5,
+    warten: true,
+  });
   /* Musik einen Tick vorausplanen. Fehlende Töne bleiben still und entstehen im Leerlauf. */
   function spiele(a, stand, v, x = 0) {
     const c = P.c, d = 30 / a.p.b;

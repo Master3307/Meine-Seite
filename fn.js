@@ -109,107 +109,17 @@ GAMES.fn = (() => {
     luft = null;
 
   /* ---------- Klang: mit Richtung und Entfernung ---------- */
-  const A = { c: null, out: null, buf: null, loop: null, n: 0, t: 0, b: 2, hum: 0, beat: 0, i: 0, puls: 0 };
-  function bus() {
-    const c = Snd.ctx();
-    if (!c) return null;
-    if (A.c !== c) {
-      A.c = c;
-      A.loop = null;
-      const l = c.createGain();
-      l.gain.value = 0.6;
-      A.out = c.createDynamicsCompressor();
-      for (const [k, v] of [['threshold', -10], ['ratio', 12], ['knee', 0], ['attack', 0.001], ['release', 0.1]])
-        A.out[k].value = v;
-      A.out.connect(l).connect(c.destination); // Begrenzer, damit viele Schüsse nicht übersteuern
-
-      A.buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-      const d = A.buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    return c;
-  }
-  /* o.at: Quelle auf der Karte, o.r: Hörweite, o.wait: später starten, o.ft/o.q/o.to: Filterart, Güte, Zielfrequenz */
+  const A = { t: 0, b: 2, hum: 0, beat: 0, i: 0, puls: 0 };
+  /* o.at: Quelle auf der Karte, o.r: Hörweite */
   // g.ohr nur in 3D: links/rechts aus Sicht der Kamera
   const ear = o => {
     const p = g && auge(), s = o.at;
     if (!s || !p || s === p) return [1, 0];
-    const x = s.x - p.x, q = Math.hypot(x, s.y - p.y), r = o.r || 900;
-    return q >= r
-      ? null
-      : [(1 - q / r) ** 1.4, clamp((g.ohr ? x * g.ohr[0] + (s.y - p.y) * g.ohr[1] : x) / 420, -1, 1) * 0.75];
+    const x = s.x - p.x, v = Snd.ferne(Math.hypot(x, s.y - p.y), o.r || 900);
+    return v === null ? null : [v, clamp((g.ohr ? x * g.ohr[0] + (s.y - p.y) * g.ohr[1] : x) / 420, -1, 1) * 0.75];
   };
-  function send(c, s, n, at, d, v, pan) {
-    const k = c.createGain();
-    k.gain.value = 0.0001;
-    k.gain.setValueAtTime(0.0001, at);
-    k.gain.linearRampToValueAtTime(Math.max(0.0002, v), at + 0.004);
-    k.gain.exponentialRampToValueAtTime(0.0001, at + d);
-    n.connect(k);
-    if (pan && c.createStereoPanner) {
-      const p = c.createStereoPanner();
-      p.pan.value = pan;
-      k.connect(p).connect(A.out);
-    } else k.connect(A.out);
-    A.n++;
-    s.onended = () => {
-      A.n = Math.max(0, A.n - 1);
-    };
-    s.buffer ? s.start(at, Math.random() * 1.5) : s.start(at);
-    s.stop(at + d + 0.03);
-  }
-  function tn(f, f2, d, type, v, o = {}) {
-    const e = A.n < 40 && ear(o), c = e && bus();
-    if (!c) return;
-    const at = c.currentTime + (o.wait || 0), s = c.createOscillator();
-    s.type = type;
-    s.frequency.setValueAtTime(f, at);
-    s.frequency.exponentialRampToValueAtTime(Math.max(20, f2), at + d);
-    send(c, s, s, at, d, v * e[0], e[1]);
-  }
-  function ns(d, v, f, o = {}) {
-    const e = A.n < 40 && ear(o), c = e && bus();
-    if (!c) return;
-    const at = c.currentTime + (o.wait || 0), s = c.createBufferSource(), q = c.createBiquadFilter();
-    s.buffer = A.buf;
-    s.loop = true;
-    q.type = o.ft || 'lowpass';
-    q.Q.value = o.q || 0.7;
-    q.frequency.setValueAtTime(f, at);
-    if (o.to) q.frequency.exponentialRampToValueAtTime(o.to, at + d);
-    s.connect(q);
-    send(c, s, q, at, d, v * e[0], e[1]);
-  }
-  /* Dauergeräusch für Motor, Wind und Sturm */
-  function hush() {
-    if (A.loop) {
-      try {
-        A.loop.s.stop();
-      } catch (e) {}
-      A.loop = null;
-    }
-  }
-  function air(v, f) {
-    const c = bus();
-    if (!c) {
-      hush();
-      return;
-    }
-    if (!A.loop) {
-      const s = c.createBufferSource(), q = c.createBiquadFilter(), k = c.createGain();
-      s.buffer = A.buf;
-      s.loop = true;
-      q.type = 'bandpass';
-      q.Q.value = 0.8;
-      q.frequency.value = f;
-      k.gain.value = 0;
-      s.connect(q).connect(k).connect(A.out);
-      s.start();
-      A.loop = { s, q, k };
-    }
-    A.loop.k.gain.setTargetAtTime(v, c.currentTime, 0.2);
-    A.loop.q.frequency.setTargetAtTime(f, c.currentTime, 0.2);
-  }
+  // tn: Ton, ns: Rauschen, air: Dauergeräusch, hush: Dauergeräusch aus, leer: neue Runde
+  const { tn, ns, air, hush, leer } = Snd.sofort(ear);
   const sfx = {
     shot(e, k) {
       const m = e === g.p ? 1 : 0.6, o = { at: e, r: k === 'fern' ? 1500 : 1050 };
@@ -3119,7 +3029,7 @@ GAMES.fn = (() => {
      kann aufgehoben werden. */
   const freund = (a, b) => !!a && !!b && a !== b && a.tm >= 0 && a.tm === b.tm,
     steht = e => !e.dead && !e.down,
-    nm = x => (x === g.p ? 'Du' : x ? Netz.esc(x.n) : 'Sturm');
+    nm = x => (x === g.p ? 'Du' : x ? esc(x.n) : 'Sturm');
   const kippt = e => g.tg > 1 && e.tm >= 0 && g.teams[e.tm].ms.some(m => m !== e && steht(m) && !m.wait);
   // ein Mensch bleibt Anführer, auch am Boden
   const fuehrer = T =>
@@ -3159,7 +3069,7 @@ GAMES.fn = (() => {
     const ich = by === g.p && !!by;
     feed(`<b class="${ich ? 'me' : ''}">${nm(by)}</b><i>▾</i><span>${nm(e)}</span>`);
     if (e === g.p) say('Am Boden! Kriech zu deinem Team.', 2800);
-    else if (freund(e, g.p)) say(`${Netz.esc(e.n)} liegt am Boden`, 2000);
+    else if (freund(e, g.p)) say(`${esc(e.n)} liegt am Boden`, 2000);
   }
   function auf(e, by) {
     e.down = false;
@@ -3474,7 +3384,7 @@ GAMES.fn = (() => {
       '#ffe500', '#28d7ff', '#ff4d8d', '#fff', e.c[0],
     ]);
     sfx.gone(e);
-    const who = x => (x === g.p ? 'Du' : x ? Netz.esc(x.n) : 'Sturm');
+    const who = x => (x === g.p ? 'Du' : x ? esc(x.n) : 'Sturm');
     if (!e.wache || ich)
       feed(
         e.weg
@@ -3543,7 +3453,7 @@ GAMES.fn = (() => {
     const p = g.place, r = S.rec.fn, bk = g.boss.dead && g.boss.last === g.p, l = g.p.last;
     hush();
     over(
-      `<div class="box"><h2>${p === 1 ? (g.tg > 1 ? 'Euer Team gewinnt!' : 'Letzter auf der Insel!') : `Platz ${p} von ${g.teams.length}`}</h2><p>${p === 1 ? (bk ? 'Alle anderen sind raus, sogar RxttenKoenig. Die Insel gehört dir.' : g.boss.dead ? 'Alle anderen sind raus.' : 'Alle anderen sind raus. Nur RxttenKoenig sitzt noch in seiner Burg.') : bk ? 'Du hast RxttenKoenig besiegt. Respekt!' : l ? (l.boss ? 'RxttenKoenig hat seine Burg verteidigt.' : l.wache ? 'Die Wachen der Königsburg waren schneller.' : `Ausgeschaltet von ${Netz.esc(l.n)}.`) : 'Der Sturm war schneller.'}</p><dl class="res"><div><dt>Ausgeschaltet</dt><dd>${g.p.k}</dd></div><div><dt>Überlebt</dt><dd>${Math.floor(g.time / 60)}:${String(Math.floor(g.time % 60)).padStart(2, '0')}</dd></div><div><dt>Bester Platz</dt><dd>${r.best}</dd></div><div><dt>Siege</dt><dd>${r.wins}</dd></div><div><dt>Schaden</dt><dd>${Math.round(g.p.dmg || 0)}</dd></div>${g.tg > 1 ? `<div><dt>Aufgeholfen</dt><dd>${g.p.hilfen || 0}</dd></div>` : ''}</dl><div class="stack row">${g.on ? `<button class="btn" data-act="nochmal">Nochmal</button>${!g.aus && g.all.some(e => e !== g.p && e.mensch && !e.dead) ? '<button class="btn alt" data-act="seh">Zuschauen</button>' : ''}` : '<button class="btn" data-act="start">Nochmal</button>'}<button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
+      `<div class="box"><h2>${p === 1 ? (g.tg > 1 ? 'Euer Team gewinnt!' : 'Letzter auf der Insel!') : `Platz ${p} von ${g.teams.length}`}</h2><p>${p === 1 ? (bk ? 'Alle anderen sind raus, sogar RxttenKoenig. Die Insel gehört dir.' : g.boss.dead ? 'Alle anderen sind raus.' : 'Alle anderen sind raus. Nur RxttenKoenig sitzt noch in seiner Burg.') : bk ? 'Du hast RxttenKoenig besiegt. Respekt!' : l ? (l.boss ? 'RxttenKoenig hat seine Burg verteidigt.' : l.wache ? 'Die Wachen der Königsburg waren schneller.' : `Ausgeschaltet von ${esc(l.n)}.`) : 'Der Sturm war schneller.'}</p><dl class="res"><div><dt>Ausgeschaltet</dt><dd>${g.p.k}</dd></div><div><dt>Überlebt</dt><dd>${Math.floor(g.time / 60)}:${String(Math.floor(g.time % 60)).padStart(2, '0')}</dd></div><div><dt>Bester Platz</dt><dd>${r.best}</dd></div><div><dt>Siege</dt><dd>${r.wins}</dd></div><div><dt>Schaden</dt><dd>${Math.round(g.p.dmg || 0)}</dd></div>${g.tg > 1 ? `<div><dt>Aufgeholfen</dt><dd>${g.p.hilfen || 0}</dd></div>` : ''}</dl><div class="stack row">${g.on ? `<button class="btn" data-act="nochmal">Nochmal</button>${!g.aus && g.all.some(e => e !== g.p && e.mensch && !e.dead) ? '<button class="btn alt" data-act="seh">Zuschauen</button>' : ''}` : '<button class="btn" data-act="start">Nochmal</button>'}<button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
     );
   }
 
@@ -3649,7 +3559,8 @@ GAMES.fn = (() => {
     stick = aimT = null;
     fire = klick = false;
     mouse.on = false;
-    A.n = A.t = 0;
+    leer();
+    A.t = 0;
     A.b = 2;
     $('hud').classList.remove('karte', 'seh');
     put('fnSeh', '');
@@ -4016,8 +3927,7 @@ GAMES.fn = (() => {
           b.go = { x, y };
           b.goT = 'team';
         }
-      }
-      else if (
+      } else if (
         !b.go ||
         b.goT === 'fight' ||
         b.goT === 'umweg' ||
@@ -4905,9 +4815,8 @@ GAMES.fn = (() => {
   const damals = (e, T) => {
     const l = e.sp;
     if (!l || !l.length) return [e.x, e.y];
-    let i = l.length - 1;
-    while (i > 0 && l[i][0] > T) i--;
-    return [l[i][1], l[i][2]];
+    const [a] = zwischen(l, T);
+    return [a[1], a[2]];
   };
   function funken(dt) {
     const q = 1 - nach(1.8, dt);
@@ -5015,7 +4924,7 @@ GAMES.fn = (() => {
     const ms = g.tg > 1 ? g.teams[g.p.tm].ms.filter(m => m !== g.p) : [];
     if (el.dataset.n !== String(ms.length)) {
       el.dataset.n = ms.length;
-      el.innerHTML = ms.map((m, i) => `<div id="fnTm${i}"><b>${Netz.esc(m.n)}</b><i><u></u><s></s></i></div>`).join('');
+      el.innerHTML = ms.map((m, i) => `<div id="fnTm${i}"><b>${esc(m.n)}</b><i><u></u><s></s></i></div>`).join('');
     }
     ms.forEach((m, i) => {
       const d = $('fnTm' + i);
@@ -5922,13 +5831,7 @@ GAMES.fn = (() => {
   /* Gleiche Zahl, gleiche Insel: So bauen Server und Browser dieselbe Karte. quer ist die Quersumme zum Vergleichen. */
   function saat(n, f) {
     const alt = Math.random;
-    let s = n | 0;
-    Math.random = () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let r = Math.imul(s ^ (s >>> 15), 1 | s);
-      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    };
+    Math.random = zufall(n);
     try {
       return f();
     } finally {
@@ -6214,7 +6117,7 @@ GAMES.fn = (() => {
       g.aus = true;
       if (g.mode === 'seh' && ST.mode !== 'over')
         over(
-          `<div class="box small"><h2>Runde vorbei</h2><p>${e ? (g.tg > 1 ? `Das Team von ${Netz.esc(e.n)} hat gewonnen.` : Netz.esc(e.n) + ' ist als Letzter auf der Insel.') : 'Von euch ist keiner mehr übrig.'}</p><div class="stack"><button class="btn" data-act="nochmal">Nochmal</button><button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
+          `<div class="box small"><h2>Runde vorbei</h2><p>${e ? (g.tg > 1 ? `Das Team von ${esc(e.n)} hat gewonnen.` : esc(e.n) + ' ist als Letzter auf der Insel.') : 'Von euch ist keiner mehr übrig.'}</p><div class="stack"><button class="btn" data-act="nochmal">Nochmal</button><button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
         );
       const b = $('menu').querySelector('[data-act=seh]');
       if (b) b.remove();
@@ -6229,11 +6132,36 @@ GAMES.fn = (() => {
     e.hidden = !an;
     if (an) put('fnSeh', `Du siehst ${g.auge === g.p ? 'die Insel' : g.auge.n}` + (ST.touch ? '' : ' [Leertaste]'));
   }
+  /* Warteraum. leute: [Nummer, Name, Farbe, bereit, Team], rest: Sekunden bis zum Start oder null, lv: Schwierigkeit,
+     drin: wie viele noch in einer Runde sind, m: Teamgröße, fu: je Team, ob Computer die freien Plätze füllen. Gezeigt
+     werden die belegten Teams und ein freies zum Beitreten. */
+  function raum(leute, ich, rest, lv, drin, m = 1, fu = []) {
+    const b = leute.find(l => l[0] === ich),
+      mt = b ? b[4] : 0,
+      li = l => Netz.platz({ farbe: Netz.FARBE[l[2]], name: l[1], du: l[0] === ich, ok: l[3] });
+    let liste = `<ul>${leute.map(li).join('')}</ul>`;
+    if (m > 1) {
+      const T = fu.map((_, t) => leute.filter(l => l[4] === t)),
+        frei = T.findIndex(l => !l.length);
+      liste = `<div class="teams">${T.map((l, t) => (l.length || t === frei ? `<section class="${t === mt ? 'mein' : ''}"><h3>Team ${t + 1} <small>${l.length}/${m}</small></h3><ul>${l.map(li).join('')}</ul>${t === mt ? `<button class="tog" data-act="nz-fuell" aria-pressed="${!!fu[t]}">Mit Computern auffüllen <b>${fu[t] ? 'Ja' : 'Nein'}</b></button>` : l.length < m ? `<button class="btn alt" data-act="nz-team" data-t="${t}">Beitreten</button>` : ''}</section>` : '')).join('')}</div>`;
+    }
+    Netz.raum({
+      titel: `Warteraum ${TEAM[m - 1] || ''}`,
+      oben:
+        liste + (drin ? `<p class="nzh">${drin === 1 ? 'Einer ist' : drin + ' sind'} noch in einer Runde.</p>` : ''),
+      unten: `<p class="nzh">Computer füllen auf ${ALLE} Spieler auf${m > 1 ? ', Gegnerteams sind immer voll' : ''}. Schwierigkeit: ${LV[lv].n}.</p>`,
+      an: b && b[3],
+      rest,
+      los: 'nz-bereit',
+      raus: ['menu', 'Zurück'],
+      ruhe: 'Drück auf Bereit, dann geht es los.',
+    });
+  }
   function los() {
     const h = {
       raum: (...a) => {
         g = null;
-        Netz.raum(...a);
+        raum(...a);
       },
       start: d => play(d),
       weg: c => Netz.getrennt('fn', c),
@@ -6242,7 +6170,7 @@ GAMES.fn = (() => {
       h[k] = (...a) => {
         if (g && g.on) post[k](...a);
       };
-    Netz.auf(['hallo', Netz.V, 'fn', S.name, S.lvl.fn, modus()], h);
+    Netz.auf(['hallo', FASSUNG, 'fn', S.name, S.lvl.fn, modus()], h);
   }
 
   /* Knöpfe auf dem Handy, in 2D und 3D: jeder schaltet um */
@@ -6268,6 +6196,13 @@ GAMES.fn = (() => {
     draw,
     update,
     online: () => !!(g && g.on),
+    toene: {
+      ok() {
+        Snd.tone(520, 780, 0.09, 'square', 0.04);
+        Snd.tone(780, 1040, 0.12, 'square', 0.04, 0.08);
+      },
+      klick: (f = 360, f2 = 540, d = 0.07, v = 0.035) => Snd.tone(f, f2, d, 'square', v),
+    },
     // wer beim Zuschauen geht, bekommt den Platz, den sein Team gerade sicher hat
     leave() {
       hush();
@@ -6607,6 +6542,7 @@ GAMES.fn = (() => {
       sfx,
       hush,
       air,
+      leer,
       A,
       ambient,
       bar,
@@ -6630,6 +6566,7 @@ GAMES.fn = (() => {
       beitritt,
       andere,
       melden,
+      raum,
       post,
       spr,
       get t() {

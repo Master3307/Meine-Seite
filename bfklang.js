@@ -214,12 +214,18 @@ function start(f){L=f;M={n:0,t:0,st:-1,d:.15};donner=alarm=0;vorab(f().ka);if(!u
 /* Im Leerlauf vorrechnen: alle Klänge, dann Schlagzeug und Töne der Musik für die Karte (-1: noch offen) */
 const fertigK=new Set();
 function vorab(ka){
-  if(!S.snd||!window.AudioBuffer)return;const neu=a=>{if(!PUF.has(a[0])&&!wart.some(b=>b[0]===a[0]))wart.push(a)};
+  const l=[],neu=a=>l.push(a);
   for(const n in SCHLAG)neu(schl(n));for(const n in TON)for(let i=0;i<TON[n].n;i++)neu(klang(n,i));
   if(ka>=0&&!fertigK.has(ka)){fertigK.add(ka);neu(bett(KARTENBETT[ka]));const nimm={note(i,m){neu(instr(i,Math.round(m/3)*3))},schlag(){}};for(const ak of[0,1,2])for(const st of[1,2,3,4,0])for(let n=0;n<256;n++)schritt({n,st,ka,ak,d:.1},nimm)}
+  vorrat(l)}
+/* l: Liste von [Schlüssel, Bauanleitung]. Rechnet im Leerlauf, was davon noch fehlt. */
+function vorrat(l){
+  if(!S.snd||!window.AudioBuffer)return;for(const a of l)if(!PUF.has(a[0])&&!wart.some(b=>b[0]===a[0]))wart.push(a);
   if(rechnet||!wart.length)return;rechnet=true;let da=null;
   const bald=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>6}),30)),weiter=z=>{try{do{if(!da){const a=wart.shift();if(!a){rechnet=false;return}if(PUF.has(a[0]))continue;da=[a[0],a[1]()]}const e=da[1].next();if(e.done){fuelle(da[0],e.value);da=null}}while(z.timeRemaining()>3);bald(weiter)}catch(e){rechnet=false}}; // sehr alte Browser: dann entsteht jeder Klang erst, wenn er gebraucht wird
   bald(weiter)}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(c&&ST.g===GAMES.bf){if(document.hidden)c.suspend();else if(S.snd)c.resume()}});
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{if(c&&(ST.g===GAMES.bf||ST.g===GAMES.mc)){if(document.hidden)c.suspend();else if(S.snd)c.resume()}});
 return{spiel,start,vorab,
+  /* Bausteine und Mischpult, auch für mcklang.js */
+  werk:{rau,z01,ab,auf,bis,sinus,saege,filter,braun,knister,metall,saegen,glas,einzeln,stereo,quelle,puffer,hole:k=>PUF.get(k),vorrat,regler,zu,sieb,pult:()=>an()&&{c,summe,hall}},
   probe:{TON,BETT,INSTR,SCHLAG,STUECK,schritt,rechne,glatt,schleife,SR}}})(); // probe: zum Messen ohne Browser

@@ -139,17 +139,17 @@ const SPIELE={
       ['f15','Seriensieger','Gewinne 10 Runden.',3,['siege',10]],
       ['f16','Online-Champion','Gewinne eine Online-Runde.',3,['siegeOnline',1]]]},
   mc:{
-    /* 12 Blöcke in der Sekunde: so schnell gräbt eine Netheritschaufel durch Erde */
+    /* 20 Blöcke in der Sekunde: so schnell gräbt eine Netheritschaufel mit Effizienz V durch Erde. Mit Glück gibt ein Erz bis zu vier Stück. */
     pruefe(r,sek){
       const zeit=zahl(r.zeit,0,7200);if(zeit<3||zeit>sek+15)return null;
-      const x={zeit,kreativ:r.kreativ?1:0,abgebaut:zahl(r.abgebaut,0,40000),gebaut:zahl(r.gebaut,0,40000),holz:zahl(r.holz,0,5000),kohle:zahl(r.kohle,0,5000),eisen:zahl(r.eisen,0,3000),kristall:zahl(r.kristall,0,400),schleim:zahl(r.schleim,0,3000),tiefe:zahl(r.tiefe,0,256),ziele:zahl(r.ziele,0,18),fertig:zahl(r.fertig,0,1e6),
-        diamant:zahl(r.diamant,0,1000),besiegt:zahl(r.besiegt,0,5000),tiere:zahl(r.tiere,0,2147483647),waechter:zahl(r.waechter,0,20),truhen:zahl(r.truhen,0,400),weg:zahl(r.weg,0,1e5),bio:zahl(r.bio,0,2097151),arten:zahl(r.arten,0,700),werk:zahl(r.werk,0,1e5),ernte:zahl(r.ernte,0,5000)};
-      if(x.abgebaut>zeit*12+60||x.gebaut>zeit*10+50||x.holz+x.kohle+x.eisen+x.kristall+x.diamant>x.abgebaut+x.schleim+x.truhen*12+10||x.kristall>zeit/10+4||x.diamant>zeit/6+8||x.besiegt>zeit+5||x.schleim>x.besiegt&&x.besiegt>0||x.waechter>zeit/20+1||bits(x.tiere)>zeit/1.5+4
-        ||x.truhen>zeit/6+3||x.weg>zeit*12+80||bits(x.bio)>zeit/4+4||x.werk>zeit*70+300||x.ernte>x.abgebaut||x.schleim>zeit/2+3||(x.fertig&&x.fertig<150))return null;
+      const x={zeit,kreativ:r.kreativ?1:0,abgebaut:zahl(r.abgebaut,0,40000),gebaut:zahl(r.gebaut,0,40000),holz:zahl(r.holz,0,5000),kohle:zahl(r.kohle,0,5000),eisen:zahl(r.eisen,0,3000),kristall:zahl(r.kristall,0,400),schleim:zahl(r.schleim,0,3000),tiefe:zahl(r.tiefe,0,265),ziele:zahl(r.ziele,0,22),fertig:zahl(r.fertig,0,1e6),
+        diamant:zahl(r.diamant,0,1000),besiegt:zahl(r.besiegt,0,5000),tiere:zahl(r.tiere,0,2147483647),waechter:zahl(r.waechter,0,20),truhen:zahl(r.truhen,0,400),weg:zahl(r.weg,0,1e5),bio:zahl(r.bio,0,2147483647),arten:zahl(r.arten,0,900),werk:zahl(r.werk,0,1e5),ernte:zahl(r.ernte,0,5000),tiere2:zahl(r.tiere2,0,2147483647),bio2:zahl(r.bio2,0,2147483647)};
+      if(x.abgebaut>zeit*20+60||x.gebaut>zeit*10+50||x.holz+x.kohle+x.eisen+x.kristall+x.diamant>x.abgebaut*4+x.schleim+x.truhen*12+10||x.kristall>zeit/8+6||x.diamant>zeit/3+12||x.besiegt>zeit*2+10||x.schleim>x.besiegt&&x.besiegt>0||x.waechter>zeit/20+1||bits(x.tiere)+bits(x.tiere2)>zeit/1.5+4
+        ||x.truhen>zeit/6+3||x.weg>zeit*12+80||bits(x.bio)+bits(x.bio2)>zeit/4+4||x.werk>zeit*70+300||x.ernte>x.abgebaut||x.schleim>zeit/2+3||(x.fertig&&x.fertig<150))return null;
       if(x.kreativ)return{zeit,kreativ:1,gebaut:x.gebaut};return x},
     summe(s,r){add(s,'zeit',r.zeit);add(s,'sitzungen',1);if(r.kreativ){add(s,'gebautKreativ',r.gebaut);return}
       add(s,'abgebaut',r.abgebaut);add(s,'gebaut',r.gebaut);add(s,'holz',r.holz);add(s,'kohle',r.kohle);add(s,'eisen',r.eisen);add(s,'kristall',r.kristall);add(s,'schleim',r.schleim);max(s,'tiefe',r.tiefe);add(s,'ziele',r.ziele);
-      for(const k of['diamant','besiegt','waechter','truhen','weg','werk','ernte'])if(r[k])add(s,k,r[k]);if(r.arten)max(s,'arten',r.arten);sammle(s,'tierArten',r.tiere||0);sammle(s,'biome',r.bio||0);
+      for(const k of['diamant','besiegt','waechter','truhen','weg','werk','ernte'])if(r[k])add(s,k,r[k]);if(r.arten)max(s,'arten',r.arten);for(const[k,q]of[['tierArten','tiere'],['biome','bio']]){sammle(s,k,r[q]||0);sammle(s,k+'2',r[q+'2']||0);if(s[k+'2'])s[k]=bits(s[k+'M'])+s[k+'2']} // ab der 31. Art zählt eine zweite Zahl
       if(r.fertig){add(s,'fertig',1);min(s,'bestzeit',r.fertig)}if(r.online)add(s,'onlineAbgebaut',r.abgebaut)},
     zeige:[['abgebaut','Blöcke abgebaut'],['gebaut','Blöcke gesetzt'],['tiefe','Tiefster Punkt'],['kristall','Kristalle'],['diamant','Diamanten'],['besiegt','Monster besiegt'],['biome','Landschaften'],['weg','Blöcke gelaufen'],['bestzeit','Bestzeit bis zu den Kristallen']],
     rang:[['bestzeit','Bestzeit bis zu den Kristallen',1],['abgebaut','Blöcke abgebaut'],['kristall','Kristalle']],

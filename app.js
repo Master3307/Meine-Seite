@@ -30,7 +30,7 @@ $('hud').addEventListener('click',e=>{if(performance.now()-tapped>900){const b=e
 $('b-pause').onclick=()=>ST.mode==='play'?pause():resume();
 const snd=()=>{$('b-snd').setAttribute('aria-pressed',S.snd);$('b-mus').setAttribute('aria-pressed',S.mus!==false)};
 const tonKnopf=(id,f)=>{$(id).onclick=()=>{f();snd();save();Snd.ok();if(ST.mode==='play')$('cv').focus({preventScroll:true})}};
-tonKnopf('b-snd',()=>{S.snd=!S.snd});tonKnopf('b-mus',()=>{S.mus=S.mus===false}); // Musik gibt es nur in Battlefront
+tonKnopf('b-snd',()=>{S.snd=!S.snd});tonKnopf('b-mus',()=>{S.mus=S.mus===false}); // Musik gibt es in Battlefront und Minecraft
 if(document.fullscreenEnabled&&$('stage').requestFullscreen){$('b-full').hidden=false;$('b-full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $('stage').requestFullscreen()}catch(e){$('b-full').hidden=true}if(ST.mode==='play')$('cv').focus({preventScroll:true})}}
 $('skinFile').onchange=e=>{const f=e.target.files[0];if(f)GAMES.mc.readSkin(f);e.target.value=''};
 new ResizeObserver(()=>{if(ST.g)fit()}).observe($('stage'));

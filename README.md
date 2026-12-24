@@ -10,7 +10,7 @@ Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Abhä
 |---|---|---|
 | Battlefront 2 | **Stellung halten** | Geschützstellung gegen Drohnenwellen: sechs Karten, die sich während der Runde verändern, sechs Fähigkeiten, 18 Arten von Gegnern, vier Bosse, elf Naturkatastrophen, Hitze, EMP, Railgun, Kombo- und Risiko-Verbesserungen. Dazu ein täglicher Einsatz mit Serie und Koop für bis zu drei mit härteren Wellen |
 | Fortnite | **Letzte Insel** | Battle Royale auf einer großen Insel mit Bergen, Flüssen und Seen, allein oder im Team (Duo, Trio, Squad). Wahlweise von oben (2D) oder in 3D mit eigener Licht-Engine, Schatten, Tageszeiten und FPS-Anzeige |
-| Minecraft | **Tiefbau** | Endlose Blockwelt von der Seite: 21 Landschaften, Höhlen und eine Unterwelt, über 500 Blöcke, rund 460 Rezepte, 31 Tiere und Monster mit einem Endgegner. Überleben oder Kreativ, beliebig viele eigene Welten, die sich speichern und als Datei mitnehmen lassen |
+| Minecraft | **Tiefbau** | Endlose Blockwelt von der Seite: 41 Landschaften, Höhlen, Unterwelt und Ende mit Enderdrache, über 600 Blöcke, rund 600 Rezepte, 62 Tiere und Monster. Fließendes Wasser, Redstone, Verzauberungen, Bauwerke mit Monsterspawnern. Überleben oder Kreativ, beliebig viele eigene Welten mit je 66 eigenen Fortschritten, die sich speichern und als Datei mitnehmen lassen |
 
 Dazu kommen:
 
@@ -21,7 +21,7 @@ Dazu kommen:
 - **Bestenliste und Profil** für alle drei Spiele: Mit einem Konto (nur Name und Passwort) stehst du in der Bestenliste, die alle 5 Minuten neu berechnet wird, und siehst deine Werte im Profil
 - **Tages-Einsatz** in Battlefront: Jeden Tag bekommen alle dieselben 10 Wellen, mit eigener Tages-Bestenliste. Wer jeden Tag mindestens bis Welle 2 kommt, baut eine Serie auf. Der Tag endet um 0 Uhr deutscher Zeit
 - **Freunde**: Mit Konto kannst du Anfragen verschicken, sehen, wer online ist, dich mit Freunden vergleichen und direkt in ihren Battlefront-Trupp springen. Wer nicht gesehen werden will, schaltet das aus oder sperrt andere
-- **Eigene Klänge und Musik** in Battlefront: alles im Browser berechnet, ein Stück je Karte, das mit der Lage lauter und dichter wird. Die Musik lässt sich einzeln ausschalten
+- **Eigene Klänge und Musik** in Battlefront und Minecraft: alles im Browser berechnet. In Battlefront ein Stück je Karte, das mit der Lage lauter und dichter wird, in Minecraft eine eigene Stimme für jedes Tier und Monster. Die Musik lässt sich einzeln ausschalten
 - **Erfolge**: 53 in Battlefront, 16 in Fortnite, 56 in Minecraft, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
@@ -61,6 +61,7 @@ fn3w.js                     Fortnite 3D: baut die Insel als 3D-Welt
 fn3d.js                     Fortnite 3D: Kamera, Steuerung, Anzeige und FPS-Anzeige
 mcwelt.js                   Minecraft: Regeln, Blöcke, Rezepte, Tiere und die Landschaft aus der Saat, auch auf dem Server
 mcbild.js                   Minecraft: malt Blöcke, Dinge, Werkzeug, Tiere und Figuren
+mcklang.js                  Minecraft: Stimmen, Schritte, Umgebungsgeräusche und Musik, alles aus Code
 mc.js                       Minecraft-Welt: „Tiefbau“
 app.js                      Weltwechsel, Menüs, Statistik, Essensrechner, Quiz
 altbrowser.js               Hinweis, wenn der Browser zu alt für die Seite ist

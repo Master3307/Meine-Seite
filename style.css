@@ -229,7 +229,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 [data-w=fn] .meter{background:#061853aa;transform:skewX(-11deg)}[data-w=fn] .meter i{background:linear-gradient(#6fe0ff,#18a8f5)}
 [data-w=mc] .meter{background:#5d5348;border:3px solid #1a0f08}[data-w=mc] .meter i{background:linear-gradient(#ffb04d 40%,#d8621f 40%);transition:width .25s steps(8)}
 
-.vol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 26px;margin-top:12px}.vol label{display:flex;justify-content:space-between}.vol b{font-weight:400}.vol input{margin:0}
+.vol{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 26px;margin-top:12px}.vol label{display:flex;justify-content:space-between}.vol b{font-weight:400}.vol input{margin:0}.vol~h3{margin-top:16px}
 
 /* Quiz */
 #qs{display:grid;gap:26px 44px;margin:26px 0 32px}@media(min-width:760px){#qs{grid-template-columns:repeat(2,minmax(0,1fr))}#res{grid-template-columns:repeat(2,minmax(0,1fr))}}

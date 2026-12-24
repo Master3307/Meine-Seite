@@ -1160,14 +1160,16 @@ const dienst = (() => {
         const w = e.w[e.i], K = w && F.WP[w.k];
         if (!K || e.air > 0 || e.down) return;
         gehe(p, e, x, y, a);
-        if (s.length !== (K.p || 1)) throw UNFUG;
-        const m = Math.ceil(K.spr * 1000);
-        s = s.map(d => ganz(d, -m, m) / 1000);
+        if (s.length > 8) throw UNFUG;
+        for (const d of s) ganz(d, -2000, 2000);
         ganz(T, 0, 1e15);
-        if (F.voll(e)) {
+        // abgelehnt, oder der Schuss kam noch mit der alten Waffe: der Browser bekommt den echten Stand
+        const m = Math.ceil(K.spr * 1000);
+        if (F.voll(e) || s.length !== (K.p || 1) || s.some(d => d < -m || d > m)) {
           waffen(e, e.rel || 0);
           return;
         }
+        s = s.map(d => d / 1000);
         if (e.rel > 0 && e.rel < 0.16) {
           e.rel = 0;
           w.m = K.mag;

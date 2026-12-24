@@ -64,6 +64,40 @@ test('Online: Letzte Insel in 2D im Squad', () =>
 test('Online: Letzte Insel in 3D im Duo', () =>
   vergleiche('online-fn-3d', insel({ saat: 32, d3: true, team: 2, sekunden: 90 })));
 
+/* Eine laufende Runde. Anna steht mit zwei Waffen auf freier Fläche und meldet nur, was der Test schickt */
+function gelandet(d3) {
+  const t = treffen('fn', { fn3: d3, f3q: 1, fnM: 1 }, { saat: 31 }), { s, seiten, leitung } = t;
+  for (const q of seiten) knopf(q, 'nz-bereit', { an: 1 });
+  for (let i = 0; i < 30 * 30 && !leitung.letzte[1].start; i++) leitung.weiter(1000 * DT);
+  const { g, gelaende: G } = s.js('FN'), e = g.all.find(p => p.n === 'Anna');
+  const frei = (x, y) => G.inside(x, y, 0.95) && !G.at(x, y).some(o => G.hitBox(o, x, y, 16)),
+    stelle = (x, y) => Object.assign(e, { x, y, z: G.H(x, y) });
+  Object.assign(e, { wait: false, air: 0, w: [{ k: 'schrot', r: 1, m: 5 }, { k: 'sturm', r: 1, m: 25 }, null] });
+  for (let i = 0; i < 1e4 && !frei(e.x, e.y); i++) stelle((i % 100) * 50 - 2500, ((i / 100) | 0) * 50 - 2500);
+  assert.ok(frei(e.x, e.y));
+  const ort = (x, y) => (d3 ? [x, y, G.H(x, y) * 100, 0, 0] : [x, y, 0]).map(Math.round);
+  const sag = (art, x, y, ...m) => {
+    seiten[0].js('Netz').sag([art, ...ort(x, y), ...m]);
+    leitung.weiter(100);
+  };
+  return { ...t, g, e, d3, frei, stelle, sag };
+}
+/* Derselbe Test in 2D und in 3D */
+const beide = (name, tue) => {
+  for (const d3 of [false, true]) test(`Online: ${name} (${d3 ? '3D' : '2D'})`, () => tue(gelandet(d3)));
+};
+
+beide('Wer die Waffe wechselt, fliegt nicht raus', t => {
+  const { e, d3, sag, leitung } = t;
+  // Der Server hat noch die Schrotflinte, der Browser schießt schon mit dem Sturmgewehr: eine Kugel statt sieben
+  for (let i = 0; i < 12; i++) sag('f', e.x, e.y, 0, ...(d3 ? [0, 0] : [0]));
+  assert.ok(!e.weg, 'die Verbindung hält');
+  assert.equal(e.w[0].m, 5, 'geschossen hat er nicht');
+  // der Browser bekommt den echten Stand
+  assert.deepEqual(leitung.letzte[0].waf, ['waf', -1, [[2, 1, 5], [1, 1, 25], 0], 0]);
+  pruefe(t);
+});
+
 test('Online: Battlefront im Trupp', () => {
   const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }),
     { s, seiten, leitung } = t,

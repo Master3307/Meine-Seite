@@ -124,7 +124,8 @@ T('unter1',4,.24,{h:.5,min:7},()=>{const s=stimme({p:[[0,74],[1.6,98],[3.8,52]],
 
 /* Endlose Umgebungen */
 const BETT={
-  wald:{v:.05,f:()=>{const b=braun(),f=filter(1),w=sinus();return t=>f(b()+rau()*.25,700+280*w(.27),.7)*(.7+.3*w(.0))}},wind:{v:.085,f:()=>{const f=filter(1),g=filter(1),w=sinus(),x=sinus();return t=>f(rau(),420+230*w(.27),1.6)*(.65+.35*x(.41))+g(rau(),900+500*w(.13),7)*.35}},
+  /* Beide gleichmäßig laut: Rauschen, das an- und abschwillt, klingt nach Brandung. Blätter sind lauter kleine Knistertöne, der Wind ein Pfeifen, das nur die Höhe wechselt */
+  wald:{v:.1,f:()=>{const k=knister(1700,6200,1.6,6),w=sinus();return t=>k(230+50*w(.41))}},wind:{v:.075,f:()=>{const f=filter(1),g=filter(1),w=sinus(),x=sinus(),y=sinus();return t=>{const a=390+130*w(.27)+60*x(.41),b=830+260*y(.135);return f(rau(),a,8)*Math.sqrt(390/a)+g(rau(),b,14)*Math.sqrt(830/b)*.6}}},
   meer:{v:.11,f:()=>{const f=filter(),g=filter(1),w=sinus();return t=>{const e=.5+.5*w(.135);return f(rau(),260+900*e*e)*(.35+.65*e)+g(rau(),2600,.8)*e**4*.4}}},nacht:{v:.045,f:i=>{const s=sinus(),q=sinus(),n=filter(1);return t=>{const a=(t*1.62+i*.4)%1,b=(t*2.43+.3)%1;return s(4350+i*90)*(a<.4&&(a*28)%1<.5?.6:0)+q(5120)*(b<.3&&(b*24)%1<.5?.35:0)+n(rau(),380,1)*.5}}},
   hoehle:{v:.075,f:()=>{const b=braun(),f=filter(),n=filter(1),w=sinus();return t=>f(b(),130)*1.5+n(rau(),230+60*w(.27),9)*.8}},glut:{v:.12,f:()=>{const b=braun(),f=filter(),k=knister(300,1500,5),w=sinus();return t=>f(b(),150+70*w(.27))*1.8+k(5)*.25}},ende:{v:.08,f:i=>{const a=sinus(),b=sinus(),n=filter(1),w=sinus();return t=>(a(55+i*.27)+.6*b(82.4))*(.7+.3*w(.135))+n(rau(),600+300*w(.27),10)*.6}},
   tauch:{v:.13,f:()=>{const b=braun(),f=filter(),w=sinus();return t=>f(b(),190+60*w(.4))*1.6}},bach:{v:.1,f:()=>{const f=filter(1),b=blasen(70,400,1700,99)();return t=>f(rau(),1100,.7)*.5+b(t)*.8}},lava:{v:.1,f:()=>{const b=braun(),f=filter(),k=knister(260,900,6);return t=>f(b(),210)*1.4+k(9)*.5}}};
@@ -170,13 +171,20 @@ function block(n,art,x,y){if(!S.snd)return;const s=stoffVon(n),[k,v,r]=BLOCKART[
 function umgebung(soll){const p=P;for(const[n,q]of laeuft)if(!soll[n]){zu(q.g.gain,0,.7);q.s.stop(p.c.currentTime+3.5);laeuft.delete(n)}for(const n in soll){let q=laeuft.get(n);if(!q){if(!hole('mcu'+n)){vorrat([bettKey(n)]);continue}q=quelle(puffer(bettKey(n)),p.natur,0,0,0,1,p.c.currentTime);q.s.loop=true;laeuft.set(n,q)}zu(q.g.gain,soll[n]*BETT[n].v*2.2,1)}}
 /* Musik einen Tick vorausplanen. Fehlende Töne bleiben still und entstehen im Leerlauf. */
 function spiele(a,stand,v,x=0){const c=P.c,d=30/a.p.b;if(stand.t<c.currentTime)stand.t=c.currentTime+.08;while(stand.t<c.currentTime+.4){schritt(a,(i,m,l,s)=>{const k=instrKey(i,Math.round(m/2)*2);if(!hole(k[0])){vorrat([k]);return}quelle(puffer(k),P.musik,l*v,max(-1,min(1,s+x)),.18,2**((m-Math.round(m/2)*2)/12),stand.t)});stand.t+=d}}
+/* Was in welcher Landschaft klingt: l Blätter, g Gras, w Wind, v Vögel am Tag, e Eulen und z Grillen in der Nacht. Wer hier fehlt (Strand, Meer, Pilzland, Blasser Garten), hat davon nichts. */
+const NATUR={0:'lvez',1:'gvz',2:'lvez',3:'lvez',4:'lvz',5:'lvz',6:'lvz',7:'gvz',8:'w',9:'w',10:'lvez',11:'w',12:'w',15:'w',16:'lvez',17:'gvz',30:'lvz',31:'lvez',32:'we',33:'w',34:'gvz',35:'w',36:'wv',37:'gvz',39:'lvez'},MEERE=[15,18,19,38];
+/* Brandung gibt es nur an offenem Meerwasser: je näher und je breiter, desto lauter. Teiche und zugefrorenes Meer bleiben still. */
+function brandung(x,y){let n=0,nah=0;if(Math.abs(y-MCW.SEE)<20)for(let i=-20;i<=20;i++)if((MCW.B[MCW.at(x+i,MCW.SEE)]||0).fq===MCW.ID.wasser&&MEERE.includes(MCW.biom(x+i))){n++;nah=max(nah,1-Math.hypot(i,y-MCW.SEE)/21)}return nah*max(0,min(1,(n-6)/12))}
+/* Welche Umgebungen gerade laufen und wie laut. Unter der Erde verklingt die Oberfläche */
+function betten(l,taub){
+  const n=NATUR[l.b]||'',frei=max(0,1-l.tief/10),s=taub?{tauch:1}:l.ende?{ende:1}:l.glut?{glut:1}:{wald:n.includes('l')?frei:n.includes('g')?frei*.45:0,wind:n.includes('w')?frei:0,meer:.9*frei*(l.meer||0),nacht:l.nacht&&n.includes('z')?frei:0,hoehle:max(0,min(1,(l.tief-8)/5))};
+  s.bach=l.bach;s.lava=l.lava;for(const k in s)if(!(s[k]>.02))delete s[k];return s}
 /* Läuft mit jedem Bild. l: wo man ist (siehe umschau in mc.js). Bleibt es aus (Pause, Menü), wird es still. */
 function takt(dt,l){
-  clearTimeout(ruht);ruht=setTimeout(stille,300);if(!S.snd||!l||!ohr){stille();return}const p=an();if(!p||p.c.state!=='running')return;const s={},meer=[14,15,18,19,38].includes(l.b),oben=!l.ende&&!l.glut&&l.tief<8;
-  if(taub)s.tauch=1;else if(l.ende)s.ende=1;else if(l.glut)s.glut=1;else if(l.tief>12)s.hoehle=1;else{if(meer)s.meer=.9;else if([8,9,12,33,35,36,39].includes(l.b))s.wind=1;else s.wald=1;if(l.nacht)s.nacht=[8,11,32,33].includes(l.b)?.3:1}if(l.bach)s.bach=l.bach;if(l.lava)s.lava=l.lava;umgebung(s);
+  clearTimeout(ruht);ruht=setTimeout(stille,300);if(!S.snd||!l||!ohr){stille();return}const p=an();if(!p||p.c.state!=='running')return;umgebung(betten(l,taub));const natur=NATUR[l.b]||'',oben=!l.ende&&!l.glut&&l.tief<5;
   /* Einzelne Laute: Vögel am Tag, Eulen in der Nacht, Unheimliches in der Tiefe */
   const wo=(n,v=8)=>ton(n,ohr.x+(Math.random()-.5)*2*v,ohr.y-1-Math.random()*4);
-  if((vogel.t-=dt)<0){vogel.t=3+Math.random()*9;if(oben&&!taub&&!meer){if(l.nacht){if(Math.random()<.35)wo('eule',11)}else if(![8,9,11,32,33].includes(l.b))wo('vogel'+(1+wahl(3)),11)}}
+  if((vogel.t-=dt)<0){vogel.t=3+Math.random()*9;if(oben&&!taub){if(l.nacht){if(natur.includes('e')&&Math.random()<.35)wo('eule',11)}else if(natur.includes('v'))wo('vogel'+(1+wahl(3)),11)}}
   if((vogel.h-=dt)<0){vogel.h=22+Math.random()*50;if(!taub)if(l.ende)wo('ende1',5);else if(l.glut)wo('unter1',8);else if(l.tief>18)wo('hoehle'+(1+wahl(3)),7)}
   if((vogel.k-=dt)<0){vogel.k=.8+Math.random()*4;if(l.lava)wo('lavap',6);else if(l.tief>12&&!l.glut&&!l.ende)wo('tropf',9)}
   const musik=S.mus!==false;zu(p.musik.gain,musik||platte?.55:0,.5);
@@ -190,7 +198,7 @@ function unter(j){if(j===taub)return;taub=j;if(an())zu(P.dumpf.frequency,j?620:1
 /* Im Leerlauf vorrechnen, was gleich gebraucht wird, dazu die Tiere aus der Nähe */
 function vorab(){if(!S.snd)return;const l=[];for(const n of['klick','ziel','plopp','xp','sprung','hieb','au','platsch','schwimm','essen','werken','tuer','fortschritt','zisch','knall'])for(let i=0;i<TON[n].n;i++)l.push(tonKey(n,i));for(const s of['gras','erde','stein','holz','blatt','sand','schiefer'])for(const k of['k','l'])for(let i=0;i<3;i++)l.push(blockKey(s,k,i));for(const n of['wald','hoehle','nacht'])l.push(bettKey(n));vorrat(l)}
 const bekannt=new Set(),kennt=k=>{if(bekannt.has(k)||!STIMME[k]||!S.snd)return;bekannt.add(k);vorrat([lautKey(k,'ruf',0),lautKey(k,'ruf',1),lautKey(k,'au',0),lautKey(k,'tot',0)])};
-return{ton,tier,block,takt,unter,vorab,kennt,
+return{ton,tier,block,takt,unter,vorab,kennt,brandung,
   /* Neue Runde: ab jetzt hört diese Spielfigur zu */
   hoert(p){ohr=p;platte=M=null;pause=8+Math.random()*12;unter(false)},
-  probe:{TON,STIMME,SCHUSS,STOFF,BETT,INSTR,NR,ruf,schritt,STUECK,stoffVon}}})();
+  probe:{TON,STIMME,SCHUSS,STOFF,BETT,INSTR,NR,ruf,schritt,STUECK,stoffVon,NATUR,betten}}})();

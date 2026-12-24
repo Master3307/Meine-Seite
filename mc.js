@@ -281,7 +281,7 @@ function umschau(){
   const ort=MCW.ortBei(x,Math.floor(p.y-.5));if(ort&&!tat('o_'+ort)&&TATEN.has('o_'+ort))tue('o_'+ort);if(!ende&&p.y>GLUT+3&&!tat('unten'))tue('unten');for(const e of g.crit)if(!MOB[e.typ].feind&&!tat('s_'+e.typ)&&TATEN.has('s_'+e.typ)&&dist(e,p)<5)tue('s_'+e.typ);
   /* Was in der Nähe gluckert und knistert */
   let bach=0,lava=0,feuer=0;for(let i=-9;i<=9;i++)for(let j=-6;j<=5;j++){const n=at(x+i,Math.floor(p.y)+j),q=B[n];if(!q)continue;const v=1-Math.hypot(i,j)/12;if(q.fq===ID.lava||n===ID.lava)lava=Math.max(lava,v);else if(q.fl&&q.pg)bach=Math.max(bach,v);else if(n===ID.feuer||n===ID.seelenfeuer)feuer=Math.max(feuer,v)}if(feuer>.2&&Math.random()<.6)laut('flamme');
-  g.lage={b,ort,ende,bach,lava,glut:!ende&&p.y>GLUT,tief,nacht:sun()<.35,kampf:g.crit.some(e=>MOB[e.typ].boss),kreativ:frei()};fortschritt();
+  g.lage={b,ort,ende,bach,lava,meer:ende?0:MCK.brandung(x,p.y),glut:!ende&&p.y>GLUT,tief,nacht:sun()<.35,kampf:g.crit.some(e=>MOB[e.typ].boss),kreativ:frei()};fortschritt();
   if(frei()){put('mcGoal','Kreativmodus: alles da, du kannst fliegen.');return}
   if(g.goal<GOAL.length&&GOAL[g.goal][1]()){g.goal++;g.dirty=true;if(zs)zs.ziele++;laut('ziel');toast(g.goal<GOAL.length?'Ziel erreicht':'Alle Ziele geschafft!');
     if(g.goal===ERSTE&&!g.on){const r=S.rec.mc=S.rec.mc&&S.rec.mc.time?S.rec.mc:{time:1e9};r.time=Math.min(r.time,Math.round(g.time));save();store();if(zs){zs.fertig=Math.round(g.time);melde()}win();return}}

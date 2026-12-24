@@ -1754,6 +1754,6 @@
         const g = X.g;
         if (g && g.on && g.d3) post3[k](...a);
       };
-    Netz.auf(['hallo', Netz.V, 'f3', S.name, S.lvl.fn, X.modus()], h);
+    Netz.auf(['hallo', FASSUNG, 'f3', S.name, S.lvl.fn, X.modus()], h);
   }
 })();

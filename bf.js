@@ -54,36 +54,6 @@ GAMES.bf = (() => {
     kettig = false,
     rail = null;
 
-  /* ---------- Zufall mit festem Startwert: gleiche Zahl, gleiche Folge ---------- */
-  /* So bekommt im Tages-Einsatz jeder dieselben Wellen. Nur fürs Aussehen bleibt es bei Math.random. */
-  function zufall(n) {
-    let s = n | 0;
-    const f = () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let r = Math.imul(s ^ (s >>> 15), 1 | s);
-      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    };
-    f.r = (a, b) => a + f() * (b - a);
-    f.p = l => l[Math.floor(f() * l.length)];
-    f.i = () => Math.floor(f() * 2147483647);
-    return f;
-  }
-  const misch = (...a) => {
-    let h = 2166136261;
-    for (const x of a) {
-      const s = String(x);
-      for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      h ^= 124;
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  };
-  const frisch = () => Math.floor(Math.random() * 2147483647);
-
   /* ---------- Gegner. Die Bilder dazu stehen in bfbild.js, hier nur, was die Regeln brauchen. ---------- */
   // neue Arten nur hinten anhängen: die Nummer steht in den Nachrichten
   const CORE = [[-128, 12], [4, 22], [132, 10]],
@@ -420,7 +390,7 @@ GAMES.bf = (() => {
 
   /* Ein Gegner. s: Saat für seinen eigenen Zufall, dann verhält er sich jedes Mal gleich. o: Werte, die anders sein
      sollen */
-  function spawn(type, kap = 0, s = frisch(), o) {
+  function spawn(type, kap = 0, s = neueSaat(), o) {
     const R = zufall(s),
       side = R() < 0.5 ? -1 : 1,
       v = LV[g.lv].v,
@@ -1960,7 +1930,7 @@ GAMES.bf = (() => {
      Ass oder Sorte des Brockens].
      Ereignis und Brocken kommen aus einem eigenen Zufall, so lässt sich prüfen, ob die Welle davor schon eins hatte. */
   function plan(n, seed, N = 1, karte = 0, koop = 0) {
-    const R = zufall(misch(seed, n, 'w')),
+    const R = zufall(saatAus(seed, n, 'w')),
       K = KARTEN[karte] || KARTEN[0],
       q = [],
       w = n + (koop ? 2 : 0),
@@ -2012,7 +1982,7 @@ GAMES.bf = (() => {
       spez(a * d);
       if (n === 3) neu(3, 'bomber');
       if (n === 2) neu(2, 'fighter');
-      const E = zufall(misch(seed, n, 'e')),
+      const E = zufall(saatAus(seed, n, 'e')),
         e = a * d + 3,
         wirf = (m, ty, von = 1) => {
           for (let i = 0; i < m; i++) q.push([E.r(von, e), 'stein', 0, E.i(), ty]);
@@ -2022,9 +1992,9 @@ GAMES.bf = (() => {
          reihum aus der gemischten Liste der Karte. */
       const kat = [],
         l = K.ev.slice(),
-        O = zufall(misch(seed, 'eo'));
+        O = zufall(saatAus(seed, 'eo'));
       for (let b = 0; b * 5 < n; b++) {
-        const Z = zufall(misch(seed, b, 'ek')), x = Z() < 0.5 ? 0 : 1;
+        const Z = zufall(saatAus(seed, b, 'ek')), x = Z() < 0.5 ? 0 : 1;
         kat.push(b * 5 + (b ? 1 : 3) + x);
         if (b && Z() < 0.6) kat.push(b * 5 + 3 + x);
       }
@@ -2820,7 +2790,7 @@ GAMES.bf = (() => {
   /* Auswahl für Geschütz u. ohne: Basis-Verbesserungen, die im Koop schon ein anderer angeboten bekommt. alt: Karten,
      die beim Neuauslosen nicht wiederkommen. Gleiche Saat, gleiche Karten. */
   function angebot(u, ohne, alt) {
-    const R = zufall(misch(g.seed, g.wave, 'l', u.seat, alt ? alt.join() : '')),
+    const R = zufall(saatAus(g.seed, g.wave, 'l', u.seat, alt ? alt.join() : '')),
       frei = m => m.ok(u) && !(m.b && ohne && ohne.has(m.id)) && !(alt && alt.includes(m.id));
     const mische = l => {
         for (let i = l.length - 1; i > 0; i--) {
@@ -2931,7 +2901,7 @@ GAMES.bf = (() => {
   const tage = n => (n === 1 ? '1 Tag' : n + ' Tage');
   function tagPanel() {
     const T = tagStand();
-    return `<section class="tagp"><h3>Tages-Einsatz</h3><p>${TAGW} Wellen auf Veteran, heute für alle gleich. Spiel jeden Tag mindestens bis Welle 2, dann wächst deine Serie.</p><p class="klein">Karte heute: ${KARTEN[tagKarte(misch('bf-tag-' + heute()))].n}</p>
+    return `<section class="tagp"><h3>Tages-Einsatz</h3><p>${TAGW} Wellen auf Veteran, heute für alle gleich. Spiel jeden Tag mindestens bis Welle 2, dann wächst deine Serie.</p><p class="klein">Karte heute: ${KARTEN[tagKarte(saatAus('bf-tag-' + heute()))].n}</p>
   <dl><div><dt>Serie</dt><dd>${tage(T.serie)}</dd></div><div><dt>Heute</dt><dd>${T.fertig ? 'geschafft' : T.gesichert ? 'gesichert' : 'offen'}</dd></div><div><dt>Bestes heute</dt><dd>${T.best ? num(T.best) : '–'}</dd></div></dl>
   <p class="klein" id="bfRest">${rest()}</p><button class="btn" data-act="tag">Tages-Einsatz starten</button></section>`;
   }
@@ -2959,11 +2929,11 @@ GAMES.bf = (() => {
       return;
     }
     on = null;
-    const tages = art === 'tag', tag = tages ? heute() : null, seed = tages ? misch('bf-tag-' + tag) : frisch();
+    const tages = art === 'tag', tag = tages ? heute() : null, seed = tages ? saatAus('bf-tag-' + tag) : neueSaat();
     if (window.Konto) Konto.start('bf', tages);
     g = neuG({
       karte: tages ? tagKarte(seed) : kWahl(), lv: tages ? 1 : S.lvl.bf, seed, tages, fest: tages, tag,
-      Rh: zufall(misch(seed, 'h')),
+      Rh: zufall(saatAus(seed, 'h')),
     });
     g.tu = [neuTu(0, { touch: ST.touch, fa: fWahl() })];
     resize(true);
@@ -4478,8 +4448,8 @@ GAMES.bf = (() => {
     };
     Netz.auf(
       zurueck
-        ? ['hallo', Netz.V, 'bf', S.name, 'zurueck', zurueck, ST.touch ? 1 : 0]
-        : ['hallo', Netz.V, 'bf', S.name, 'halle', ST.touch ? 1 : 0],
+        ? ['hallo', FASSUNG, 'bf', S.name, 'zurueck', zurueck, ST.touch ? 1 : 0]
+        : ['hallo', FASSUNG, 'bf', S.name, 'halle', ST.touch ? 1 : 0],
       h
     );
   }
@@ -4563,7 +4533,7 @@ GAMES.bf = (() => {
     .map(s => {
       const p = d.ps.find(x => x[0] === s);
       return p
-        ? `<li class="${p[3] ? 'ok' : ''}"><i style="background:${FARBE[s]}"></i><b translate="no">${Netz.esc(p[1])}</b>${p[2] ? '<small>Gast</small>' : ''}${s === d.du ? ' (du)' : ''}<span>${SITZ[s]}, ${p[3] ? 'bereit' : 'wartet'}</span>${chef && s !== d.du ? `<button class="btn alt" data-act="kx" data-s="${s}" aria-label="${Netz.esc(p[1])} entfernen">×</button>` : ''}</li>`
+        ? `<li class="${p[3] ? 'ok' : ''}"><i style="background:${FARBE[s]}"></i><b translate="no">${esc(p[1])}</b>${p[2] ? '<small>Gast</small>' : ''}${s === d.du ? ' (du)' : ''}<span>${SITZ[s]}, ${p[3] ? 'bereit' : 'wartet'}</span>${chef && s !== d.du ? `<button class="btn alt" data-act="kx" data-s="${s}" aria-label="${esc(p[1])} entfernen">×</button>` : ''}</li>`
         : `<li class="frei"><i style="background:${FARBE[s]}"></i><span>${SITZ[s]}: frei</span></li>`;
     })
     .join('')}</ul>
@@ -4572,7 +4542,7 @@ GAMES.bf = (() => {
     LV.map(l => l.n),
     S.lvl.bf
   )}${kartenWahl()}${faehWahl()}${chef ? `<button class="tog" data-act="ko" aria-pressed="${!!d.of}">In der Halle zeigen <b>${d.of ? 'Ja' : 'Nein'}</b></button>` : ''}
-  ${hMeld ? `<p class="nzm" role="alert">${Netz.esc(hMeld)}</p>` : ''}<p id="nzT" class="nzm" role="status"></p><p class="nzh">Wer bereit ist, schickt seine Wünsche mit. Bei der Schwierigkeit gilt der Durchschnitt, die Karte wird aus euren Wünschen ausgelost.</p>
+  ${hMeld ? `<p class="nzm" role="alert">${esc(hMeld)}</p>` : ''}<p id="nzT" class="nzm" role="status"></p><p class="nzh">Wer bereit ist, schickt seine Wünsche mit. Bei der Schwierigkeit gilt der Durchschnitt, die Karte wird aus euren Wünschen ausgelost.</p>
   <div class="stack row"><button class="btn" data-act="kr" data-an="${an ? 0 : 1}">${an ? 'Moment noch' : 'Bereit'}</button><button class="btn alt" data-act="kv">Verlassen</button></div></div>`);
     const f = fokus && $('menu').querySelector(fokus);
     if (f) f.focus({ preventScroll: true });
@@ -4999,7 +4969,7 @@ GAMES.bf = (() => {
     if (!on.shop.ids.length) return;
     setMode('pick');
     menu(
-      `<div class="box wide"><h2>Welle ${n} überstanden</h2>${unb ? `<p class="unb">Unberührt! +${num(unb)} Punkte</p>` : ''}<p>Wähl eine Verbesserung für dein Geschütz. Reparatur, Störsender, Generator, EMP-Spule, Kapselverstärker, Magnetfeld, Recycling, Abwehrfeld, Letzte Reserve, Verstärkte Zellen und Kondensator gelten für alle. Als Nächstes: ${Netz.esc(vor || '')}.</p><div class="cards">${on.shop.ids.map((id, i) => karte(u, id, i)).join('')}</div>${wurfKnopf(on.shop.wurf)}<p class="nzh"><b id="bfUhr"></b> <span id="bfWarte"></span></p></div>`
+      `<div class="box wide"><h2>Welle ${n} überstanden</h2>${unb ? `<p class="unb">Unberührt! +${num(unb)} Punkte</p>` : ''}<p>Wähl eine Verbesserung für dein Geschütz. Reparatur, Störsender, Generator, EMP-Spule, Kapselverstärker, Magnetfeld, Recycling, Abwehrfeld, Letzte Reserve, Verstärkte Zellen und Kondensator gelten für alle. Als Nächstes: ${esc(vor || '')}.</p><div class="cards">${on.shop.ids.map((id, i) => karte(u, id, i)).join('')}</div>${wurfKnopf(on.shop.wurf)}<p class="nzh"><b id="bfUhr"></b> <span id="bfWarte"></span></p></div>`
     );
     const c = $('menu').querySelector('.card');
     if (c) c.focus({ preventScroll: true });
@@ -5044,7 +5014,7 @@ GAMES.bf = (() => {
     boom(W / 2, H - 60, d.sieg ? 1.4 : 2.4, d.sieg ? 24 : 50);
     ton(d.sieg ? 'sieg' : 'verloren');
     over(`<div class="box"><h2>${d.sieg ? 'Stellung gehalten' : 'Stellung verloren'}</h2><p>Ihr habt bis Welle ${+d.w || 0} gehalten. Zusammen ${num(+d.team || 0)} Punkte.</p>
-  <dl class="res">${ps.map(p => `<div><dt>${Netz.esc(p[0] === on.sitz ? 'Du' : String(p[1]))}</dt><dd>${num(+p[2] || 0)}</dd><small>${+p[3] || 0} Abschüsse, ${p[4] ? Math.round((p[5] / p[4]) * 100) : 0} %</small></div>`).join('')}</dl>
+  <dl class="res">${ps.map(p => `<div><dt>${esc(p[0] === on.sitz ? 'Du' : String(p[1]))}</dt><dd>${num(+p[2] || 0)}</dd><small>${+p[3] || 0} Abschüsse, ${p[4] ? Math.round((p[5] / p[4]) * 100) : 0} %</small></div>`).join('')}</dl>
   <p class="klein">${d.zaehlt ? 'Die Runde zählt für dein Konto.' : window.Konto && Konto.token() ? 'Für dein Konto zählt die Runde erst ab 10 eigenen Treffern.' : 'Mit Konto zählt die Runde auch für die Bestenliste.'}</p>
   <div class="stack row"><button class="btn" data-act="nochmal">Nochmal</button><button class="btn alt" data-act="menu">Zum Menü</button></div></div>`);
   }
@@ -5053,9 +5023,9 @@ GAMES.bf = (() => {
      frühestens ----------
      Z[w]: Sekunden, bis Welle w frühestens beginnt. P[w]: Punkte, die bis zum Ende von Welle w höchstens möglich sind
      (jeder Abschuss mit Kombo ×5, alle Boni). */
-  const tagKarte = seed => zufall(misch(seed, 'k')).i() % KARTEN.length; // Karte des Tages, für alle gleich
+  const tagKarte = seed => zufall(saatAus(seed, 'k')).i() % KARTEN.length; // Karte des Tages, für alle gleich
   function grenze(tag) {
-    const seed = misch('bf-tag-' + tag), ka = tagKarte(seed), m = LV[1].m * fak(ka, 'pkt'), Z = [0], P = [0];
+    const seed = saatAus('bf-tag-' + tag), ka = tagKarte(seed), m = LV[1].m * fak(ka, 'pkt'), Z = [0], P = [0];
     let z = 0, p = 0;
     for (let n = 1; n <= TAGW; n++) {
       const Q = plan(n, seed, 1, ka);
@@ -5134,7 +5104,7 @@ GAMES.bf = (() => {
     msgLeer();
     clearTimeout(zaehlT);
     g = neuG({
-      demo: true, karte: kGew() < 0 ? irnd(0, KARTEN.length - 1) : kGew(), seed: frisch(), Rh: zufall(frisch()),
+      demo: true, karte: kGew() < 0 ? irnd(0, KARTEN.length - 1) : kGew(), seed: neueSaat(), Rh: zufall(neueSaat()),
     });
     g.tu = [neuTu(0)];
     resize(true);
@@ -5336,8 +5306,6 @@ GAMES.bf = (() => {
       nimm,
       vorschau,
       plan,
-      misch,
-      zufall,
       grenze,
       heizt,
       punkte,

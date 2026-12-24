@@ -1,35 +1,8 @@
 'use strict';
-/* Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe. Jedes Spiel meldet sich in GAMES an. */
-const $ = i => document.getElementById(i),
-  TAU = Math.PI * 2,
-  GAMES = {};
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
-  lerp = (a, b, t) => a + (b - a) * t,
-  rnd = (a, b) => a + Math.random() * (b - a),
-  irnd = (a, b) => Math.floor(rnd(a, b + 1)),
-  pick = a => a[Math.floor(Math.random() * a.length)];
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
-  num = n => Math.round(n).toLocaleString('de-DE');
+/* Ton, Spielfeld, Eingabe. Braucht gemeinsam/kern.js */
+const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const P2 = d => new Path2D(d);
-
-const KEY = 'was-justus-zockt';
-let S = {
-  w: 'bf', bf: 8, fn: 8, mc: 800, srv: true, q: [null, null, null, null], snd: true, rec: {}, lvl: { bf: 1, fn: 1 },
-  name: '',
-};
-const save = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(S));
-  } catch (e) {}
-};
-const load = k => {
-  try {
-    return JSON.parse(localStorage.getItem(k));
-  } catch (e) {
-    return null;
-  }
-};
 
 const Snd = {
   c: null,

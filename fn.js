@@ -3117,7 +3117,7 @@ GAMES.fn = (() => {
      kann aufgehoben werden. */
   const freund = (a, b) => !!a && !!b && a !== b && a.tm >= 0 && a.tm === b.tm,
     steht = e => !e.dead && !e.down,
-    nm = x => (x === g.p ? 'Du' : x ? Netz.esc(x.n) : 'Sturm');
+    nm = x => (x === g.p ? 'Du' : x ? esc(x.n) : 'Sturm');
   const kippt = e => g.tg > 1 && e.tm >= 0 && g.teams[e.tm].ms.some(m => m !== e && steht(m) && !m.wait);
   // ein Mensch bleibt Anführer, auch am Boden
   const fuehrer = T =>
@@ -3157,7 +3157,7 @@ GAMES.fn = (() => {
     const ich = by === g.p && !!by;
     feed(`<b class="${ich ? 'me' : ''}">${nm(by)}</b><i>▾</i><span>${nm(e)}</span>`);
     if (e === g.p) say('Am Boden! Kriech zu deinem Team.', 2800);
-    else if (freund(e, g.p)) say(`${Netz.esc(e.n)} liegt am Boden`, 2000);
+    else if (freund(e, g.p)) say(`${esc(e.n)} liegt am Boden`, 2000);
   }
   function auf(e, by) {
     e.down = false;
@@ -3472,7 +3472,7 @@ GAMES.fn = (() => {
       '#ffe500', '#28d7ff', '#ff4d8d', '#fff', e.c[0],
     ]);
     sfx.gone(e);
-    const who = x => (x === g.p ? 'Du' : x ? Netz.esc(x.n) : 'Sturm');
+    const who = x => (x === g.p ? 'Du' : x ? esc(x.n) : 'Sturm');
     if (!e.wache || ich)
       feed(
         e.weg
@@ -3541,7 +3541,7 @@ GAMES.fn = (() => {
     const p = g.place, r = S.rec.fn, bk = g.boss.dead && g.boss.last === g.p, l = g.p.last;
     hush();
     over(
-      `<div class="box"><h2>${p === 1 ? (g.tg > 1 ? 'Euer Team gewinnt!' : 'Letzter auf der Insel!') : `Platz ${p} von ${g.teams.length}`}</h2><p>${p === 1 ? (bk ? 'Alle anderen sind raus, sogar RxttenKoenig. Die Insel gehört dir.' : g.boss.dead ? 'Alle anderen sind raus.' : 'Alle anderen sind raus. Nur RxttenKoenig sitzt noch in seiner Burg.') : bk ? 'Du hast RxttenKoenig besiegt. Respekt!' : l ? (l.boss ? 'RxttenKoenig hat seine Burg verteidigt.' : l.wache ? 'Die Wachen der Königsburg waren schneller.' : `Ausgeschaltet von ${Netz.esc(l.n)}.`) : 'Der Sturm war schneller.'}</p><dl class="res"><div><dt>Ausgeschaltet</dt><dd>${g.p.k}</dd></div><div><dt>Überlebt</dt><dd>${Math.floor(g.time / 60)}:${String(Math.floor(g.time % 60)).padStart(2, '0')}</dd></div><div><dt>Bester Platz</dt><dd>${r.best}</dd></div><div><dt>Siege</dt><dd>${r.wins}</dd></div><div><dt>Schaden</dt><dd>${Math.round(g.p.dmg || 0)}</dd></div>${g.tg > 1 ? `<div><dt>Aufgeholfen</dt><dd>${g.p.hilfen || 0}</dd></div>` : ''}</dl><div class="stack row">${g.on ? `<button class="btn" data-act="nochmal">Nochmal</button>${!g.aus && g.all.some(e => e !== g.p && e.mensch && !e.dead) ? '<button class="btn alt" data-act="seh">Zuschauen</button>' : ''}` : '<button class="btn" data-act="start">Nochmal</button>'}<button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
+      `<div class="box"><h2>${p === 1 ? (g.tg > 1 ? 'Euer Team gewinnt!' : 'Letzter auf der Insel!') : `Platz ${p} von ${g.teams.length}`}</h2><p>${p === 1 ? (bk ? 'Alle anderen sind raus, sogar RxttenKoenig. Die Insel gehört dir.' : g.boss.dead ? 'Alle anderen sind raus.' : 'Alle anderen sind raus. Nur RxttenKoenig sitzt noch in seiner Burg.') : bk ? 'Du hast RxttenKoenig besiegt. Respekt!' : l ? (l.boss ? 'RxttenKoenig hat seine Burg verteidigt.' : l.wache ? 'Die Wachen der Königsburg waren schneller.' : `Ausgeschaltet von ${esc(l.n)}.`) : 'Der Sturm war schneller.'}</p><dl class="res"><div><dt>Ausgeschaltet</dt><dd>${g.p.k}</dd></div><div><dt>Überlebt</dt><dd>${Math.floor(g.time / 60)}:${String(Math.floor(g.time % 60)).padStart(2, '0')}</dd></div><div><dt>Bester Platz</dt><dd>${r.best}</dd></div><div><dt>Siege</dt><dd>${r.wins}</dd></div><div><dt>Schaden</dt><dd>${Math.round(g.p.dmg || 0)}</dd></div>${g.tg > 1 ? `<div><dt>Aufgeholfen</dt><dd>${g.p.hilfen || 0}</dd></div>` : ''}</dl><div class="stack row">${g.on ? `<button class="btn" data-act="nochmal">Nochmal</button>${!g.aus && g.all.some(e => e !== g.p && e.mensch && !e.dead) ? '<button class="btn alt" data-act="seh">Zuschauen</button>' : ''}` : '<button class="btn" data-act="start">Nochmal</button>'}<button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
     );
   }
 
@@ -5013,7 +5013,7 @@ GAMES.fn = (() => {
     const ms = g.tg > 1 ? g.teams[g.p.tm].ms.filter(m => m !== g.p) : [];
     if (el.dataset.n !== String(ms.length)) {
       el.dataset.n = ms.length;
-      el.innerHTML = ms.map((m, i) => `<div id="fnTm${i}"><b>${Netz.esc(m.n)}</b><i><u></u><s></s></i></div>`).join('');
+      el.innerHTML = ms.map((m, i) => `<div id="fnTm${i}"><b>${esc(m.n)}</b><i><u></u><s></s></i></div>`).join('');
     }
     ms.forEach((m, i) => {
       const d = $('fnTm' + i);
@@ -5864,13 +5864,7 @@ GAMES.fn = (() => {
   /* Gleiche Zahl, gleiche Insel: So bauen Server und Browser dieselbe Karte. quer ist die Quersumme zum Vergleichen. */
   function saat(n, f) {
     const alt = Math.random;
-    let s = n | 0;
-    Math.random = () => {
-      s = (s + 0x6d2b79f5) | 0;
-      let r = Math.imul(s ^ (s >>> 15), 1 | s);
-      r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-    };
+    Math.random = zufall(n);
     try {
       return f();
     } finally {
@@ -6156,7 +6150,7 @@ GAMES.fn = (() => {
       g.aus = true;
       if (g.mode === 'seh' && ST.mode !== 'over')
         over(
-          `<div class="box small"><h2>Runde vorbei</h2><p>${e ? (g.tg > 1 ? `Das Team von ${Netz.esc(e.n)} hat gewonnen.` : Netz.esc(e.n) + ' ist als Letzter auf der Insel.') : 'Von euch ist keiner mehr übrig.'}</p><div class="stack"><button class="btn" data-act="nochmal">Nochmal</button><button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
+          `<div class="box small"><h2>Runde vorbei</h2><p>${e ? (g.tg > 1 ? `Das Team von ${esc(e.n)} hat gewonnen.` : esc(e.n) + ' ist als Letzter auf der Insel.') : 'Von euch ist keiner mehr übrig.'}</p><div class="stack"><button class="btn" data-act="nochmal">Nochmal</button><button class="btn alt" data-act="menu">Zur Lobby</button></div></div>`
         );
       const b = $('menu').querySelector('[data-act=seh]');
       if (b) b.remove();
@@ -6184,7 +6178,7 @@ GAMES.fn = (() => {
       h[k] = (...a) => {
         if (g && g.on) post[k](...a);
       };
-    Netz.auf(['hallo', Netz.V, 'fn', S.name, S.lvl.fn, modus()], h);
+    Netz.auf(['hallo', FASSUNG, 'fn', S.name, S.lvl.fn, modus()], h);
   }
 
   /* Knöpfe auf dem Handy, in 2D und 3D: jeder schaltet um */

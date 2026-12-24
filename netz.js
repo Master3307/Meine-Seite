@@ -1,18 +1,10 @@
 'use strict';
 /* Online spielen: Verbindung zum Spielserver auf Justus' PC. Ist der aus, geht alles andere wie gewohnt weiter. */
 const Netz = (() => {
-  const ADR = 'https://justus-api.master3307.org', V = 3;
+  const ADR = 'https://justus-api.master3307.org';
   // zum Testen: ?server=http://127.0.0.1:8787
   const lokal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname),
     adr = (lokal && new URLSearchParams(location.search).get('server')) || ADR;
-  const sauber = s =>
-    String(s || '')
-      .normalize('NFC')
-      .replace(/[^\p{L}\p{N} _.-]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 14);
-  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const FARBE = [
     '#ffe500', '#ff5a5f', '#12c2b0', '#ff8a1f', '#b655ff', '#ff6fb5', '#7bd63f', '#e8eef7', '#3d7bff', '#ff4d3d',
     '#28d7ff', '#c98f4f',
@@ -188,7 +180,7 @@ const Netz = (() => {
     if (a === 'nz-los') {
       const i = $('nzN');
       if (i) {
-        const n = sauber(i.value);
+        const n = nameSauber(i.value);
         if (!n) {
           i.focus();
           return;
@@ -246,5 +238,5 @@ const Netz = (() => {
     zaehle.t = setTimeout(zaehle, 200);
   }
 
-  return { V, FARBE, auf, zu, sag, esc, warte, name, knopf, act, getrennt, raum, zeit, sicht, spur, folge };
+  return { FARBE, auf, zu, sag, warte, name, knopf, act, getrennt, raum, zeit, sicht, spur, folge };
 })();

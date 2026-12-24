@@ -1,5 +1,5 @@
 'use strict';
-/* Ersatz für alles, was es nur im Browser gibt. So laufen core.js, fn.js und mcwelt.js unverändert auf dem Server. */
+/* Ersatz für alles, was es nur im Browser gibt. So laufen die Regeln der Spiele unverändert auf dem Server. */
 const nix = () => {};
 var window = this;
 var document = {

@@ -664,14 +664,6 @@ GAMES.mc = (() => {
   }
 
   /* ---------- Welten sichern und laden ---------- */
-  const lege = (k, v) => {
-    try {
-      localStorage.setItem(k, JSON.stringify(v));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  };
   const welten = () => {
     const l = load(LISTE);
     return Array.isArray(l) ? l.filter(q => q && /^[a-z0-9]{4,12}$/.test(q.id)).sort((a, b) => b.t - a.t) : [];
@@ -2013,7 +2005,7 @@ GAMES.mc = (() => {
         .map(([k, n]) => `<button data-act="tab" data-i="${k}" aria-pressed="${k === ui.tab}">${n}</button>`)
         .join(
           ''
-        )}</div><button class="btn" data-act="close">Zurück ins Spiel</button></div>${werk || inv ? `<div class="cf"><input id="mcSuch" type="search" maxlength="30" autocomplete="off" aria-label="Suchen" placeholder="Suchen" value="${Netz.esc(ui.such)}"><select id="mcKat" aria-label="Kategorie">${KAT.map(([k, n]) => `<option value="${k}" ${k === ui.kat ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}${
+        )}</div><button class="btn" data-act="close">Zurück ins Spiel</button></div>${werk || inv ? `<div class="cf"><input id="mcSuch" type="search" maxlength="30" autocomplete="off" aria-label="Suchen" placeholder="Suchen" value="${esc(ui.such)}"><select id="mcKat" aria-label="Kategorie">${KAT.map(([k, n]) => `<option value="${k}" ${k === ui.kat ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}${
         werk
           ? `<p class="ch">In der Nähe: ${da.length ? da.map(n => `<span>${B[n].n}</span>`).join(', ') : '<span>keine Werkstatt</span>'}. <span>Für manches brauchst du Werkbank, Ofen oder Amboss neben dir.</span></p>`
           : inv
@@ -2025,7 +2017,7 @@ GAMES.mc = (() => {
     $('menu').querySelector('.ck [aria-pressed=true],.ck .btn').focus({ preventScroll: true });
     const s = $('mcSuch');
     if (!s) return;
-    const esc = e => {
+    const beiEscape = e => {
       if (e.key === 'Escape') {
         e.preventDefault();
         zurueck();
@@ -2035,13 +2027,13 @@ GAMES.mc = (() => {
       ui.such = s.value.trim();
       fuelle();
     };
-    s.onkeydown = esc;
+    s.onkeydown = beiEscape;
     const k = $('mcKat');
     k.onchange = () => {
       ui.kat = k.value;
       fuelle();
     };
-    k.onkeydown = esc;
+    k.onkeydown = beiEscape;
   }
   const zurueck = () => {
     setMode('play');
@@ -2101,7 +2093,7 @@ GAMES.mc = (() => {
   function weltenMenue(m) {
     const l = welten();
     menu(
-      `<div class="box nz wl"><h2>Meine Welten</h2>${fehler(m)}${l.length ? `<ul>${l.map(q => `<li><div><b translate="no">${Netz.esc(txt(q.n) || 'Welt')}</b><small><span>${q.m === 'k' ? 'Kreativ' : 'Überleben'}</span> · ${Math.round((q.z || 0) / 60)} Min. · ${datum(q.t)}${q.f ? ` · <span>Fortschritte: ${+q.f} von ${FORT.length}</span>` : ''}</small></div><button class="btn" data-act="go" data-id="${q.id}">Spielen</button><div class="wk"><button class="btn alt" data-act="nenne" data-id="${q.id}">Umbenennen</button><button class="btn alt" data-act="datei" data-id="${q.id}">Als Datei sichern</button><button class="btn alt" data-act="weg" data-id="${q.id}">Löschen</button></div></li>`).join('')}</ul>` : '<p>Hier ist noch keine Welt.</p>'}<p class="nzh">Welten liegen nur in diesem Browser. Als Datei kannst du sie aufheben oder auf ein anderes Gerät mitnehmen.</p><div class="stack"><label class="btn file">Welt aus Datei laden<input type="file" id="wD" accept=".json,application/json"></label><button class="btn alt" data-act="menu">Zurück</button></div></div>`
+      `<div class="box nz wl"><h2>Meine Welten</h2>${fehler(m)}${l.length ? `<ul>${l.map(q => `<li><div><b translate="no">${esc(txt(q.n) || 'Welt')}</b><small><span>${q.m === 'k' ? 'Kreativ' : 'Überleben'}</span> · ${Math.round((q.z || 0) / 60)} Min. · ${datum(q.t)}${q.f ? ` · <span>Fortschritte: ${+q.f} von ${FORT.length}</span>` : ''}</small></div><button class="btn" data-act="go" data-id="${q.id}">Spielen</button><div class="wk"><button class="btn alt" data-act="nenne" data-id="${q.id}">Umbenennen</button><button class="btn alt" data-act="datei" data-id="${q.id}">Als Datei sichern</button><button class="btn alt" data-act="weg" data-id="${q.id}">Löschen</button></div></li>`).join('')}</ul>` : '<p>Hier ist noch keine Welt.</p>'}<p class="nzh">Welten liegen nur in diesem Browser. Als Datei kannst du sie aufheben oder auf ein anderes Gerät mitnehmen.</p><div class="stack"><label class="btn file">Welt aus Datei laden<input type="file" id="wD" accept=".json,application/json"></label><button class="btn alt" data-act="menu">Zurück</button></div></div>`
     );
     $('wD').onchange = e => {
       const f = e.target.files[0];
@@ -2191,7 +2183,7 @@ GAMES.mc = (() => {
     const q = welten().find(q => q.id === id);
     if (!q) return;
     menu(
-      `<div class="box small nz"><h2>Umbenennen</h2><label for="wN">Name</label><input id="wN" maxlength="24" autocomplete="off" spellcheck="false" value="${Netz.esc(q.n)}" translate="no"><div class="stack"><button class="btn" data-act="nennen" data-id="${id}">Speichern</button><button class="btn alt" data-act="welten">Zurück</button></div></div>`
+      `<div class="box small nz"><h2>Umbenennen</h2><label for="wN">Name</label><input id="wN" maxlength="24" autocomplete="off" spellcheck="false" value="${esc(q.n)}" translate="no"><div class="stack"><button class="btn" data-act="nennen" data-id="${id}">Speichern</button><button class="btn alt" data-act="welten">Zurück</button></div></div>`
     );
     $('wN').select();
   }
@@ -2607,7 +2599,7 @@ GAMES.mc = (() => {
         `<b>${g.leute.size + 1} online</b>` +
         [...g.leute.values()]
           .slice(0, 8)
-          .map(q => `<span style="color:${Netz.FARBE[q.c]}" translate="no">${Netz.esc(q.n)}</span>`)
+          .map(q => `<span style="color:${Netz.FARBE[q.c]}" translate="no">${esc(q.n)}</span>`)
           .join('');
   }
   /* Weit weg: vergessen. Der Server weiß es noch und sagt für ferne Stücke auch nichts mehr an. */
@@ -2665,7 +2657,7 @@ GAMES.mc = (() => {
       ort = Array.isArray(s.p) && s.p.every(Number.isFinite);
     Netz.auf(
       [
-        'hallo', Netz.V, 'mc', S.name, k.toUpperCase() + 3,
+        'hallo', FASSUNG, 'mc', S.name, k.toUpperCase() + 3,
         ...(s.id ? [s.id, ...(ort ? [Math.round(s.p[0] * 100), Math.round(s.p[1] * 100)] : [])] : []),
       ],
       {
@@ -2853,7 +2845,7 @@ GAMES.mc = (() => {
     menu() {
       umzug();
       const l = welten(), e = l[0], r = S.rec.mc;
-      return `<div class="box title"><h2>Tiefbau</h2><p>Eine endlose Welt mit 41 Landschaften und über 600 Blöcken. Fäll Bäume, verzaubere dein Werkzeug, bau Schaltungen und besiege den Enderdrachen.</p><div class="stack">${e ? `<button class="btn big" data-act="go" data-id="${e.id}"><span>Weiterspielen</span><small translate="no">${Netz.esc(txt(e.n) || 'Welt')}</small></button>` : ''}<button class="btn${e ? '' : ' big'}" data-act="neu">Neue Welt</button><button class="btn" data-act="welten">Meine Welten</button></div>${Netz.knopf('mc')}<div class="stack"><button class="btn" data-act="einst">Einstellungen</button></div>${r && r.time < 1e8 ? `<p class="rec">Bestzeit: ${Math.floor(r.time / 60)}:${String(r.time % 60).padStart(2, '0')}</p>` : ''}${ST.touch ? '<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>' : hint([['WASD', 'laufen, springen'], ['Halten', 'abbauen'], ['Rechtsklick', 'setzen'], ['E', 'Inventar']])}</div>`;
+      return `<div class="box title"><h2>Tiefbau</h2><p>Eine endlose Welt mit 41 Landschaften und über 600 Blöcken. Fäll Bäume, verzaubere dein Werkzeug, bau Schaltungen und besiege den Enderdrachen.</p><div class="stack">${e ? `<button class="btn big" data-act="go" data-id="${e.id}"><span>Weiterspielen</span><small translate="no">${esc(txt(e.n) || 'Welt')}</small></button>` : ''}<button class="btn${e ? '' : ' big'}" data-act="neu">Neue Welt</button><button class="btn" data-act="welten">Meine Welten</button></div>${Netz.knopf('mc')}<div class="stack"><button class="btn" data-act="einst">Einstellungen</button></div>${r && r.time < 1e8 ? `<p class="rec">Bestzeit: ${Math.floor(r.time / 60)}:${String(r.time % 60).padStart(2, '0')}</p>` : ''}${ST.touch ? '<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>' : hint([['WASD', 'laufen, springen'], ['Halten', 'abbauen'], ['Rechtsklick', 'setzen'], ['E', 'Inventar']])}</div>`;
     },
     hud: () =>
       `<div class="tl"><div class="goal"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep"><span id="mcBio"></span><span>X <b id="mcX">0</b>&ensp;Y <b id="mcY">0</b></span><span>Tiefe <b id="mcDep">0</b></span></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch ? '<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="d" aria-label="Runter"><svg viewBox="0 0 8 8"><path d="M1 3h6v1H6v1H5v1H3V5H2V4H1z"/></svg></button><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>' : ''}<div class="bot"><div class="over"><div class="lebl"><div id="mcLuft" role="img" hidden></div><div id="mcHp" role="img"></div></div><span id="mcSel"></span><button class="wb" data-hud="craft">Inventar${ST.touch ? '' : ' <kbd>E</kbd>'}</button></div><div id="mcXp" role="img"><i></i><b></b></div><div id="mcBar"></div></div>`,

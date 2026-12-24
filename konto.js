@@ -13,20 +13,7 @@ const Konto = (() => {
   // zum Testen: ?server=http://127.0.0.1:8787
   const lokal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname),
     adr = (lokal && new URLSearchParams(location.search).get('server')) || ADR;
-  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-    zahl = n => Number(n || 0).toLocaleString('de-DE');
-  const lies = k => {
-      try {
-        return JSON.parse(localStorage.getItem(k) || 'null');
-      } catch (e) {
-        return null;
-      }
-    },
-    schreib = (k, v) => {
-      try {
-        v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v));
-      } catch (e) {}
-    };
+  const zahl = n => Number(n || 0).toLocaleString('de-DE');
   const heute = () => {
       const d = new Date();
       return (
@@ -42,12 +29,12 @@ const Konto = (() => {
     return isNaN(t) ? '' : t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   };
   // FR: Freunde, Anfragen und Sperren, wie der Server sie zuletzt gemeldet hat
-  let ich = lies(KEY),
-    liste = lies(LKEY),
+  let ich = load(KEY),
+    liste = load(LKEY),
     aus = false,
     wahl = {},
     tick = {},
-    post = lies(PKEY) || [],
+    post = load(PKEY) || [],
     form = 'an',
     meldung = '',
     arbeit = false,
@@ -101,7 +88,7 @@ const Konto = (() => {
       if (Number.isFinite(d.jetzt) && Math.abs(d.jetzt - Date.now()) < 2 * 864e5) versatz = d.jetzt - Date.now();
       const gleich = liste && liste.stand === d.stand;
       liste = { ...d, geholt: Date.now() };
-      schreib(LKEY, liste);
+      lege(LKEY, liste);
       aus = false;
       warte = gleich
         ? 60000
@@ -112,7 +99,7 @@ const Konto = (() => {
           const alt = ich.p.e;
           delete a.j.ok;
           ich.p = a.j;
-          schreib(KEY, ich);
+          lege(KEY, ich);
           for (const s in a.j.e) for (const id in a.j.e[s]) if (!(alt[s] && alt[s][id])) toast(s, id);
         }
       }
@@ -137,13 +124,13 @@ const Konto = (() => {
       if (a.s === 0) post.push(x);
       else if (a.s === 200) fertig(x.s, a.j);
     }
-    schreib(PKEY, post.length ? post : null);
+    lege(PKEY, post.length ? post : null);
   }
   function fertig(s, j) {
     if (!ich) return;
     ich.p.w[s] = j.w;
     ich.p.e[s] = j.e;
-    schreib(KEY, ich);
+    lege(KEY, ich);
     (j.neu || []).forEach(id => toast(s, id));
   }
 
@@ -153,12 +140,12 @@ const Konto = (() => {
     delete j.t;
     delete j.ok;
     ich = { t, n: j.n, p: j };
-    schreib(KEY, ich);
+    lege(KEY, ich);
     meldung = '';
     form = 'an';
     post = [];
     tick = {};
-    schreib(PKEY, null);
+    lege(PKEY, null);
     zeige(true);
     hole();
     freunde();
@@ -171,8 +158,8 @@ const Konto = (() => {
     nurF = false;
     tick = {};
     post = [];
-    schreib(KEY, null);
-    schreib(PKEY, null);
+    lege(KEY, null);
+    lege(PKEY, null);
     form = 'an';
     meldung = still ? 'Deine Anmeldung ist abgelaufen. Melde dich neu an.' : '';
     zeige(true);
@@ -219,7 +206,7 @@ const Konto = (() => {
       if (alt) for (const f of FR.f) if (alt.fg.includes(f.n)) toast(null, null, `${f.n} ist jetzt dein Freund`);
       // ich.fs: Anfragen, die schon gemeldet wurden
       ich.fs = FR.fr;
-      schreib(KEY, ich);
+      lege(KEY, ich);
       if (o) fMeld = '';
     }
     else if (o || !FR)
@@ -292,7 +279,7 @@ const Konto = (() => {
           } else if (a.s === 0) {
             post.push({ s, k: id, r, z: Date.now() });
             post = post.slice(-10);
-            schreib(PKEY, post);
+            lege(PKEY, post);
           } else if (a.s !== 401) toast(null, null, a.j.f || 'Diese Runde zählt nicht.');
         })();
     }
@@ -456,7 +443,7 @@ const Konto = (() => {
         if (a.s === 200) {
           if (form === 'pw') {
             ich.t = a.j.t;
-            schreib(KEY, ich);
+            lege(KEY, ich);
             meldung = 'Passwort geändert.';
             form = 'an';
           } else {
@@ -465,8 +452,8 @@ const Konto = (() => {
             nurF = false;
             tick = {};
             post = [];
-            schreib(KEY, null);
-            schreib(PKEY, null);
+            lege(KEY, null);
+            lege(PKEY, null);
             form = 'an';
             meldung = 'Dein Konto ist gelöscht.';
             hole();
@@ -650,7 +637,7 @@ const Konto = (() => {
         if (a.s === 200 && ich) {
           ich.p.sicht = a.j.sicht;
           ich.p.rang = a.j.rang;
-          schreib(KEY, ich);
+          lege(KEY, ich);
           meldung = '';
           zeigeKonto(true);
           hole();

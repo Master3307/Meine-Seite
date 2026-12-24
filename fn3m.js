@@ -22,10 +22,7 @@ const F3M = (() => {
     const p = farbe(a);
     return [p[0] * u, p[1] * u, p[2] * u];
   };
-  const zuf = s => {
-    s = (((s % 2147483646) + 2147483646) % 2147483646) + 1;
-    return () => (s = (s * 16807) % 2147483647) / 2147483647;
-  };
+  const { zuf } = GAMES.fn.innen;
   const STUFE = 64;
 
   /* ---------- Baukasten ---------- */
@@ -283,8 +280,7 @@ const F3M = (() => {
     };
     return B;
   }
-  const TAU = Math.PI * 2,
-    wahl = (l, u) => l[Math.min(l.length - 1, Math.floor(u * l.length))];
+  const wahl = (l, u) => l[Math.min(l.length - 1, Math.floor(u * l.length))];
 
   /* ---------- Bäume (Art k wie in 2D), Höhe etwa 3,5 Stufen, Stamm wie der Kollisionsradius ---------- */
   const LAUB = {

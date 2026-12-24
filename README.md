@@ -57,7 +57,8 @@ Braucht ein aktuelles Node (geprüft mit Version 26), sonst nichts. Die Tests la
 index.html                  Seite und Grundgerüst
 style.css                   Aussehen aller drei Welten
 sprache.js                  Deutsch oder Englisch: übersetzt die Texte beim Anzeigen, im Code bleiben sie deutsch
-core.js                     Gemeinsame Helfer: Speicher, Ton, Spielfeld, Eingabe
+gemeinsam/kern.js           Stamm: Rechnen, Zufall aus einer Saat, Texte säubern, Speicher, auch auf dem Server
+core.js                     Stamm: Ton, Spielfeld, Eingabe
 netz.js                     Verbindung zum Spielserver für den Online-Modus
 erfolge.js                  Erfolge, Grenzen und Bestenlisten-Werte, gleich auf Seite und Server
 konto.js                    Konto, Freunde, Profil, Bestenliste und Erfolge auf der Seite
@@ -84,7 +85,7 @@ tests/                      Prüfungen für Seite und Server, starten mit: node 
 .github/workflows/tests.yml       Startet die Tests bei jedem Push
 ```
 
-Jedes Spiel meldet sich in `core.js` über das gemeinsame Objekt `GAMES` an. Ein neues Spiel braucht also nur eine eigene Datei, die `GAMES.<kürzel>` setzt, und einen Knopf in `index.html`.
+Jedes Spiel meldet sich in `gemeinsam/kern.js` über das gemeinsame Objekt `GAMES` an. Ein neues Spiel braucht also nur eine eigene Datei, die `GAMES.<kürzel>` setzt, und einen Knopf in `index.html`.
 
 ## Fortnite-Statistik automatisch aktualisieren
 

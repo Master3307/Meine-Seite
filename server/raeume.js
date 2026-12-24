@@ -2,8 +2,7 @@
 /* Räume des Spielservers: Wer ist da, was darf er, was erfahren die anderen? Läuft in server.swift.
    Nachrichten sind JSON-Listen, vorn steht die Art. Alles, was von außen kommt, wird hier geprüft. */
 const dienst = (() => {
-  const V = 3,
-    leute = new Map(),
+  const leute = new Map(),
     UNFUG = new Error('Unfug'),
     C = 100; // C: Orte reisen als ganze Zahlen, 100 = ein Feld
   const uhr = () => wirt.zeit() / 1000,
@@ -17,13 +16,6 @@ const dienst = (() => {
     if (!Number.isInteger(v) || v < a || v > b) throw UNFUG;
     return v;
   };
-  const sauber = s =>
-    (typeof s === 'string' ? s.slice(0, 60) : '')
-      .normalize('NFC')
-      .replace(/[^\p{L}\p{N} _.-]/gu, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 14);
   /* Gleiche Namen bekommen eine Nummer */
   const eigen = (n, ps) => {
     const da = new Set([...ps].map(p => p.name.toLowerCase()));
@@ -31,20 +23,26 @@ const dienst = (() => {
     while (da.has(m.toLowerCase())) m = n.slice(0, 12) + ' ' + i++;
     return m;
   };
-  /* Vorrat: erlaubt kurze Schübe, aber auf Dauer nur eine feste Menge pro Sekunde */
   /* Ergebnisse für angemeldete Spieler: der Server zählt selbst, konten.js trägt ein */
   const zaehle = (p, s, r) => {
     if (p && p.konto && typeof konten !== 'undefined') konten.online(p.konto.id, s, r);
   };
+  /* Vorrat: kurze Schübe gehen, auf Dauer nur r pro Sekunde. r ändert sich beim Laufen mit dem Tempo */
   const vorrat = (max, proS) => ({
     v: max,
     t: uhr(),
     r: proS,
-    nimm(n = 1) {
+    auf() {
       const j = uhr();
       this.v = Math.min(max, this.v + (j - this.t) * this.r);
       this.t = j;
-      if (this.v < n) return false;
+    },
+    kann(n = 1) {
+      this.auf();
+      return this.v >= n;
+    },
+    nimm(n = 1) {
+      if (!this.kann(n)) return false;
       this.v -= n;
       return true;
     },
@@ -1564,7 +1562,7 @@ const dienst = (() => {
   function stellung(mit, lv, code, of, an, karte) {
     const t0 = uhr(), seed = Math.floor(Math.random() * 4294967296), ev = [], sitze = [];
     const g = B.neuG({
-      koop: true, fest: true, karte, lv, n: mit.length, seed, uhr: t0, Rh: B.zufall(B.misch(seed, 'h')),
+      koop: true, fest: true, karte, lv, n: mit.length, seed, uhr: t0, Rh: zufall(saatAus(seed, 'h')),
     });
     let aus = 0, fehl = 0, laden = false, ende = -1, wahl = null, sendT = 0, still = t0;
     const stimmen = new Map();
@@ -2107,7 +2105,7 @@ const dienst = (() => {
     // ein Spiel, das dieser Server noch nicht kennt
     const [a, v, art, name, ...rest] = m;
     if (a !== 'hallo') throw UNFUG;
-    if (v !== V) {
+    if (v !== FASSUNG) {
       wirt.trenne(p.nr, 4000);
       return;
     }
@@ -2121,7 +2119,7 @@ const dienst = (() => {
       return;
     }
     p.konto = k;
-    p.name = k ? k.n : sauber(name);
+    p.name = k ? k.n : nameSauber(typeof name === 'string' ? name.slice(0, 60) : '');
     const r =
       art === 'mc'
         ? Object.hasOwn(welten, rest[0]) && welten[rest[0]]
@@ -2158,6 +2156,9 @@ const dienst = (() => {
     }
   }
   return {
+    // auch für konten.js
+    vorrat,
+    uhr,
     // an: Anschluss, nur im Speicher, für das Limit an Trupps
     rein(nr, an) {
       leute.set(nr, { nr, seit: uhr(), unfug: 0, ort: null, an: String(an || '?').slice(0, 64) });
@@ -2208,7 +2209,7 @@ const dienst = (() => {
       return null;
     },
     status() {
-      const n = { v: V, fn: 0, f3: 0, mc: 0, bf: 0 };
+      const n = { v: FASSUNG, fn: 0, f3: 0, mc: 0, bf: 0 };
       for (const p of leute.values()) if (p.ort) n[p.art]++;
       return JSON.stringify(n);
     },

@@ -26,11 +26,12 @@ stopp() { print -r -- "$1" >&2; exit 1 }
 
 server_bauen() {
   xcrun --find swiftc >/dev/null 2>&1 || stopp "Es fehlen Apples Entwicklerwerkzeuge. Installiere sie mit: xcode-select --install"
-  mkdir -p "$ORDNER/bin" "$ORDNER/programm" "$ORDNER/daten" "$LOGS" "$AGENTEN"
+  mkdir -p "$ORDNER/bin" "$ORDNER/programm/gemeinsam" "$ORDNER/daten" "$LOGS" "$AGENTEN"
   sag "Baue den Server …"
   xcrun swiftc -O -o "$ORDNER/bin/spielserver.neu" "$QUELLE/server.swift"
   mv -f "$ORDNER/bin/spielserver.neu" "$ORDNER/bin/spielserver"
   cp "$QUELLE/../core.js" "$QUELLE/../fn.js" "$QUELLE/../fn3r.js" "$QUELLE/../mcwelt.js" "$QUELLE/../bf.js" "$QUELLE/../erfolge.js" "$QUELLE/umgebung.js" "$QUELLE/raeume.js" "$QUELLE/konten.js" "$ORDNER/programm/"
+  cp "$QUELLE/../gemeinsam/kern.js" "$ORDNER/programm/gemeinsam/"
   cp "$QUELLE/server.sb" "$QUELLE/tunnel.sb" "$ORDNER/"
 }
 

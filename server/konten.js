@@ -12,11 +12,11 @@ const konten = (() => {
     SITZ = 5,
     RUNDE = 300,
     ITER = 600000,
-    SP = Object.keys(E.SPIELE);
+    SP = Object.keys(E.SPIELE),
+    { vorrat, uhr } = dienst;
   // Tage zählen nach deutscher Zeit, auf jedem Rechner gleich
   const jetzt = () => Date.now(),
-    tag = () => E.tag(jetzt()),
-    uhr = () => wirt.zeit() / 1000;
+    tag = () => E.tag(jetzt());
   const K = new Map(),
     N = new Map(),
     T = new Map(),
@@ -40,26 +40,6 @@ const konten = (() => {
     seite = false,
     seiteT = -1e9;
 
-  /* Vorrat: kurze Schübe gehen, auf Dauer nur eine feste Menge */
-  const vorrat = (max, proS) => ({
-    v: max,
-    t: uhr(),
-    auf() {
-      const j = uhr();
-      this.v = Math.min(max, this.v + (j - this.t) * proS);
-      this.t = j;
-    },
-    kann(n = 1) {
-      this.auf();
-      return this.v >= n;
-    },
-    nimm(n = 1) {
-      this.auf();
-      if (this.v < n) return false;
-      this.v -= n;
-      return true;
-    },
-  });
   const ip = a => {
     let b = ips.get(a);
     if (!b) {

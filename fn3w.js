@@ -6,12 +6,11 @@
    Kamera sieht.
    Dazu Licht (Tageszeit, Punktlichter) und Effekte (Spuren, Funken, Ringe, Blitze, Strahlen). */
 const F3W = (() => {
-  const S = 3600, ST = 64, TAU = Math.PI * 2, FERN = 5200;
+  const S = 3600, ST = 64, FERN = 5200;
   const X = () => GAMES.fn.innen,
     R = () => GAMES.fn3.regeln;
   let M = null, W = null;
   const modelle = () => M || (M = F3M.alle());
-  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const pfad = P => {
     const q = new Path2D();
     P.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));

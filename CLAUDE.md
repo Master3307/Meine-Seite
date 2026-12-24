@@ -122,6 +122,7 @@ Die Tests spielen mit festem Zufall und vergleichen Spielstand, Bild, Anzeige un
 - **Test statt Spiel kaputt:** Viele rote Prüfungen lagen am Prüfaufbau (alter Testserver, Zufall ohne Saat, nachgebauter Browser). Erst nachweisen, dann das Spiel ändern. Umgekehrt muss eine neue Prüfung an einem eingebauten Fehler zeigen, dass sie anschlägt.
 - **Hohe Bildraten:** Bei 144 bis 240 Bildern je Sekunde sind die Schritte so klein, dass Vergleiche mit festen Grenzen kippen (Figur flackert zwischen Boden und Luft). Neue Bewegung bei 30, 60 und 240 prüfen, siehe `tests/mcregeln.test.js`.
 - **Klang am Regler vorbei:** Auch der Nachhall muss hinter dem Lautstärkeregler abzweigen. `tests/klang.test.js` verfolgt dafür jeden Klang bis zum Ausgang.
+- **Startmenü abgeschnitten:** Passt es nicht ins Spielfeld, wächst `#stage` im Menü mit. Neue Zeilen im Startmenü trotzdem bei 1366 × 650 und auf dem Handy ansehen.
 - **CSS-Klassen** gelten für die ganze Seite. Gleiche Namen in zwei Bereichen haben schon das Layout zerschossen.
 
 ## Bekannte Fehler, noch nicht behoben

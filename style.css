@@ -334,7 +334,14 @@ label:has(:focus-visible) {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-#stage:fullscreen { height: 100%; }
+/* Passt ein Startmenü nicht hinein, wächst das Spielfeld mit, statt es abzuschneiden */
+:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title) {
+  height: auto;
+  min-height: clamp(540px, 74vh, 680px);
+  display: grid;
+}
+:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title) #menu { position: relative; min-width: 0; }
+#stage:fullscreen, #stage[data-mode]:fullscreen { height: 100%; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; }
 #cv:focus-visible { outline: 2px solid var(--acc2); outline-offset: -2px; }
 [data-mode='play'] #cv { touch-action: none; }
@@ -442,6 +449,14 @@ label:has(:focus-visible) {
 [data-w='mc'] .box.title { padding-block: 0; }
 @media (min-width: 621px) {
   [data-w='mc'] [data-mode='menu'] #menu { padding-block: 16px; }
+}
+/* Auf niedrigen Bildschirmen ist das Menü sonst höher als das Spielfeld und die Tasten unten werden abgeschnitten */
+@media (max-height: 907px) {
+  [data-w='mc'] .box.title h2 { font-size: clamp(56px, 8vw, 84px); }
+  [data-w='mc'] .box.title p { margin-top: 6px; line-height: 1.35; }
+  [data-w='mc'] .box.title .stack:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr; }
+  [data-w='mc'] .box.title .stack:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+  [data-w='mc'] .box.title .stack { margin-top: 10px; }
 }
 [data-w='mc'] .rec { color: #fff; }
 [data-w='mc'] [data-mode='menu'] #menu { background: radial-gradient(60% 80% at 50% 50%, #140a12c4, #140a1226); }
@@ -1446,9 +1461,14 @@ input[type='range']::-moz-range-thumb {
 @media (max-width: 1060px) {
   [data-mode='menu'] .einst { margin-top: 44px; } /* Platz für die Knöpfe oben rechts, und der Kasten springt beim Wechseln nicht */
 }
+@media (max-height: 907px) {
+  /* Kasten oben fest statt gleich hoch: So springt beim Wechseln der Reiter auch nichts, und es muss nicht scrollen */
+  [data-w] .box.einst { margin-block: 0 auto; padding-block: 18px; }
+  .einst [role='tabpanel'] { min-height: 0; }
+}
 .einst .tog { font-size: 24px; }
 .einst .tog small { display: block; margin-top: 3px; font-size: 19px; opacity: 0.85; }
-.einst .tog b { font-weight: 400; min-width: 52px; text-align: center; }
+.einst .tog b { flex: none; font-weight: 400; min-width: 52px; text-align: center; }
 [data-w='mc'] .einst .tog b { background: #5a2418; }
 [data-w='mc'] .einst .tog[aria-pressed='true'] b { background: #2f7a24; }
 .tasten { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 22px; margin: 16px 0 0; }
@@ -1456,11 +1476,19 @@ input[type='range']::-moz-range-thumb {
 .tasten dt { flex: none; }
 .tasten dd { margin: 0; }
 .skinw { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
-.skinw .seg { margin-top: 0; }
-.skinw .btn { width: 100%; margin-top: 12px; }
-:is(.profile, .skinw) canvas {
+.skinw .btn { width: 100%; }
+.koepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.koepfe button { padding: 4px; border: 3px solid #1a0f08; background: #6f6358; cursor: pointer; line-height: 0; }
+.koepfe button[aria-pressed='true'] { background: var(--acc); box-shadow: 0 0 0 3px #fff; }
+.koepfe canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+.skinb { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 12px; }
+.skinn { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-top: 12px; font-size: 23px; }
+.skinn input { min-width: 0; padding: 7px 10px; font: inherit; color: #fff; background: #120d0a; border: 3px solid #1a0f08; }
+.figur {
   width: 150px;
   height: 230px;
+  cursor: grab;
+  touch-action: pan-y;
   background: linear-gradient(#f39a45, #ffe0a0 78%, #8a5a36 78%);
   border: 4px solid #1a0f08;
 }

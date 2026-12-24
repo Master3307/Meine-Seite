@@ -2195,14 +2195,17 @@ GAMES.mc = (() => {
       ]
         .map(([k, n]) => `<div><dt><kbd>${k}</kbd></dt><dd>${n}</dd></div>`)
         .join('')}</dl>`,
-    skin: () =>
-      `<div class="skinw"><canvas id="mcSkin" role="img" aria-label="Deine Spielfigur"></canvas><div><div class="seg" role="group" aria-label="Skin">${[
-        ['justus', 'Justus'], ['winter', 'Justus im Winter'], ...(load(SKEY) ? [['eigen', 'Eigener']] : []),
-      ]
-        .map(([k, n]) => `<button data-act="eskin" data-i="${k}" aria-pressed="${k === skinWahl()}">${n}</button>`)
+    skin: () => {
+      const k = skinWahl(), eigener = haeute().some(s => s.id === k);
+      return `<div class="skinw"><canvas id="mcSkin" class="figur" tabindex="0" role="img" aria-label="Deine Spielfigur"></canvas><div><div class="koepfe" role="group" aria-label="Skin">${skinListe()
+        .map(
+          s =>
+            `<button data-act="eskin" data-i="${s.id}" aria-pressed="${s.id === k}"><canvas width="72" height="72"></canvas></button>`
+        )
         .join(
           ''
-        )}</div><label class="btn file">Eigenen Skin laden<input type="file" id="mcSkinF" accept="image/png"></label>${tog('arme', 'Schmale Arme', 'Für Skins mit drei statt vier Pixel breiten Armen.', skin && skin.schmal)}<p id="mcSkinM" class="nzh" aria-live="polite">Online sehen auch die anderen in der Welt deinen Skin.</p></div></div>`,
+        )}</div><div class="skinb"><label class="btn file">Skins laden<input type="file" id="mcSkinF" accept="image/png" multiple></label>${eigener ? '<button class="btn" data-act="skinweg">Skin entfernen</button>' : ''}</div>${eigener ? '<label class="skinn">Name<input id="mcSkinN" maxlength="24" autocomplete="off"></label>' + tog('arme', 'Schmale Arme', 'Beim Laden erkannt und im Skin gespeichert.', skin && skin.schmal) : ''}<p id="mcSkinM" class="nzh" aria-live="polite">Online sehen auch die anderen in der Welt deinen Skin.</p></div></div>`;
+    },
   };
   function einstellungen(tab = ui.einst || 'spiel') {
     ui.einst = tab;
@@ -2253,10 +2256,30 @@ GAMES.mc = (() => {
         );
     if (tab === 'skin') {
       $('mcSkinF').onchange = e => {
-        const f = e.target.files[0];
-        if (f) readSkin(f);
+        readSkin([...e.target.files]);
         e.target.value = '';
       };
+      for (const b of document.querySelectorAll('.koepfe button')) {
+        const s = skinListe().find(s => s.id === b.dataset.i);
+        b.title = s.n;
+        b.setAttribute('aria-label', s.n);
+        hautAus(s.b, s.s, c => c && MCB.gesicht(b.firstChild, c));
+      }
+      const name = $('mcSkinN'), k = skinWahl();
+      if (name) {
+        name.value = haeute().find(s => s.id === k).n;
+        name.onchange = () => {
+          const n = name.value.trim() || 'Eigener';
+          haeuteNeu(l => l.map(s => (s.id === k ? { ...s, n } : s)));
+          name.value = n;
+          const b = document.querySelector('.koepfe [aria-pressed="true"]');
+          b.title = n;
+          b.setAttribute('aria-label', n);
+        };
+        name.onkeydown = e => {
+          if (e.key === 'Enter') name.blur();
+        };
+      }
       show();
     }
     /* Reiter wechselt man wie üblich mit den Pfeiltasten */
@@ -2626,8 +2649,9 @@ GAMES.mc = (() => {
   }
 
   /* ---------- Skin ---------- */
-  /* S.mcs.skin: justus, winter oder eigen (die Datei liegt unter SKEY). Ohne Wahl der eigene, falls es ihn gibt, sonst
-     der von Justus, im Winter die Winterfassung. S.mcs.arme: 0 breit, 1 schmal, ohne Angabe sagt es der Skin selbst */
+  /* S.mcs.skin: justus, winter oder die Kennung eines eigenen. Ohne Wahl der erste eigene, falls es einen gibt, sonst
+     der von Justus, im Winter die Winterfassung. Die eigenen liegen unter SKEY als Liste aus Kennung id, Name n, Bild b
+     und s: schmale Arme. Früher lag dort nur ein Bild, das wird zum ersten Eintrag */
   const SKEY = 'was-justus-zockt-skin',
     // online gehen Skins durch viele Hände: nur PNG mit 64 × 64 oder 128 × 128 Pixeln. So prüft es auch der Server
     PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAA(?:EAAAABA|IAAAACA)[A-Za-z0-9+/]+={0,2}$/,
@@ -2635,11 +2659,35 @@ GAMES.mc = (() => {
     // so viel darf ein HD-Skin vom Speicher des Browsers nehmen, dort liegen auch die Welten
     HAUTLAGER = 600000,
     HAUTTEIL = 1800,
+    // alle zusammen
+    HAUTPLATZ = 1500000,
     skinWahl = () => {
-      const k = wahl('skin');
-      if (k === 'eigen' || (!k && load(SKEY))) return 'eigen';
-      return MCB.SKINS[k] !== undefined ? k : [11, 0, 1].includes(new Date().getMonth()) ? 'winter' : 'justus';
-    };
+      const k = wahl('skin'), l = haeute();
+      if (l.some(s => s.id === k) || MCB.SKINS[k] !== undefined) return k;
+      if (!k && l.length) return l[0].id;
+      return [11, 0, 1].includes(new Date().getMonth()) ? 'winter' : 'justus';
+    },
+    skinListe = () => [
+      { id: 'justus', n: 'Justus', b: MCB.SKINS.justus },
+      { id: 'winter', n: 'Justus im Winter', b: MCB.SKINS.winter },
+      ...haeute(),
+    ];
+  let eigene = null;
+  function haeute() {
+    if (eigene) return eigene;
+    const l = load(SKEY);
+    eigene = Array.isArray(l) ? l.filter(s => s && /^[a-z0-9]+$/.test(s.id) && typeof s.b === 'string') : [];
+    if (typeof l === 'string') eigene.push({ id: 'eigen', n: 'Eigener', b: l, s: wahl('arme') });
+    return eigene;
+  }
+  /* Ändert die Liste. Vorher frisch gelesen, falls ein zweites Fenster offen ist. Geht das Speichern nicht: false */
+  function haeuteNeu(f) {
+    eigene = null;
+    const l = f([...haeute()]);
+    if (!lege(SKEY, l)) return false;
+    eigene = l;
+    return true;
+  }
   /* Lädt ein Bild als Skin. Falsche Größe oder kaputt: null */
   function hautAus(u, schmal, fertig) {
     if (!u) {
@@ -2654,11 +2702,10 @@ GAMES.mc = (() => {
   }
   function setSkin() {
     skin = skin || MCB.own();
-    const k = skinWahl();
-    hautAus(k === 'eigen' ? load(SKEY) : MCB.SKINS[k], wahl('arme'), c => {
+    const k = skinWahl(), s = skinListe().find(s => s.id === k);
+    hautAus(s.b, s.s, c => {
       if (k !== skinWahl()) return; // inzwischen anders gewählt
       skin = c || MCB.own();
-      if (!c) skin.schmal = !!wahl('arme');
       if ($('skin')) show();
       const e = $('mcArme');
       if (e) schalter(e, skin.schmal);
@@ -2670,7 +2717,7 @@ GAMES.mc = (() => {
   function hautSenden() {
     if (!g || !g.on || !g.haut) return;
     const k = skinWahl(), arme = skin.schmal ? 1 : 0;
-    if (k !== 'eigen') {
+    if (MCB.SKINS[k] !== undefined) {
       Netz.sag(['skin', 0, 1, arme, k]);
       return;
     }
@@ -2685,36 +2732,87 @@ GAMES.mc = (() => {
     }
     for (let i = 0; i < n; i++) Netz.sag(['skin', i, n, arme, d.slice(i * HAUTTEIL, (i + 1) * HAUTTEIL)]);
   }
-  function readSkin(file) {
-    const r = new FileReader(),
-      sage = m => {
-        put('skinMsg', m);
-        put('mcSkinM', m);
-      };
-    r.onload = () =>
-      hautAus(r.result, undefined, c => {
-        if (!c) {
-          sage('Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln oder einen HD-Skin.');
-          return;
+  /* Lädt eine oder mehrere Skin-Dateien in die Auswahl und nimmt den letzten davon */
+  async function readSkin(dateien) {
+    const sage = m => {
+      put('skinMsg', m);
+      put('mcSkinM', m);
+    };
+    let gut = 0, arme = false;
+    for (const d of dateien) {
+      const u = URL.createObjectURL(d);
+      let c = await new Promise(f => hautAus(u, undefined, f));
+      URL.revokeObjectURL(u);
+      if (!c) continue;
+      // neu gemalt gespeichert: ohne alles, was sonst noch in der Datei steckt
+      const s = c.schmal;
+      while (c.width > 512 || (c.width > 64 && c.toDataURL('image/png').length > HAUTLAGER)) c = MCB.halb(c);
+      const b = c.toDataURL('image/png'), n = d.name.replace(/\.png$/i, '').slice(0, 24) || 'Eigener';
+      let id, voll = false;
+      const ging = haeuteNeu(l => {
+        const da = l.find(x => x.b === b);
+        if (da) {
+          id = da.id;
+          return l;
         }
-        // neu gemalt gespeichert: ohne alles, was sonst noch in der Datei steckt
-        const arme = c.schmal;
-        while (c.width > 512 || (c.width > 64 && c.toDataURL('image/png').length > HAUTLAGER)) c = MCB.halb(c);
-        if (!lege(SKEY, c.toDataURL('image/png'))) {
-          sage('Speichern ging nicht: Der Speicher deines Browsers ist voll.');
-          return;
-        }
-        waehle('skin', 'eigen');
-        waehle('arme', undefined);
-        setSkin();
-        if ($('mcArme')) einstellungen('skin');
-        sage(arme ? 'Skin geladen, mit schmalen Armen.' : 'Skin geladen.');
+        let k = 1;
+        while (l.some(x => x.id === 'e' + k)) k++;
+        id = 'e' + k;
+        voll = l.reduce((a, x) => a + x.b.length, b.length) > HAUTPLATZ;
+        return voll ? l : [...l, { id, n, b, s: s ? 1 : 0 }];
       });
-    r.readAsDataURL(file);
+      if (voll || !ging) {
+        sage('Kein Platz mehr für diesen Skin. Entfern erst einen anderen.');
+        return;
+      }
+      gut++;
+      arme = s;
+      waehle('skin', id);
+    }
+    if (!gut) {
+      if (dateien.length) sage('Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln oder einen HD-Skin.');
+      return;
+    }
+    setSkin();
+    if ($('mcSkinF')) einstellungen('skin');
+    if (gut < dateien.length) sage(`${gut} Skins geladen, ${dateien.length - gut} Dateien waren keine.`);
+    else if (gut > 1) sage(`${gut} Skins geladen.`);
+    else sage(arme ? 'Skin geladen, mit schmalen Armen.' : 'Skin geladen.');
   }
-  /* Die Figur auf der Seite dreht sich langsam */
+  /* Die Figur zum Ansehen, für jede Zeichenfläche mit der Klasse figur. Sie dreht sich langsam, mit Maus, Finger oder
+     Pfeiltasten dreht man sie selbst. Danach bleibt sie kurz so stehen */
+  function drehbar(v) {
+    const f = (v.figur = { dreh: 0.5, ruhe: 0, t: performance.now() }),
+      dreh = d => {
+        f.dreh += d;
+        f.ruhe = performance.now() + 4000;
+        zeigeSkin(v);
+      };
+    let x = null;
+    v.addEventListener('pointerdown', e => {
+      x = e.clientX;
+      v.setPointerCapture(e.pointerId);
+    });
+    v.addEventListener('pointermove', e => {
+      if (x === null) return;
+      dreh((e.clientX - x) / 50);
+      x = e.clientX;
+    });
+    for (const k of ['pointerup', 'pointercancel']) v.addEventListener(k, () => (x = null));
+    v.addEventListener('keydown', e => {
+      const d = { ArrowLeft: -0.3, ArrowRight: 0.3 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      dreh(d);
+    });
+  }
   function zeigeSkin(v) {
     if (!v || !skin) return;
+    if (!v.figur) drehbar(v);
+    const f = v.figur, ort = v.getBoundingClientRect(), jetzt = performance.now();
+    if (!calm && jetzt > f.ruhe) f.dreh += Math.min(0.1, (jetzt - f.t) / 1000) * 0.4;
+    f.t = jetzt;
+    if (ort.bottom < 0 || ort.top > innerHeight) return;
     const q = Math.min(2, devicePixelRatio || 1), W = 150, H = 230, j = performance.now();
     if (v.width !== W * q || v.height !== H * q) {
       v.width = W * q;
@@ -2727,7 +2825,7 @@ GAMES.mc = (() => {
     c.beginPath();
     c.ellipse(W / 2, H - 20, 46, 12, 0, 0, TAU);
     c.fill();
-    MCB.doll(c, skin, W / 2, H - 26, 5.6, calm ? 0.4 : j / 260, 1, 0, calm ? 0.5 : j / 2600, 0.2);
+    MCB.doll(c, skin, W / 2, H - 26, 5.6, calm ? 0.4 : j / 260, 1, 0, f.dreh, 0.2);
   }
   const show = () => {
     zeigeSkin($('skin'));
@@ -3054,14 +3152,23 @@ GAMES.mc = (() => {
       if (a === 'et') einstellungen(el.dataset.i);
       if (a === 'ew') {
         const k = el.dataset.i, an = k === 'arme' ? !skin.schmal : !wahl(k);
-        waehle(k, an ? 1 : 0);
         schalter(el, an);
-        if (k === 'arme') setSkin();
+        if (k === 'arme') {
+          haeuteNeu(l => l.map(s => (s.id === skinWahl() ? { ...s, s: an ? 1 : 0 } : s)));
+          setSkin();
+        } else waehle(k, an ? 1 : 0);
         anzeige();
       }
       if (a === 'eskin') {
         waehle('skin', el.dataset.i);
-        waehle('arme', undefined);
+        setSkin();
+        einstellungen('skin');
+        document.querySelector('.koepfe [aria-pressed="true"]').focus({ preventScroll: true });
+      }
+      if (a === 'skinweg') {
+        const k = skinWahl();
+        haeuteNeu(l => l.filter(s => s.id !== k));
+        waehle('skin', undefined);
         setSkin();
         einstellungen('skin');
       }

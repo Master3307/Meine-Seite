@@ -1658,15 +1658,25 @@ const MCB = (() => {
           x.drawImage(bild, (u + a) * f, (v + b) * f, w * f, h * f, 0, 0, w * f, h * f);
           x.restore();
         }
-    // bei schmalen Armen bleiben die letzten zwei Spalten leer
-    const rand = x.getImageData(54 * f, 20 * f, 2 * f, 12 * f).data;
-    c.schmal = schmal === undefined ? !alt && !rand.some((v, i) => i % 4 === 3 && v) : !!schmal;
+    // bei schmalen Armen bleiben je Fläche zwei Spalten übrig: durchsichtig, bei manchen Skins auch ganz schwarz oder weiß
+    const rest = [[54, 20, 2, 12], [50, 16, 2, 4], [46, 52, 2, 12], [42, 48, 2, 4]].map(q => x.getImageData(...q.map(n => n * f)).data),
+      ganz = z => rest.every(d => d.every((v, i) => i % 4 === 3 || v === z)),
+      leerer = !rest[0].some((v, i) => i % 4 === 3 && v);
+    c.schmal = schmal === undefined ? !alt && (leerer || ganz(0) || ganz(255)) : !!schmal;
     // die unterste Schicht ist wie im Original nie durchsichtig, nur die leeren Spalten bleiben als Merkmal stehen
     x.globalCompositeOperation = 'destination-over';
     x.fillStyle = '#000';
     for (const q of [[0, 0, 32, 16], [0, 16, c.schmal ? 54 : 56, 16], [16, 48, 32, 16]]) x.fillRect(...q.map(n => n * f));
     x.globalCompositeOperation = 'source-over';
     return c;
+  }
+  /* Das Gesicht eines Skins von vorn, mit Hut oder Haaren darüber, für die Auswahl */
+  function gesicht(v, s) {
+    const c = v.getContext('2d'), f = s.width / 64, n = v.width, r = n / 18;
+    c.imageSmoothingEnabled = false;
+    c.clearRect(0, 0, n, n);
+    c.drawImage(s, 8 * f, 8 * f, 8 * f, 8 * f, r, r, n - 2 * r, n - 2 * r);
+    c.drawImage(s, 40 * f, 8 * f, 8 * f, 8 * f, 0, 0, n, n);
   }
   /* HD-Skins (128 bis 2048 Pixel) sind ein Vielfaches davon. halb: dieselbe Haut halb so fein */
   const halbe = new WeakMap(),
@@ -2511,5 +2521,5 @@ const MCB = (() => {
       t + (e.id % 7)
     );
   }
-  return { tex, url, wzUrl, wand, ton, start, own, SKINS, skinVon, halb, doll, tier, HAUT, TIER, STOFF, DING };
+  return { tex, url, wzUrl, wand, ton, start, own, SKINS, skinVon, gesicht, halb, doll, tier, HAUT, TIER, STOFF, DING };
 })();

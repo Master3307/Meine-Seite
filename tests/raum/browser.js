@@ -24,7 +24,7 @@ TEST.kurz = v => {
   return String(v);
 };
 
-var window = globalThis, self = window, devicePixelRatio = 1, scrollY = 0;
+var window = globalThis, self = window, devicePixelRatio = 1, scrollY = 0, innerHeight = 600;
 {
   const nix = () => {},
     { merke, kurz } = TEST;

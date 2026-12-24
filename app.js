@@ -121,8 +121,7 @@
     };
   }
   $('skinFile').onchange = e => {
-    const f = e.target.files[0];
-    if (f) GAMES.mc.readSkin(f);
+    GAMES.mc.readSkin([...e.target.files]);
     e.target.value = '';
   };
   new ResizeObserver(() => {
@@ -135,13 +134,9 @@
     },
     { threshold: 0.08 }
   ).observe($('stage'));
-  let skinOn = false;
-  new IntersectionObserver(e => {
-    skinOn = e[0].isIntersecting;
-  }).observe($('skin'));
   setInterval(
     () => {
-      if (skinOn && S.w === 'mc' && !document.hidden) GAMES.mc.show();
+      if (S.w === 'mc' && !document.hidden) GAMES.mc.show();
     },
     calm ? 1000 : 50
   );

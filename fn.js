@@ -4505,15 +4505,24 @@ GAMES.fn = (() => {
   }
   const stoss = (e, dt) => {
     if (!e.kx && !e.ky) return;
-    const f = nach(7, dt);
+    const f = nach(7, dt), n = Math.ceil((Math.hypot(e.kx, e.ky) * f) / 70);
     e.kl = null;
-    e.x += (e.kx * f) / 7;
-    e.y += (e.ky * f) / 7;
+    for (let i = 0; i < n; i++) {
+      const px = e.x, py = e.y;
+      e.x += (e.kx * f) / 7 / n;
+      e.y += (e.ky * f) / 7 / n;
+      if (H(e.x, e.y) > e.z + EDGE) {
+        e.x = px;
+        e.y = py;
+        e.kx = e.ky = 0;
+        return;
+      }
+      shove(e);
+      stand(e);
+    }
     e.kx *= 1 - f;
     e.ky *= 1 - f;
     if (Math.hypot(e.kx, e.ky) < 25) e.kx = e.ky = 0;
-    shove(e);
-    stand(e);
   };
   const takt = (e, dt) => {
     e.cd -= dt;

@@ -11,7 +11,7 @@ const FPS = 30;
 function feld(d3) {
   const r = seite({ welt: 'fn', saat: 5, stand: { fn3: d3, f3q: 1, fnM: 2 } });
   r.spiel.act('start', r.js('document').getElementById('menu'));
-  const F = r.spiel.regeln, F3 = r.js('GAMES.fn3.regeln'), g = F.g, I = g.I, a = g.p;
+  const F = r.spiel.regeln, F3 = r.js('GAMES.fn3.regeln'), X = r.js('GAMES.fn.innen'), g = F.g, I = g.I, a = g.p;
   const b = g.all.find(e => !e.mensch && e.tm !== a.tm);
   g.mode = 'run';
   g.plane = null;
@@ -54,7 +54,7 @@ function feld(d3) {
   const da = suche(() => true); // die beiden warten hier, bis ein Test sie braucht
   stelle(a, da.x, da.y);
   stelle(b, da.x + 900, da.y);
-  return { r, F, F3, g, I, a, b, stelle, spiele, suche, kante };
+  return { r, d3, F, F3, X, g, I, a, b, stelle, spiele, suche, kante };
 }
 /* Derselbe Test in 2D und in 3D */
 const beide = (name, tue) => {
@@ -96,4 +96,32 @@ beide('Keine Kugel fliegt durch die eigene Wand', ({ F, I, a, b, stelle, spiele,
   };
   assert.deepEqual(schaden(false), [true, false], 'ohne Wand trifft der Schuss');
   assert.deepEqual(schaden(true), [false, true], 'mit Wand trifft er nur die Wand');
+});
+
+beide('Der Stampfer schiebt nicht über Kanten und Wände', ({ d3, F, F3, X, I, a, stelle, suche, kante }) => {
+  /* Bei fps Bildern je Sekunde nach rechts gestoßen: so weit kommt a */
+  const stoss = (fps, x, y) => {
+    Object.assign(a, { kx: 560, ky: 0 });
+    for (let i = 0; i < fps; i++) d3 ? F3.takt3(a, 1 / fps) : X.takt(a, 1 / fps);
+    return [a.x - x, a.z - F.H(x, y)];
+  };
+  const eben = suche((x, y) =>
+    [...Array(12).keys()].every(i => F.H(x + i * 20, y) === F.H(x, y) && !F.wet(x + i * 20, y))
+  );
+  const k = kante();
+  for (const fps of [20, 30, 60, 144]) {
+    I.ob = [];
+    I.cell = new Map();
+    stelle(a, eben.x, eben.y);
+    assert.ok(stoss(fps, eben.x, eben.y)[0] > 60, `freies Feld, ${fps} Bilder`);
+    stelle(a, k.x - 20, k.y);
+    const [weit, hoch] = stoss(fps, k.x - 20, k.y);
+    assert.ok(weit < 33 && hoch < 0.01, `Kante, ${fps} Bilder: ${weit.toFixed(1)} weit, ${hoch.toFixed(2)} hoch`);
+    stelle(a, eben.x, eben.y, { wood: 10, bcd: 0 });
+    assert.ok(F.wall(a), 'die Wand steht');
+    const wand = I.ob[0].x;
+    a.x = wand - 23; // dichter kommt man nicht heran
+    stoss(fps, a.x, a.y);
+    assert.ok(a.x < wand, `Wand, ${fps} Bilder: ${(a.x - wand).toFixed(1)}`);
+  }
 });

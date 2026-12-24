@@ -1,7 +1,7 @@
 'use strict';
 /* Wofür: liest Texturen, Klänge, Schrift und Himmel aus dem eigenen Minecraft (Java Edition) und aus Texturpaketen.
    Nichts davon wird verschickt, es bleibt in der Datenbank dieses Browsers (IndexedDB).
-   Bietet: MCP mit ausOrdner, ausDateien, ausPaket, schriftAus und dem Speicher (merke, lade, weg, merkePakete,
+   Bietet: MCP mit ausOrdner, alsOrdner, ausJarDatei, ausPaket, schriftAus und dem Speicher (merke, lade, weg, merkePakete,
    ladePakete).
    Braucht: mcnamen.js. Läuft nur auf der Seite. Fehlt die Datei, bleibt es bei unseren eigenen Texturen und Klängen. */
 const MCP = (() => {
@@ -26,6 +26,50 @@ const MCP = (() => {
         l.push(...t);
       }
     };
+  /* Die Dateien aus einem Auswahlfenster für Ordner in derselben Form, in der ein auf die Seite gezogener Ordner kommt */
+  function alsOrdner(dateien) {
+    const neu = () => ({ d: new Map(), f: new Map() }),
+      ganz = neu();
+    for (const f of dateien) {
+      const w = f.webkitRelativePath.split('/');
+      let k = ganz;
+      for (const n of w.slice(0, -1)) {
+        if (!k.d.has(n)) k.d.set(n, neu());
+        k = k.d.get(n);
+      }
+      k.f.set(w[w.length - 1], f);
+    }
+    const huelle = (k, name) => {
+      const finde = p => p.split('/').reduce((q, n) => q && q.d.get(n), k);
+      return {
+        isDirectory: true,
+        name,
+        getDirectory(p, _, ok, no) {
+          const q = finde(p);
+          if (q) ok(huelle(q, p.split('/').pop()));
+          else no(Error(p));
+        },
+        getFile(p, _, ok, no) {
+          const i = p.lastIndexOf('/'),
+            q = i < 0 ? k : finde(p.slice(0, i)),
+            f = q && q.f.get(p.slice(i + 1));
+          if (f) ok({ file: g => g(f) });
+          else no(Error(p));
+        },
+        createReader() {
+          let l = [...[...k.d].map(([n, q]) => huelle(q, n)), ...[...k.f.keys()].map(n => ({ isDirectory: false, name: n }))];
+          return {
+            readEntries(g) {
+              g(l);
+              l = [];
+            },
+          };
+        },
+      };
+    };
+    const [erster] = ganz.d;
+    return huelle(erster ? erster[1] : ganz, erster ? erster[0] : '');
+  }
   async function aus(blob, max) {
     const l = blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),
       t = [];
@@ -80,9 +124,11 @@ const MCP = (() => {
     const gut = async d =>
       d &&
       (await ordner(d, 'assets/indexes')) &&
-      ((await ordner(d, 'libraries/net/minecraft/client')) || (await ordner(d, 'versions')));
+      ((await ordner(d, 'libraries/net/minecraft/client')) ||
+        (await ordner(d, 'libraries/com/mojang/minecraft')) ||
+        (await ordner(d, 'versions')));
     if (await gut(e)) return e;
-    for (const n of ['.minecraft', 'minecraft', 'atlauncher', 'ATLauncher', 'data']) {
+    for (const n of ['.minecraft', 'minecraft', 'atlauncher', 'ATLauncher', 'data', 'Install', 'meta']) {
       const d = await ordner(e, n);
       if (await gut(d)) return d;
     }
@@ -93,6 +139,7 @@ const MCP = (() => {
     for (const [p, name] of [
       ['versions', n => n + '.jar'],
       ['libraries/net/minecraft/client', n => `client-${n}.jar`],
+      ['libraries/com/mojang/minecraft', n => `minecraft-${n}-client.jar`],
     ]) {
       const o = await ordner(d, p);
       if (o)
@@ -636,20 +683,11 @@ const MCP = (() => {
       );
     return { version: j.name, ...b, klang: k };
   }
-  async function ausDateien(jar, assets, namen, ereignisse) {
-    const j = jar && (await neueste([jar])),
-      m = new Map([...(assets || [])].map(f => [f.webkitRelativePath.replace(/^.*?(?=(indexes|objects)\/)/, ''), f]));
-    return {
-      version: j ? j.name : '–',
-      ...(j ? await ausJar(j.z, namen) : { bilder: new Map(), mass: new Map(), schrift: [] }),
-      klang: m.size
-        ? await klaenge(
-            async p => m.get(p),
-            [...m.keys()].filter(k => /^indexes\/[^/]+\.json$/.test(k)).map(k => k.slice(8)),
-            ereignisse,
-          )
-        : null,
-    };
+  /* Nur die Spieldatei: Texturen ohne Klänge */
+  async function ausJarDatei(jar, namen) {
+    const j = await neueste([jar]);
+    if (!j) throw Error('In dieser Datei ist kein Minecraft (Java Edition).');
+    return { version: j.name, ...(await ausJar(j.z, namen)), klang: null };
   }
   /* ---------- Schrift ---------- */
   /* Baut aus den Bildern mit Minecrafts Pixelbuchstaben eine richtige Schrift (TrueType). Ein Pixel sind 100 Einheiten,
@@ -864,7 +902,8 @@ const MCP = (() => {
     packe,
     png,
     ausOrdner,
-    ausDateien,
+    alsOrdner,
+    ausJarDatei,
     ausPaket,
     schriftAus,
     lang,

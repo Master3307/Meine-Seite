@@ -586,7 +586,40 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
     uiAn();
   };
 
-  const HINWEIS = 'Zieh deinen Ordner von ATLauncher oder .minecraft auf die Seite. Es wird nichts hochgeladen.';
+  /* Wo Minecraft liegt, je System und Launcher, und wie man den Ort im Auswahlfenster einfügt */
+  const SYSTEM =
+      /Android|iPhone|iPad|Mobile|CrOS/.test(navigator.userAgent) ||
+      (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+        ? null
+        : /Windows/.test(navigator.userAgent)
+          ? 'win'
+          : /Mac/.test(navigator.userAgent)
+            ? 'mac'
+            : 'linux',
+    ORT = {
+      win: [
+        ['Minecraft Launcher', '%APPDATA%\\.minecraft'],
+        ['ATLauncher', '%APPDATA%\\ATLauncher'],
+        ['Prism Launcher', '%APPDATA%\\PrismLauncher'],
+      ],
+      mac: [
+        ['Minecraft Launcher', '~/Library/Application Support/minecraft'],
+        ['Prism Launcher', '~/Library/Application Support/PrismLauncher'],
+      ],
+      linux: [
+        ['Minecraft Launcher', '~/.minecraft'],
+        ['ATLauncher', '~/.local/share/atlauncher'],
+        ['Prism Launcher', '~/.local/share/PrismLauncher'],
+      ],
+    }[SYSTEM],
+    EINFUEGEN = {
+      win: 'Klick im Fenster oben in die Adresszeile, füg den Ort mit Strg + V ein und drück die Eingabetaste.',
+      mac: 'Drück im Fenster ⌘ + Umschalt + G, füg den Ort mit ⌘ + V ein und drück die Eingabetaste.',
+      linux: 'Drück im Fenster Strg + L, füg den Ort mit Strg + V ein und drück die Eingabetaste.',
+    }[SYSTEM];
+  const HINWEIS = SYSTEM
+    ? 'Du hast Minecraft (Java Edition)? Dann spiel hier mit seinen Texturen und Klängen.'
+    : 'Die Texturen aus deinem Minecraft holst du am Computer. Texturpakete gehen auch hier.';
   let text = HINWEIS,
     zahl = 0;
   const setz = (id, t) => {
@@ -773,7 +806,8 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       b.setAttribute('aria-label', 'Minecraft-Dateien entfernen');
       b.onclick = mcWeg;
     }
-    d.querySelector('.pkm').hidden = !!(O.daten && O.daten.klang && O.daten.bilder.size);
+    const M_ = d.querySelector('.pkm');
+    if (M_) M_.hidden = !!(O.daten && O.daten.klang && O.daten.bilder.size);
     unten.querySelector('img').src = MCB.url(1);
     unten.querySelector('b').textContent =
       O.daten && O.daten.bilder.size ? 'Minecraft ' + O.daten.version : 'Unsere Texturen';
@@ -843,10 +877,16 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Texturpakete');
     d.innerHTML =
-      '<h2>Texturpakete</h2><div class="pks"><section><h3>Verfügbar</h3><ul></ul></section>' +
+      '<h2>Texturpakete</h2>' +
+      (SYSTEM
+        ? '<div class="pkm"><h3>Texturen und Klänge aus deinem Minecraft</h3><div class="pko">' +
+          `<select id="origL" aria-label="Launcher">${ORT.map((o, i) => `<option value="${i}">${o[0]}</option>`).join('')}</select>` +
+          '<button class="btn big" id="origM">Minecraft-Ordner wählen</button></div>' +
+          '<input type="file" id="origA" webkitdirectory hidden><ol><li><span>Der Knopf kopiert diesen Ort:</span> <code></code></li>' +
+          `<li>${EINFUEGEN}</li><li>Bestätige die Auswahl. Der Browser nennt das vielleicht „hochladen“, die Dateien bleiben aber bei dir.</li></ol></div>`
+        : '') +
+      '<div class="pks"><section><h3>Verfügbar</h3><ul></ul></section>' +
       '<section><h3>Ausgewählt</h3><ul></ul></section></div><p id="origP" aria-live="polite"></p>' +
-      '<div class="pkz pkm"><label class="btn file">Spieldatei (.jar) wählen<input type="file" accept=".jar"></label>' +
-      '<label class="btn file">Ordner „assets“ wählen<input type="file" webkitdirectory></label></div>' +
       '<div class="pkz"><label class="btn file">Paket hinzufügen<input type="file" id="origZ" accept=".zip" multiple></label>' +
       '<button class="btn" id="origS">Unsere Texturen als Paket</button>' +
       '<button class="btn big pkf">Fertig</button></div>';
@@ -867,8 +907,22 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       e.preventDefault();
       zu();
     });
-    const [j, a] = d.querySelectorAll('.pkm input');
-    j.onchange = a.onchange = () => los(() => MCP.ausDateien(j.files[0], a.files, Object.values(BILD), MCP.EREIGNIS));
+    if (SYSTEM) {
+      const w = d.querySelector('#origL'),
+        a = d.querySelector('#origA'),
+        ort = () => ORT[w.value][1];
+      (w.onchange = () => (d.querySelector('code').textContent = ort()))();
+      d.querySelector('#origM').onclick = async () => {
+        // erst kopieren, dann öffnen: Danach gehört der Fokus dem Fenster. Ohne Zwischenablage steht der Ort auch da
+        await navigator.clipboard?.writeText(ort()).catch(() => {});
+        a.click();
+      };
+      a.onchange = async () => {
+        const l = [...a.files];
+        a.value = '';
+        if (l.length) await los(() => MCP.ausOrdner(MCP.alsOrdner(l), Object.values(BILD), MCP.EREIGNIS, psag));
+      };
+    }
     const z = d.querySelector('#origZ');
     z.onchange = async () => {
       const l = [...z.files];
@@ -895,7 +949,7 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
         '<button class="btn" id="origB"></button>';
       const b = d.querySelector('button');
       b.onclick = () => {
-        if (!geht()) return;
+        if (!geht()) return browser(); // noch nichts da: gleich dorthin, wo man es holt
         O.schalte(k, !O.an[k]);
         uiAn();
         zeig();
@@ -912,7 +966,8 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       : O.daten && (k === 'bild' ? O.daten.bilder.size : O.daten.klang)
         ? 'Minecraft'
         : 'Paket';
-    d.querySelector('#origB').textContent = `Texturpakete: ${aktiv().length} an`;
+    d.querySelector('#origB').textContent =
+      O.daten || !SYSTEM ? `Texturpakete: ${aktiv().length} an` : 'Texturen aus Minecraft holen';
     setz('origT', text);
   }
   /* Ordner und Pakete auf die Seite ziehen, nur in der Welt mc */
@@ -924,9 +979,9 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
     const l = [...e.dataTransfer.items].map(x => [x.webkitGetAsEntry && x.webkitGetAsEntry(), x.getAsFile()]);
     for (const [d, f] of l) {
       if (d && d.isDirectory) {
-        if (await MCP.istMinecraft(d)) await los(() => MCP.ausOrdner(d, Object.values(BILD), MCP.EREIGNIS, sag));
+        if (await MCP.istMinecraft(d)) await los(() => MCP.ausOrdner(d, Object.values(BILD), MCP.EREIGNIS, psag));
         else await paket(d);
-      } else if (f && /\.jar$/i.test(f.name)) await los(() => MCP.ausDateien(f, [], Object.values(BILD), MCP.EREIGNIS));
+      } else if (f && /\.jar$/i.test(f.name)) await los(() => MCP.ausJarDatei(f, Object.values(BILD)));
       else if (f && /\.zip$/i.test(f.name)) await paket(f);
       else sag('Ging nicht: Zieh einen Minecraft-Ordner oder ein Texturpaket (.zip) auf die Seite.');
     }

@@ -341,12 +341,12 @@ label:has(:focus-visible) {
   -webkit-touch-callout: none;
 }
 /* Passt ein Startmenü nicht hinein, wächst das Spielfeld mit, statt es abzuschneiden */
-:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title) {
+:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title, #pk) {
   height: auto;
   min-height: clamp(540px, 74vh, 680px);
   display: grid;
 }
-:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title) #menu { position: relative; min-width: 0; }
+:is([data-w='mc'], [data-w='fn']) #stage[data-mode='menu']:has(.box.title, #pk) #menu { position: relative; min-width: 0; }
 #stage:fullscreen, #stage[data-mode]:fullscreen { height: 100%; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; }
 #cv:focus-visible { outline: 2px solid var(--acc2); outline-offset: -2px; }
@@ -2059,7 +2059,7 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
 
 /* ---------- Minecraft: Texturpakete wählen (mcoriginal.js) ---------- */
 #origB { width: 100%; margin-top: 8px; }
-#pk { display: flex; flex-direction: column; max-height: 100%; }
+#pk { display: flex; flex-direction: column; }
 #pk > * { flex: none; }
 #stage:has(#pk) #sys { display: none; }
 #pk .pks {
@@ -2085,13 +2085,13 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
   min-height: 120px;
   max-height: 340px;
 }
-#pk li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; color: #fff; padding: 4px; }
-#pk li:hover { background: #ffffff1a; }
-#pk li.leer { display: block; color: #bbb; }
-#pk li img { width: 56px; height: 56px; image-rendering: pixelated; }
-#pk li > div { min-width: 0; }
-#pk li b { display: block; font-weight: 400; color: #fff; overflow-wrap: anywhere; line-height: 1.1; }
-#pk li small { display: block; color: #b0b0b0; font-size: 18px; line-height: 1.1; overflow-wrap: anywhere; }
+#pk .pks li { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; color: #fff; padding: 4px; }
+#pk .pks li:hover { background: #ffffff1a; }
+#pk .pks li.leer { display: block; color: #bbb; }
+#pk .pks li img { width: 56px; height: 56px; image-rendering: pixelated; }
+#pk .pks li > div { min-width: 0; }
+#pk .pks li b { display: block; font-weight: 400; color: #fff; overflow-wrap: anywhere; line-height: 1.1; }
+#pk .pks li small { display: block; color: #b0b0b0; font-size: 18px; line-height: 1.1; overflow-wrap: anywhere; }
 #pk .pkk { display: grid; gap: 2px; }
 #pk .pkk .btn {
   min-height: 0;
@@ -2107,10 +2107,18 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
 #pk .pkk svg { width: 16px; height: 16px; fill: currentColor; }
 #pk .pkz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 #pk .pkf { grid-column: 1 / -1; }
+#pk .pkm { margin-bottom: 14px; }
+#pk .pkm h3 { text-align: left; margin: 0 0 6px; }
+#pk .pko { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+#pk .pko .btn { margin: 0; }
+#pk .pko select { font: inherit; color: #fff; background: #4b4741; border: 3px solid #1e1a17; padding: 0 10px; min-height: 44px; }
+#pk .pkm ol { margin: 8px 0 0; padding-left: 1.4em; }
+#pk .pkm code { font: inherit; background: #0000001f; padding: 0 6px; user-select: all; overflow-wrap: anywhere; }
 #pk .pkz .btn { margin: 0; display: grid; place-items: center; text-align: center; }
 #origP { margin: 8px 0 0; min-height: 1.2em; }
 @media (max-width: 620px) {
-  #pk .pks { grid-template-columns: 1fr; overflow: auto; }
+  #pk .pks { grid-template-columns: 1fr; }
+  #pk .pko { grid-template-columns: 1fr; }
   #pk ul { max-height: 220px; min-height: 70px; }
   #pk .pkk .btn { width: 44px; height: 44px; }
 }

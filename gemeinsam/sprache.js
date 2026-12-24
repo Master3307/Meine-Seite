@@ -1534,8 +1534,23 @@ const SPRACHE = (() => {
       'No game file found. Start Minecraft once and it will be there.',
     'Lese Texturen aus {} …': 'Reading textures from {} …',
     'Lese Klänge …': 'Reading sounds …',
-    'Zieh deinen Ordner von ATLauncher oder .minecraft auf die Seite. Es wird nichts hochgeladen.':
-      'Drag your ATLauncher or .minecraft folder onto the page. Nothing gets uploaded.',
+    'Du hast Minecraft (Java Edition)? Dann spiel hier mit seinen Texturen und Klängen.':
+      'Do you have Minecraft (Java Edition)? Then play here with its textures and sounds.',
+    'Die Texturen aus deinem Minecraft holst du am Computer. Texturpakete gehen auch hier.':
+      'You can only get the textures from your Minecraft on a computer. Texture packs work here too.',
+    'Texturen aus Minecraft holen': 'Get textures from Minecraft',
+    'Texturen und Klänge aus deinem Minecraft': 'Textures and sounds from your Minecraft',
+    'Minecraft-Ordner wählen': 'Choose Minecraft folder',
+    'Der Knopf kopiert diesen Ort:': 'The button copies this location:',
+    'Klick im Fenster oben in die Adresszeile, füg den Ort mit Strg + V ein und drück die Eingabetaste.':
+      'In the window, click the address bar at the top, paste the location with Ctrl + V and press Enter.',
+    'Drück im Fenster ⌘ + Umschalt + G, füg den Ort mit ⌘ + V ein und drück die Eingabetaste.':
+      'In the window, press ⌘ + Shift + G, paste the location with ⌘ + V and press Enter.',
+    'Drück im Fenster Strg + L, füg den Ort mit Strg + V ein und drück die Eingabetaste.':
+      'In the window, press Ctrl + L, paste the location with Ctrl + V and press Enter.',
+    'Bestätige die Auswahl. Der Browser nennt das vielleicht „hochladen“, die Dateien bleiben aber bei dir.':
+      'Confirm your choice. The browser may call this “upload”, but the files stay with you.',
+    'In dieser Datei ist kein Minecraft (Java Edition).': 'There is no Minecraft (Java Edition) in this file.',
     'Zieh Texturpakete (.zip) auf die Seite oder lade sie unten.':
       'Drag texture packs (.zip) onto the page or load them below.',
     'Ging nicht: Zieh einen Minecraft-Ordner oder ein Texturpaket (.zip) auf die Seite.':
@@ -1572,8 +1587,6 @@ const SPRACHE = (() => {
     'Ausgewählt': 'Selected',
     'Paket hinzufügen': 'Add pack',
     'Fertig': 'Done',
-    'Spieldatei (.jar) wählen': 'Choose game file (.jar)',
-    'Ordner „assets“ wählen': 'Choose “assets” folder',
     'Texturen': 'Textures',
     'Klänge': 'Sounds',
     'Unsere Texturen als Paket': 'Our textures as a pack',

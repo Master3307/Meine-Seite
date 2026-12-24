@@ -474,3 +474,15 @@ ziel fortschritt sieg blaettern
 überleben
 mcSkinN
 Meine-Kraft.zip
+Minecraft Launcher
+Prism Launcher
+Install
+%APPDATA%\.minecraft
+%APPDATA%\ATLauncher
+%APPDATA%\PrismLauncher
+~/Library/Application Support/minecraft
+~/Library/Application Support/PrismLauncher
+~/.minecraft
+~/.local/share/atlauncher
+~/.local/share/PrismLauncher
+Launcher

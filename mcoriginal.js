@@ -618,7 +618,7 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       linux: 'Drück im Fenster Strg + L, füg den Ort mit Strg + V ein und drück die Eingabetaste.',
     }[SYSTEM];
   const HINWEIS = SYSTEM
-    ? 'Du hast Minecraft (Java Edition)? Dann spiel hier mit seinen Texturen und Klängen.'
+    ? 'Wenn du Minecraft (Java Edition) hast, kannst du hier mit seinen Texturen und Klängen spielen.'
     : 'Die Texturen aus deinem Minecraft holst du am Computer. Texturpakete gehen auch hier.';
   let text = HINWEIS,
     zahl = 0;

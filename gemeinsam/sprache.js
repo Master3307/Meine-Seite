@@ -37,8 +37,8 @@ const SPRACHE = (() => {
     'Gleichzeitig auf der Insel': 'On the island at once',
     'bis zu 100 Spieler': 'up to 100 players',
     'Geht nicht': 'Not possible',
-    'Eine Welt aus Blöcken, in der man abbaut, baut und überlebt. Was man daraus macht, entscheidet jeder selbst. Ich habe dafür einen eigenen Server.':
-      'A world made of blocks where you mine, build and survive. What you make of it is up to you. I run my own server for it.',
+    'Eine Welt aus Blöcken, in der man abbaut, baut und überlebt, jeder so, wie er will. Ich habe dafür einen eigenen Server.':
+      'A world made of blocks where you mine, build and survive, however you like. I run my own server for it.',
     'Eine Runde dauert': 'A round takes',
     'so lange man will': 'as long as you like',
     'Gleichzeitig in der Welt': 'In the world at once',
@@ -1325,32 +1325,32 @@ const SPRACHE = (() => {
     'Abenteuer': 'Adventure',
     'Landleben': 'Husbandry',
     'Technik': 'Redstone and TNT',
-    '{n} Fortschritte schon geschafft': '{} advancements already made',
+    '{n} Fortschritte schon geschafft': '{} advancements done',
     'Fortschritt: {}': 'Advancement made: {}',
     'Erfahrungsstufe {n}': 'Experience level {}',
     'Erfahrungsstufe': 'Experience level',
-    'Das Ende. Der Drache ist fort, seine Insel bleibt.': 'The End. The dragon is gone, its island remains.',
+    'Das Ende. Der Drache ist schon besiegt.': 'The End. The dragon is already defeated.',
     'Das Ende. Zerstör die Kristalle auf den Türmen, dann ist der Drache verwundbar.':
       'The End. Destroy the crystals on the towers to make the dragon vulnerable.',
-    'Eine Insel weit draußen. Hier stehen verlassene Städte.': 'An island far out. Abandoned cities stand here.',
+    'Eine der äußeren Inseln. Hier stehen verlassene Städte.': 'One of the outer islands. There are abandoned cities here.',
     'Wieder zu Hause.': 'Back home.',
     'Hier unten verdampft Wasser sofort.': 'Water evaporates instantly down here.',
     'Online bleibt Lava im Eimer, damit alle Bauten stehen bleiben.':
-      'Online, lava stays in the bucket so that all builds stay standing.',
-    'Hier unten zeigt das Auge nichts mehr an.': 'The eye shows nothing down here.',
+      'Online, lava stays in the bucket so it can’t wreck anyone’s builds.',
+    'Hier unten zeigt das Auge nichts mehr an.': 'The eye doesn’t work down here.',
     'Das Auge sinkt zu Boden. Die Festung liegt unter dir, noch {n} Blöcke tiefer.':
-      'The eye sinks to the ground. The stronghold lies below you, {} blocks further down.',
+      'The eye sinks to the ground. The stronghold is {} blocks below you.',
     'Das Auge fliegt nach links, noch {n} Blöcke.': 'The eye flies to the left, {} blocks to go.',
     'Das Auge fliegt nach rechts, noch {n} Blöcke.': 'The eye flies to the right, {} blocks to go.',
-    'Die Kristalle leuchten wieder. Der Drache kehrt zurück!': 'The crystals glow again. The dragon returns!',
+    'Die Kristalle leuchten wieder. Der Drache kehrt zurück!': 'The crystals are glowing again. The dragon is coming back!',
     'Damit rufst du den besiegten Drachen zurück: Stell dich dafür im Ende an das Ausgangsportal.':
-      'This brings back the defeated dragon: stand at the exit portal in the End to use it.',
+      'This brings back the defeated dragon. Use it at the exit portal in the End.',
     'In diesen Rahmen gehört ein Enderauge.': 'This frame needs an eye of ender.',
     'Das Endportal ist offen!': 'The end portal is open!',
     'Der Enderdrache ist besiegt!': 'The ender dragon is defeated!',
     'Das Portal nach Hause ist offen. Am Rand der Insel führt ein zweites zu den äußeren Inseln.':
       'The portal home is open. At the edge of the island a second one leads to the outer islands.',
-    'Du hast noch kein Werkzeug, das sich verzaubern lässt.': 'You do not have a tool that can be enchanted yet.',
+    'Du hast noch kein Werkzeug, das sich verzaubern lässt.': 'You don’t have a tool you can enchant yet.',
     'noch nicht verzaubert': 'not enchanted yet',
     'Stufe {}': 'Level {}',
     'Lapislazuli: {n}': 'Lapis lazuli: {}',
@@ -1360,11 +1360,11 @@ const SPRACHE = (() => {
     'kostet 1 Stufe und 1 Lapislazuli': 'costs 1 level and 1 lapis lazuli',
     'kostet {n} Stufen und {n} Lapislazuli': 'costs {} levels and {} lapis lazuli',
     'Mehr Bücherregale rund um den Tisch bringen stärkere Verzauberungen. Erfahrung bekommst du durch Erze und Monster.':
-      'More bookshelves around the table give stronger enchantments. You gain experience from ores and monsters.',
+      'More bookshelves around the table mean stronger enchantments. You get experience from ores and monsters.',
     'Zum Verzaubern musst du neben einem Zaubertisch stehen. Du baust ihn aus einem Buch, zwei Diamanten und vier Obsidian.':
-      'To enchant, stand next to an enchanting table. You craft it from a book, two diamonds and four obsidian.',
+      'To enchant something, stand next to an enchanting table. Craft one from a book, two diamonds and four obsidian.',
     'Zum Abschleifen brauchst du einen Schleifstein neben dir.':
-      'To remove enchantments you need a grindstone next to you.',
+      'You need a grindstone next to you to remove enchantments.',
     'Verzauberungen abschleifen': 'Remove enchantments',
     'Geschafft': 'Done',
     'Offen': 'Open',
@@ -1390,23 +1390,23 @@ const SPRACHE = (() => {
     'Besiege den Wächter': 'Defeat the Warden',
     'Du wachst in deinem Bett auf. Deine Sachen hast du noch.': 'You wake up in your bed. You still have your stuff.',
     'Knochenmehl lässt Setzlinge und Weizen wachsen.': 'Bone meal makes saplings and wheat grow.',
-    'Du bist schon ganz gesund.': 'You are already at full health.',
+    'Du bist schon ganz gesund.': 'You’re already at full health.',
     'Das wächst nur auf Erde oder Gras.': 'That only grows on dirt or grass.',
-    'Guten Morgen! Hier wachst du ab jetzt auch wieder auf.': 'Good morning! From now on you also wake up here.',
-    'Hier wachst du ab jetzt wieder auf.': 'From now on you wake up here.',
-    'Der Altar schweigt. Er gehört in die Unterwelt.': 'The altar stays silent. It belongs in the Nether.',
+    'Guten Morgen! Hier wachst du ab jetzt auch wieder auf.': 'Good morning! You’ll respawn here from now on.',
+    'Hier wachst du ab jetzt wieder auf.': 'You’ll respawn here from now on.',
+    'Der Altar schweigt. Er gehört in die Unterwelt.': 'The altar is silent. It belongs in the Nether.',
     'Im Kreativmodus kommt kein Wächter.': 'The Warden does not come in creative mode.',
     'Online zündet kein TNT, damit alle Bauten stehen bleiben.':
-      'TNT does not go off online, so that all builds stay standing.',
+      'TNT doesn’t go off online, so nobody’s builds get blown up.',
     'Der Wächter ist erwacht!': 'The Warden has awoken!',
     'Der Wächter ist besiegt!': 'The Warden is defeated!',
     'Entdeckt: {}': 'Discovered: {}',
-    'Das war der erste Teil. Weiter unten warten Diamanten, die Unterwelt und der Wächter. Deine Welt ist gespeichert.':
-      'That was part one. Further down, diamonds, the Nether and the Warden are waiting. Your world is saved.',
+    'Das war der erste Teil. Weiter unten gibt es Diamanten, die Unterwelt und den Wächter. Deine Welt ist gespeichert.':
+      'That was part one. Further down you’ll find diamonds, the Nether and the Warden. Your world is saved.',
     '{n} von {n} Herzen': '{} of {} hearts',
-    'Die Welt wird geladen …': 'The world is loading …',
+    'Die Welt wird geladen …': 'Loading the world …',
     'Die Online-Welt ist voll. Neue Stellen lassen sich gerade nicht mehr verändern.':
-      'The online world is full. New spots cannot be changed right now.',
+      'The online world is full. You can’t change any new spots right now.',
     'Alles': 'Everything',
     'Werkzeug': 'Tools',
     'Nützliches': 'Useful',
@@ -1417,7 +1417,7 @@ const SPRACHE = (() => {
     'Schätze': 'Treasures',
     'Material': 'Materials',
     'So oft es geht': 'As many as possible',
-    'Dazu gibt es kein Rezept.': 'There is no recipe for that.',
+    'Dazu gibt es kein Rezept.': 'There’s no recipe for that.',
     '{n} weitere: such danach oder wähl eine Kategorie.': '{} more: search for them or pick a category.',
     'Nichts gefunden.': 'Nothing found.',
     'Noch leer. Bau Blöcke ab, dann liegen sie hier.': 'Still empty. Mine some blocks and they show up here.',
@@ -1452,16 +1452,16 @@ const SPRACHE = (() => {
     'Als Datei sichern': 'Save as file',
     'Hier ist noch keine Welt.': 'There is no world here yet.',
     'Welten liegen nur in diesem Browser. Als Datei kannst du sie aufheben oder auf ein anderes Gerät mitnehmen.':
-      'Worlds are stored only in this browser. As a file you can keep them or take them to another device.',
+      'Your worlds are only stored in this browser. Save one as a file to keep it or move it to another device.',
     'Welt aus Datei laden': 'Load world from file',
-    'Das ist keine Welt aus diesem Spiel.': 'That is not a world from this game.',
+    'Das ist keine Welt aus diesem Spiel.': 'That’s not a world from this game.',
     'Dafür ist im Speicher deines Browsers kein Platz mehr. Lösch erst eine alte Welt.':
       'There is no room left in your browser’s storage. Delete an old world first.',
     'Speichern ging nicht: Der Speicher deines Browsers ist voll. Lösch eine alte Welt oder sichere diese als Datei.':
       'Could not save: your browser’s storage is full. Delete an old world or save this one as a file.',
     'Diese Welt lässt sich nicht mehr öffnen.': 'This world can no longer be opened.',
     'Welt speichern': 'Save world',
-    'Wirklich löschen?': 'Really delete?',
+    'Wirklich löschen?': 'Really delete it?',
     'Gespeichert': 'Saved',
     'Speichern ging nicht': 'Saving failed',
     'Eine endlose Welt mit über {n} Landschaften und {n} Blöcken. Fäll Bäume, bau Werkzeug, grab dich bis in die Unterwelt. Oder bau einfach drauflos.':
@@ -1492,11 +1492,11 @@ const SPRACHE = (() => {
     'Werkbank: Eisenspitzhacke bauen': 'Crafting table: craft an iron pickaxe',
     'Zurück am Start. Deine Sachen hast du noch.': 'Back at the start. You still have your stuff.',
     'Der Startplatz bleibt frei, damit alle gut ankommen.':
-      'The starting spot stays clear, so everyone arrives safely.',
+      'The starting spot stays clear so everyone arrives safely.',
     'Ziel erreicht': 'Goal reached',
     'Alle Ziele geschafft!': 'All goals complete!',
     'Geschafft! Bau, was du willst.': 'Done! Build whatever you like.',
-    'Kreativmodus: alles da, du kannst fliegen.': 'Creative mode: everything is there, and you can fly.',
+    'Kreativmodus: Du hast alle Blöcke und kannst fliegen.': 'Creative mode: you have every block and you can fly.',
     'Drei Kristalle gefunden!': 'Three crystals found!',
     'Deine Zeit': 'Your time',
     'Bestzeit': 'Best time',
@@ -1507,7 +1507,7 @@ const SPRACHE = (() => {
     'Werkbank': 'Crafting table',
     'Zurück ins Spiel': 'Back to the game',
     'Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln oder einen HD-Skin.':
-      'That is not a skin. Use a PNG file with 64 × 64 pixels or an HD skin.',
+      'That’s not a skin. Use a PNG file with 64 × 64 pixels or an HD skin.',
     '{n} andere sind gerade in der Welt': '{} others are in the world right now',
     '{} ist gerade in der Welt': '{} is in the world right now',
     'Noch ist keiner da. Die Welt bleibt für alle gespeichert.':
@@ -1527,24 +1527,24 @@ const SPRACHE = (() => {
     'Bild zu groß': 'picture too big',
     'In dieser Datei ist kein Texturpaket für die Java Edition.':
       'This file does not contain a texture pack for the Java Edition.',
-    'In diesem Paket ist nichts, was es hier gibt.': 'Nothing in this pack exists here.',
+    'In diesem Paket ist nichts, was es hier gibt.': 'Nothing in this pack matches this game.',
     'In diesem Ordner ist kein Minecraft (Java Edition).': 'There is no Minecraft (Java Edition) in this folder.',
     'Suche die neueste Fassung …': 'Looking for the newest version …',
     'Keine Spieldatei gefunden. Einmal Minecraft starten, dann ist sie da.':
       'No game file found. Start Minecraft once and it will be there.',
     'Lese Texturen aus {} …': 'Reading textures from {} …',
     'Lese Klänge …': 'Reading sounds …',
-    'Du hast Minecraft (Java Edition)? Dann spiel hier mit seinen Texturen und Klängen.':
-      'Do you have Minecraft (Java Edition)? Then play here with its textures and sounds.',
+    'Wenn du Minecraft (Java Edition) hast, kannst du hier mit seinen Texturen und Klängen spielen.':
+      'If you have Minecraft (Java Edition), you can play here with its textures and sounds.',
     'Die Texturen aus deinem Minecraft holst du am Computer. Texturpakete gehen auch hier.':
       'You can only get the textures from your Minecraft on a computer. Texture packs work here too.',
     'Neues Land': 'New land',
     'Diese Welt stammt aus einer früheren Fassung. Rund um deine Bauten bleibt alles, wie es ist. Weiter draußen entsteht neues Land, auch dort, wo du schon warst, aber nichts gebaut hast. Das lässt sich nicht rückgängig machen.':
-      'This world comes from an earlier version. Everything around your buildings stays as it is. Further out there will be new land, even where you have been but built nothing. This can’t be undone.',
+      'This world is from an earlier version. Everything around your builds stays the same. Further out you’ll get new land, even in places you’ve visited but never built on. This can’t be undone.',
     'Sichern und öffnen': 'Back up and open',
     'Ohne Sicherung öffnen': 'Open without a backup',
-    'Rund um alle Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.':
-      'Everything around all buildings is as before. Further out there is new land.',
+    'Rund um eure Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.':
+      'Everything around your builds is the same as before. There’s new land further out.',
     'Texturen aus Minecraft holen': 'Get textures from Minecraft',
     'Texturen und Klänge aus deinem Minecraft': 'Textures and sounds from your Minecraft',
     'Minecraft-Ordner wählen': 'Choose Minecraft folder',
@@ -1561,17 +1561,17 @@ const SPRACHE = (() => {
     'Zieh Texturpakete (.zip) auf die Seite oder lade sie unten.':
       'Drag texture packs (.zip) onto the page or load them below.',
     'Ging nicht: Zieh einen Minecraft-Ordner oder ein Texturpaket (.zip) auf die Seite.':
-      'That did not work: drag a Minecraft folder or a texture pack (.zip) onto the page.',
+      'That didn’t work: drag a Minecraft folder or a texture pack (.zip) onto the page.',
     'Speichern ging nicht, nach dem Neuladen sind die Pakete weg.':
-      'Saving did not work. The packs will be gone after a reload.',
+      'Couldn’t save. The packs will be gone after a reload.',
     'Minecraft {}: {n} Texturen, {n} Klänge': 'Minecraft {}: {} textures, {} sounds',
-    'Darin war nichts zu finden.': 'Nothing was found in there.',
-    'Ging nicht: {}': 'That did not work: {}',
+    'Darin war nichts zu finden.': 'Found nothing in there.',
+    'Ging nicht: {}': 'That didn’t work: {}',
     'Lese {} …': 'Reading {} …',
     'Lese {} … {n} %': 'Reading {} … {}%',
     'Es gehen höchstens {n} Pakete, entfern erst eins.': 'You can have at most {} packs, remove one first.',
     '{} geladen.': '{} loaded.',
-    '{} ging nicht: {}': '{} did not work: {}',
+    '{} ging nicht: {}': '{} didn’t work: {}',
     'Paket': 'Pack',
     'Himmel': 'Sky',
     'Schrift': 'Font',

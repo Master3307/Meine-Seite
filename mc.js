@@ -976,13 +976,13 @@ GAMES.mc = (() => {
       tue('ende');
       note(
         g.dr
-          ? 'Das Ende. Der Drache ist fort, seine Insel bleibt.'
+          ? 'Das Ende. Der Drache ist schon besiegt.'
           : 'Das Ende. Zerstör die Kristalle auf den Türmen, dann ist der Drache verwundbar.',
         5200
       );
     } else if (z.x > ENDM) {
       tue('transit');
-      note('Eine Insel weit draußen. Hier stehen verlassene Städte.', 3600);
+      note('Eine der äußeren Inseln. Hier stehen verlassene Städte.', 3600);
     } else note('Wieder zu Hause.');
     store();
   }
@@ -1766,7 +1766,7 @@ GAMES.mc = (() => {
     };
     fortschritt();
     if (frei()) {
-      put('mcGoal', 'Kreativmodus: alles da, du kannst fliegen.');
+      put('mcGoal', 'Kreativmodus: Du hast alle Blöcke und kannst fliegen.');
       return;
     }
     if (g.goal < GOAL.length && GOAL[g.goal][1]()) {
@@ -1801,7 +1801,7 @@ GAMES.mc = (() => {
     const r = S.rec.mc,
       m = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     over(
-      `<div class="box"><h2>Drei Kristalle gefunden!</h2><p>Das war der erste Teil. Weiter unten warten Diamanten, die Unterwelt und der Wächter. Deine Welt ist gespeichert.</p><dl class="res"><div><dt>Deine Zeit</dt><dd>${m(g.time)}</dd></div><div><dt>Bestzeit</dt><dd>${m(r.time)}</dd></div></dl><div class="stack"><button class="btn" data-act="resume">Weiterbauen</button><button class="btn alt" data-act="menu">Hauptmenü</button></div></div>`
+      `<div class="box"><h2>Drei Kristalle gefunden!</h2><p>Das war der erste Teil. Weiter unten gibt es Diamanten, die Unterwelt und den Wächter. Deine Welt ist gespeichert.</p><dl class="res"><div><dt>Deine Zeit</dt><dd>${m(g.time)}</dd></div><div><dt>Bestzeit</dt><dd>${m(r.time)}</dd></div></dl><div class="stack"><button class="btn" data-act="resume">Weiterbauen</button><button class="btn alt" data-act="menu">Hauptmenü</button></div></div>`
     );
   }
   /* Meldungen zeigen sich nacheinander */
@@ -2991,7 +2991,7 @@ GAMES.mc = (() => {
           if (neu) lege(NEULAND, wid);
           note(
             neu
-              ? 'Rund um alle Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.'
+              ? 'Rund um eure Bauten ist alles wie vorher. Weiter draußen gibt es neues Land.'
               : da.length
                 ? `${da.length === 1 ? da[0][1] + ' ist' : da.length + ' andere sind'} gerade in der Welt`
                 : 'Noch ist keiner da. Die Welt bleibt für alle gespeichert.',

@@ -170,3 +170,35 @@ test('Minecraft: Ein Skin aus der alten Fassung bleibt, neben denen von Justus',
   ]);
   assert.match(menue(), /data-act="skinweg"/);
 });
+
+test('Minecraft: Die Figur schaut dahin, wohin man zeigt', () => {
+  const { r, g, p, keys, lauf } = ebene(),
+    zeig = (x, y) => r.spiel.move(r.ST.w / 2 + x, r.ST.h / 2 + y, { pointerId: 1, pointerType: 'mouse' });
+  zeig(-300, 0);
+  lauf(0.3);
+  assert.equal(p.f, -1, 'links');
+  zeig(300, -900);
+  lauf(0.5);
+  assert.equal(p.f, 1, 'rechts');
+  assert.ok(p.k > 0.8 && p.k < 0.88, `Kopf hoch, aber nicht verrenkt: ${p.k}`);
+  // genau auf der Figur zeigen: Sie bleibt, wie sie steht
+  let wechsel = 0, vorher = p.f;
+  for (let i = 0; i < 40; i++) {
+    zeig((p.x - g.cx) * 48 + (i % 2 ? 4 : -4), 200);
+    lauf(0.05);
+    if (p.f !== vorher) wechsel++;
+    vorher = p.f;
+  }
+  assert.equal(wechsel, 0, 'kein Hin und Her');
+  // rückwärts: Blick nach rechts, Lauf nach links, die Beine laufen rückwärts
+  zeig(300, 0);
+  const w = p.walk, x = p.x;
+  keys.add('KeyA');
+  lauf(0.5);
+  assert.ok(p.x < x - 1 && p.f === 1 && p.walk < w, `läuft rückwärts: ${x} ${p.x} ${p.f}`);
+  // nur Tasten: nach 3 Sekunden zählt wieder die Laufrichtung
+  lauf(3);
+  assert.equal(p.f, -1);
+  assert.ok(Math.abs(p.k) < 0.05);
+  keys.delete('KeyA');
+});

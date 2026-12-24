@@ -1063,7 +1063,7 @@ GAMES.mc = (() => {
     if (n === ID.windkugel) {
       take(n, 1);
       p.vy = -15;
-      p.vx += p.f * 3;
+      p.vx += (p.lx || p.f) * 3;
       p.kb = 0.2;
       p.gr = false;
       g.wk = 1;
@@ -1460,6 +1460,20 @@ GAMES.mc = (() => {
     up = () => ST.keys.has('KeyW') || ST.keys.has('ArrowUp') || ST.keys.has('Space') || keyb.u,
     renn = () => ST.keys.has('ShiftLeft') || ST.keys.has('ShiftRight'),
     down_ = () => ST.keys.has('KeyS') || ST.keys.has('ArrowDown') || keyb.d;
+  /* Die Figur schaut dahin, wohin man zeigt, der Kopf hebt und senkt sich mit. Wer 3 Sekunden lang nur Tasten drückt,
+     schaut wieder in Laufrichtung, sonst griffen Q, F und R daneben */
+  const BLICKMAX = 0.87;
+  function blick(dt, X) {
+    const p = g.p;
+    let k = 0;
+    if (ptr && (act_ || t - g.zt < 3)) {
+      const dx = (ptr.x - w / 2) / T + g.cx - p.x, dy = (ptr.y - h / 2) / T + g.cy - p.y + 1.5;
+      // nah an der Mitte bleibt sie, wie sie steht, statt hin und her zu springen
+      if (Math.abs(dx) > 0.3) p.f = dx > 0 ? 1 : -1;
+      k = clamp(Math.atan2(-dy, Math.abs(dx)), -BLICKMAX, BLICKMAX);
+    } else if (X) p.f = X;
+    p.k = lerp(p.k || 0, k, Math.min(1, dt * 16));
+  }
   function laufe(dt) {
     const p = g.p,
       X = (right() ? 1 : 0) - (left() ? 1 : 0),
@@ -1501,10 +1515,9 @@ GAMES.mc = (() => {
       (fly ? 9 : 4.7 + (renn() ? 1.6 : wahl('renn') ? clamp(p.lauf - 0.8, 0, 1.6) : 0) * 1.3) *
       (netz ? 0.25 : nass && !fly ? (nass === ID.lava ? 0.38 : Math.min(1, 0.62 + 0.13 * (rs.wasserlauf || 0))) : 1);
     if (p.kb <= 0) p.vx = lerp(p.vx, X * v + zug * (nass === ID.lava ? 0.7 : 1.7), Math.min(1, dt * (nass ? 7 : 14)));
-    if (X) {
-      p.f = X;
-    }
-    if (X && p.steht < 0.25) p.walk += dt * (8 + v * 0.7);
+    blick(dt, X);
+    // rückwärts laufen auch die Beine rückwärts
+    if (X && p.steht < 0.25) p.walk += dt * (8 + v * 0.7) * X * p.f;
     else p.walk = lerp(p.walk, Math.round(p.walk / Math.PI) * Math.PI, Math.min(1, dt * 12));
     if (fly) p.vy = lerp(p.vy, ((down_() ? 1 : 0) - (up() ? 1 : 0)) * 8, Math.min(1, dt * 12));
     else if (p.hebt > 0) {
@@ -1622,7 +1635,6 @@ GAMES.mc = (() => {
         if (g.kf <= 0) act_ = 'mine';
       } else if (act_ === 'mine') mine(c, dt);
       else place(c);
-      if (act_) p.f = c.x + 0.5 > p.x ? 1 : -1;
     } else g.br = null;
     if (!g.on) MCW.critters(dt, [p]);
     for (const e of g.crit) {
@@ -2550,7 +2562,10 @@ GAMES.mc = (() => {
             (T * 1.8) / 32,
             q.walk,
             q.f,
-            q.arm > 0 ? 1.1 + Math.sin(q.arm * 30) * 0.5 : 0
+            q.arm > 0 ? 1.1 + Math.sin(q.arm * 30) * 0.5 : 0,
+            undefined,
+            undefined,
+            q.k
           );
     if (ST.mode !== 'menu' && !(p.inv > 0 && Math.sin(t * 36) > 0.2))
       MCB.doll(
@@ -2561,7 +2576,10 @@ GAMES.mc = (() => {
         (T * 1.8) / 32,
         p.walk,
         p.f,
-        p.arm > 0 ? 1.1 + Math.sin(p.arm * 30) * 0.5 : 0
+        p.arm > 0 ? 1.1 + Math.sin(p.arm * 30) * 0.5 : 0,
+        undefined,
+        undefined,
+        p.k
       );
     /* Quellen sind fast voll, mit jedem Block Entfernung steht die Flüssigkeit niedriger */
     nass.forEach(([X, Y, b, o, pg]) => {
@@ -2849,7 +2867,7 @@ GAMES.mc = (() => {
     tracht = i =>
       trachten[i] ||
       (trachten[i] = MCB.own(Netz.FARBE[i], mix(Netz.FARBE[i], '#14080a', 0.2), mix(Netz.FARBE[i], '#14080a', 0.4)));
-  const neuer = (id, n, c, x, y) => g.leute.set(id, { n, c, x, y, f: 1, walk: 0, arm: 0 }),
+  const neuer = (id, n, c, x, y) => g.leute.set(id, { n, c, x, y, f: 1, k: 0, kz: 0, walk: 0, arm: 0 }),
     nah = x => Math.abs(x - g.p.x) < 16;
   function liste() {
     const e = $('mcOn');
@@ -2886,7 +2904,8 @@ GAMES.mc = (() => {
       const x = q.x;
       Netz.folge(q, T);
       q.arm -= dt;
-      if (Math.abs(q.x - x) > dt * 0.6) q.walk += dt * 11;
+      q.k = lerp(q.k, q.kz, Math.min(1, dt * 12));
+      if (Math.abs(q.x - x) > dt * 0.6) q.walk += dt * 11 * Math.sign(q.x - x) * q.f;
       else q.walk = lerp(q.walk, Math.round(q.walk / Math.PI) * Math.PI, Math.min(1, dt * 12));
     }
     for (const e of g.crit) {
@@ -2900,7 +2919,8 @@ GAMES.mc = (() => {
     g.pw = (g.pw || 0) + dt;
     if ((g.pz = (g.pz || 0) - dt) > 0) return;
     g.pz = 0.066;
-    const m = ['p', Math.round(p.x * 100), Math.round(p.y * 100), p.f, p.arm > 0 ? 1 : 0], s = m.join();
+    const m = ['p', Math.round(p.x * 100), Math.round(p.y * 100), p.f, p.arm > 0 ? 1 : 0, Math.round((p.k || 0) * 20)],
+      s = m.join();
     if (s !== g.ps || g.pw > 1) {
       g.ps = s;
       g.pw = 0;
@@ -2970,11 +2990,12 @@ GAMES.mc = (() => {
           g.relight = true;
         },
         t(T, ps, cs) {
-          for (const [id, x, y, f, arm] of ps) {
+          for (const [id, x, y, f, arm, k = 0] of ps) {
             const q = g.leute.get(id);
             if (!q) continue;
             Netz.spur(q, [T, x / 100, y / 100]);
             q.f = f;
+            q.kz = k / 20;
             if (arm) q.arm = 0.2;
           }
           const alt = new Map(g.crit.map(e => [e.id, e]));
@@ -3286,6 +3307,7 @@ GAMES.mc = (() => {
     },
     down(x, y, e) {
       ptr = { x, y, id: e.pointerId };
+      g.zt = t;
       const c = cell(), n = at(c.x, c.y);
       g.pl = null;
       g.kf = 0;
@@ -3313,6 +3335,7 @@ GAMES.mc = (() => {
       if (e.pointerType === 'touch' && !act_) return;
       if (act_ && ptr && ptr.id !== e.pointerId) return;
       ptr = { x, y, id: e.pointerId };
+      g.zt = t;
     },
     up(x, y, e) {
       if (ptr && ptr.id !== e.pointerId) return;

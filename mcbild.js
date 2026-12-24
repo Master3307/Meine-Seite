@@ -1714,8 +1714,9 @@ const MCB = (() => {
     };
   /* Figur aus sechs Quadern, gerade projiziert: Jede Fläche ist ein Parallelogramm, das geht mit transform().
      Füße bei (x,y), k Pixel je Skin-Pixel. flip: schaut nach rechts (1) oder links (-1), arm: Schlag, unter 0 beide
-     Arme vor. dreh: Drehung in rad, 0 schaut her. hoch: so weit blickt man von oben darauf */
-  function doll(c, s, x, y, k, walk = 0, flip = 1, arm = 0, dreh = 0.85 * flip, hoch = 0) {
+     Arme vor. dreh: Drehung in rad, 0 schaut her. hoch: so weit blickt man von oben darauf. kopf: so weit hebt die
+     Figur den Kopf, in rad */
+  function doll(c, s, x, y, k, walk = 0, flip = 1, arm = 0, dreh = 0.85 * flip, hoch = 0, kopf = 0) {
     // feiner als der Bildschirm bringt nichts und flimmert
     if (s.width > 64) {
       const m = c.getTransform(), px = k * Math.hypot(m.a, m.b) * 1.4;
@@ -1774,7 +1775,7 @@ const MCB = (() => {
       ...[
         teil(4 + A / 2, -24, A, 12, 4, 32, 48, 48, 48, sw - vor, 2),
         teil(0, -24, 8, 12, 4, 16, 16, 16, 32),
-        teil(0, -32, 8, 8, 8, 0, 0, 32, 0),
+        teil(0, -32, 8, 8, 8, 0, 0, 32, 0, kopf, 8),
         teil(-4 - A / 2, -24, A, 12, 4, 40, 16, 40, 32, Math.abs(arm) - sw, 2),
       ].sort(nah),
     ].forEach(p => p.male());

@@ -193,7 +193,9 @@ const dienst = (() => {
       };
     const anders = {
       // was eine Spielerin oder ein Spieler tun kann
-      p(p, x, y, f, arm) {
+      p(p, x, y, f, arm, k = 0) {
+        // k: Kopf hoch oder runter, in Zwanzigsteln rad
+        ganz(k, -18, 18);
         x = ganz(x, -WEIT * C, M.GRENZE * C) / C;
         y = ganz(y, -4000, (M.WY + 9) * C) / C;
         const s = start(),
@@ -213,6 +215,7 @@ const dienst = (() => {
         p.x = x;
         p.y = y;
         p.f = f < 0 ? -1 : 1;
+        p.k = k;
         p.arm = arm ? 1 : 0;
         const X = Math.floor(x);
         p.mz.tiefe = Math.max(p.mz.tiefe, Math.round(y - M.oben(X)));
@@ -369,7 +372,7 @@ const dienst = (() => {
           }
         }
         Object.assign(p, s, {
-          f: 1, arm: 0, aktiv: uhr(), weg: vorrat(26, 24), sprung: vorrat(2, 0.1), tor: vorrat(3, 0.4),
+          f: 1, arm: 0, k: 0, aktiv: uhr(), weg: vorrat(26, 24), sprung: vorrat(2, 0.1), tor: vorrat(3, 0.4),
           karte: vorrat(30, 5), kraft: vorrat(1.6, 1), bau: vorrat(8, 9), hieb: vorrat(3, 4), haeute: vorrat(4, 0.1), mz: zahl(),
         });
         sag(
@@ -432,10 +435,10 @@ const dienst = (() => {
           const da = [];
           for (const q of l)
             if (q !== p) {
-              const z = Math.round(q.x * C) + ',' + Math.round(q.y * C) + ',' + q.f + ',' + q.arm;
+              const m = [Math.round(q.x * C), Math.round(q.y * C), q.f, q.arm, q.k], z = m.join();
               if (p['s' + q.id] !== z) {
                 p['s' + q.id] = z;
-                da.push([q.id, Math.round(q.x * C), Math.round(q.y * C), q.f, q.arm]);
+                da.push([q.id, ...m]);
               }
             }
           sag(

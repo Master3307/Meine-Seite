@@ -5,10 +5,9 @@
    z ist wie in 2D die Höhe der Füße in Stufen, vz die Geschwindigkeit nach oben in Stufen je Sekunde. Eine Stufe ist im
    Bild STUFE Einheiten hoch. */
 GAMES.fn3 = (() => {
-  const X = GAMES.fn.innen, { WP, LV, KRIECH, GANG } = X;
+  const X = GAMES.fn.innen, { WP, LV, KRIECH, GANG, STUFE } = X;
   // RS: so weit darf die Mitte neben etwas sein, auf dem man steht
-  const STUFE = 64,
-    GRAV = 18,
+  const GRAV = 18,
     JV = 5.37,
     FALL = 14,
     STEP = 0.3,
@@ -24,7 +23,7 @@ GAMES.fn3 = (() => {
     FREIV = 260,
     SCHIRMV = 420,
     LUFTMAX = 25;
-  let g = null, sende = null;
+  let g = null;
 
   /* ---------- Körper und Hindernisse ---------- */
   const hoehe = e => (e.boss ? 1.9 : e.down ? 0.45 : e.hal === 3 ? 0.6 : e.hal === 2 ? 0.7 : e.wache ? 1.15 : 1),
@@ -418,8 +417,8 @@ GAMES.fn3 = (() => {
   };
 
   /* ---------- Sicht und Schüsse ---------- */
-  /* Freie Linie von den Augen von a zur Brust von b: Gelände, Wände, Häuser und Baumstämme versperren sie */
-  function clear3(a, b) {
+  /* Freie Linie von den Augen von a zur Brust von b: Gelände, Wände und Häuser versperren sie, Bäume nicht */
+  function sicht3(a, b) {
     const d = dist(a, b), n = Math.max(1, Math.ceil(d / 22)), z0 = a.z + auge(a), z1 = b.z + hoehe(b) * 0.6;
     for (let i = 1; i < n; i++) {
       const u = i / n, x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u), z = lerp(z0, z1, u);
@@ -432,98 +431,6 @@ GAMES.fn3 = (() => {
       }
     }
     return true;
-  }
-  /* Wo war e zur Zeit T? Mit Höhe, für den Ausgleich der Verzögerung auf dem Server */
-  const damals3 = (e, T) => {
-    const l = e.sp;
-    if (!l || !l.length) return [e.x, e.y, e.z];
-    const [a] = zwischen(l, T);
-    return [a[1], a[2], a[3]];
-  };
-  /* Zielen mit Vorhalt, waagerecht wie 2D, dazu die Neigung zur Brust des Ziels */
-  function zielen3(e, tg, v, err, k, dt) {
-    const d = dist(e, tg), l = (d / v) * 0.6;
-    e.a = X.turn(e.a, Math.atan2(tg.y - e.y + (tg.vy || 0) * l, tg.x - e.x + (tg.vx || 0) * l) + err, dt * k);
-    const p =
-      Math.atan2((tg.z + hoehe(tg) * 0.62 + (tg.vz || 0) * l * 0.4 - e.z - mund(e)) * STUFE, Math.max(1, d)) +
-      err * 0.5;
-    e.pt = (e.pt || 0) + clamp(p - (e.pt || 0), -dt * k, dt * k);
-  }
-  /* Abdrücken: s sind die Abweichungen nach links und rechts, sv nach oben und unten */
-  function shoot3(e) {
-    const W = e.w[e.i];
-    if (!W || e.down || e.dead || X.voll(e) || e.cd > 0 || e.rel > 0) return;
-    const K = WP[W.k];
-    if (W.m <= 0) {
-      X.lade(e);
-      return;
-    }
-    const s = [], sv = [], q = e.mensch && !e.mv ? 0.6 : 1;
-    for (let i = 0; i < (K.p || 1); i++) {
-      s.push(rnd(-1, 1) * K.spr * q);
-      sv.push(rnd(-1, 1) * K.spr * q * 0.6);
-    }
-    if (g.on && sende) sende(e, s, sv);
-    feuer3(e, s, sv);
-  }
-  /* Steht man direkt an einem Hindernis, läge die Mündung schon dahinter. Dann beginnt die Kugel kurz davor und trifft
-     es */
-  function vorne3(e, x, y, z) {
-    const n = Math.ceil(Math.hypot(x - e.x, y - e.y) / 6);
-    let u = e.x, v = e.y;
-    for (let i = 1; i <= n; i++) {
-      const a = e.x + ((x - e.x) * i) / n, b = e.y + ((y - e.y) * i) / n;
-      if (
-        X.H(a, b) > z ||
-        X.at(a, b).some(o => {
-          const m = mass(o);
-          return z < m.k && z >= m.u - 0.05 && X.hitBox(o, a, b, 1);
-        })
-      )
-        return [u, v];
-      u = a;
-      v = b;
-    }
-    return [x, y];
-  }
-  function feuer3(e, s, sv, lag) {
-    const W = e.w[e.i],
-      K = WP[W.k],
-      z = e.z + mund(e),
-      [x, y] = vorne3(e, ...X.off(e.x, e.y, e.a, e.boss ? 48 : 30), z);
-    W.m--;
-    e.cd = 1 / K.rate;
-    e.grace = 0;
-    salve3(
-      e,
-      x,
-      y,
-      z,
-      W.k,
-      W.r,
-      s,
-      sv,
-      e.mensch ? X.RM[W.r] : g.lv.dmg * (e.boss ? 0.48 : e.wache ? 0.42 : X.RM[W.r]),
-      lag
-    );
-    if (W.m <= 0) X.lade(e);
-  }
-  function salve3(e, x, y, z, k, r, s, sv, f, lag = 0) {
-    const K = WP[k], pt = e.pt || 0;
-    s.forEach((d, i) => {
-      const a = e.a + d, p = pt + (sv[i] || 0), c = Math.cos(p) * K.v;
-      g.bul.push({
-        x, y, z, up: 0, vx: Math.cos(a) * c, vy: Math.sin(a) * c, vz: (Math.sin(p) * K.v) / STUFE, l: K.rng, d: K.d * f,
-        o: e, c: X.RAR[r], f: K.p ? 1 : 0, k: k === 'koenig', lag,
-      });
-    });
-    const funk = X.funk;
-    if (funk) {
-      funk('f3', e, x, y, z, k, r, s, sv);
-      return;
-    }
-    g.fx.push({ k: 'muz', x, y, z, a: e.a, pt, l: 0.06, m: 0.06 });
-    X.sfx.shot(e, k);
   }
   /* Kugelring des Königs, waagerecht auf Brusthöhe: wer im richtigen Moment springt, fliegt darüber */
   function kranz3(e, a0) {
@@ -542,64 +449,6 @@ GAMES.fn3 = (() => {
     X.sfx.boom(e, 0.5);
     X.beben(e, 0.25);
   }
-  /* Kugeln fliegen in kleinen Schritten: Figuren (Körper und Kopf), dann Hindernisse nach Höhe, dann Gelände */
-  function kugeln3(dt) {
-    for (const b of g.bul) {
-      const vz = b.vz || 0,
-        v = Math.hypot(b.vx, b.vy, vz * STUFE) * dt,
-        n = Math.max(2, Math.ceil(v / 12)),
-        x = (b.vx * dt) / n,
-        y = (b.vy * dt) / n,
-        z = (vz * dt) / n;
-      for (let i = 0; i < n && !b.dead; i++) {
-        b.x += x;
-        b.y += y;
-        b.z += z;
-        if ((b.l -= v / n) <= 0) {
-          b.dead = 1;
-          break;
-        }
-        for (const e of g.men) {
-          if (e === b.o || !X.lebt(e) || (b.o.npc && e.npc) || X.freund(e, b.o)) continue;
-          let P = e.x - b.x, Q = e.y - b.y, ez = e.z;
-          if (b.lag && Math.abs(P) < 140 && Math.abs(Q) < 140) {
-            const [u, w, h] = damals3(e, g.T - b.lag);
-            P = u - b.x;
-            Q = w - b.y;
-            ez = h;
-          }
-          const R = (e.boss ? 33 : e.down ? 15 : 19) + (b.gross ? 6 : 0), H = hoehe(e);
-          if (P * P + Q * Q < R * R && b.z >= ez - 0.08 && b.z <= ez + H + 0.05) {
-            b.dead = 1;
-            if (!g.on) {
-              const kopf = !e.down && b.z > ez + H * KOPF, n0 = g.txt.length;
-              X.hurt(e, b.d * (kopf ? KOPFX / 1.2 : 1), b.o, b.x, b.y, kopf);
-              for (let j = n0; j < g.txt.length; j++) g.txt[j].z = b.z;
-            }
-            break;
-          }
-        }
-        if (b.dead) break;
-        for (const o of X.at(b.x, b.y)) {
-          const m = mass(o);
-          if (b.z >= m.k || b.z < m.u - 0.05 || !X.hitBox(o, b.x, b.y, 1)) continue;
-          b.dead = 1;
-          o.z = 0.1;
-          g.fx.push({ k: 'muz', x: b.x, y: b.y, z: b.z, a: 0, pt: 0, l: 0.08, m: 0.08 });
-          if (o.t === 'wall' && (o.hp -= b.d) <= 0 && !g.on) X.bruch(o);
-          else if (Math.random() < 0.5) X.sfx.chip(o);
-          break;
-        }
-        if (b.dead) break;
-        if (X.H(b.x, b.y) > b.z) {
-          b.dead = 1;
-          X.konf(b.x, b.y, 2, 70, 0.3, X.BI[g.I.bio(b.x, b.y)].cl);
-        }
-      }
-    }
-    g.bul = g.bul.filter(b => !b.dead);
-  }
-
   /* ---------- Gegner ---------- */
   function kriechen3(e, dt) {
     let z = null, zd = 1e9;
@@ -660,12 +509,12 @@ GAMES.fn3 = (() => {
         )
           continue;
         const d = dist(e, o) * (o.down ? 1.6 : 1);
-        if (d < bd && clear3(e, o)) {
+        if (d < bd && hoch.sicht(e, o)) {
           best = o;
           bd = d;
         }
       }
-      if (!best && b.auf > 0 && b.tg && !b.tg.dead && !X.freund(e, b.tg) && dist(e, b.tg) < 700 && clear3(e, b.tg))
+      if (!best && b.auf > 0 && b.tg && !b.tg.dead && !X.freund(e, b.tg) && dist(e, b.tg) < 700 && hoch.sicht(e, b.tg))
         best = b.tg;
       if (best && best !== b.tg) b.re = g.lv.re * rnd(0.7, 1.4) + (P ? 0.35 : 0);
       b.tg = best;
@@ -804,9 +653,9 @@ GAMES.fn3 = (() => {
     }
     if (tg && !tg.dead) {
       b.err = b.err * 0.96 + rnd(-1, 1) * g.lv.err * 0.26;
-      zielen3(e, tg, K ? K.v : 900, b.err, 6, dt);
+      X.zielen(e, tg, K ? K.v : 900, b.err, 6, dt);
       if ((b.re -= dt) <= 0 && K && dist(e, tg) < K.rng * 0.95) {
-        shoot3(e);
+        X.shoot(e);
         if (Math.random() < dt * (P ? 2.4 : 1.1)) b.re = P ? rnd(0.5, 1.2) : rnd(0.25, 0.7);
       }
     } else {
@@ -861,7 +710,7 @@ GAMES.fn3 = (() => {
       e.pt = 0;
       return;
     }
-    const d = dist(e, tg), see = clear3(e, tg);
+    const d = dist(e, tg), see = hoch.sicht(e, tg);
     let ging = false;
     if (q.act !== 'stampf' && q.act !== 'ring') {
       // im Hof umkreisen
@@ -881,10 +730,10 @@ GAMES.fn3 = (() => {
       } else e.mv = false;
     } else e.mv = false;
     if (!ging) walk3(e, 0, 0, 0, dt);
-    zielen3(e, tg, WP.koenig.v, Math.sin(X.t * 2.3) * (0.055 + g.lv.err * 0.5), wild ? 6 : 4.5, dt);
+    X.zielen(e, tg, WP.koenig.v, Math.sin(X.t * 2.3) * (0.055 + g.lv.err * 0.5), wild ? 6 : 4.5, dt);
     if (q.act === 'salve') {
       q.at -= dt;
-      if (see) shoot3(e);
+      if (see) X.shoot(e);
       if (q.at <= 0) {
         q.act = null;
         q.cd = rnd(0.6, 1) * (wild ? 0.7 : 1);
@@ -984,7 +833,7 @@ GAMES.fn3 = (() => {
     }
     for (const o of g.I.items) o.z -= dt;
     for (const o of g.I.ob) if (o.z > 0) o.z -= dt;
-    kugeln3(dt);
+    X.kugeln(dt);
   }
 
   /* ---------- Absprung und Gleiter ---------- */
@@ -1086,6 +935,32 @@ GAMES.fn3 = (() => {
   /* Die Fassung mit Höhe für g.raum. Was die Teile tun, steht bei der flachen Fassung in fn.js */
   const hoch = {
     oben,
+    /* ---------- Schüsse ---------- */
+    sicht: sicht3,
+    muendung: e => e.z + mund(e),
+    streu: (spr, q) => rnd(-1, 1) * spr * q * 0.6,
+    sende() {}, // im Browser setzt fn3d.js die richtige Meldung ein
+    // zur Brust des Ziels
+    neige(e, tg, d, l, err, m) {
+      const p =
+        Math.atan2((tg.z + hoehe(tg) * 0.62 + (tg.vz || 0) * l * 0.4 - e.z - mund(e)) * STUFE, Math.max(1, d)) +
+        err * 0.5;
+      e.pt = (e.pt || 0) + clamp(p - (e.pt || 0), -m, m);
+    },
+    haelt(o, x, y, z) {
+      const m = mass(o);
+      return z < m.k && z >= m.u - 0.05 && X.hitBox(o, x, y, 1);
+    },
+    imBoden: (x, y, z) => X.H(x, y) > z,
+    erde: b => X.H(b.x, b.y) > b.z,
+    // in der Breite wie in 2D, dazu muss die Höhe passen. Geduckt ist die Figur niedriger
+    trifft: (b, e, q, z) => q < X.dick(e, b, e.down) ** 2 && b.z >= z - 0.08 && b.z <= z + hoehe(e) + 0.05,
+    // Kopftreffer statt Vorteil von oben. Die Zahl steigt dort auf, wo die Kugel traf
+    wunde(b, e, z) {
+      const kopf = !e.down && b.z > z + hoehe(e) * KOPF, n = g.txt.length;
+      X.hurt(e, b.d * (kopf ? KOPFX / 1.2 : 1), b.o, b.x, b.y, kopf);
+      for (let j = n; j < g.txt.length; j++) g.txt[j].z = b.z;
+    },
   };
   return {
     regeln: {
@@ -1126,14 +1001,7 @@ GAMES.fn3 = (() => {
       walk3,
       stoss3,
       takt3,
-      clear3,
-      damals3,
-      zielen3,
-      shoot3,
-      feuer3,
-      salve3,
       kranz3,
-      kugeln3,
       bot3,
       king3,
       knall3,
@@ -1143,6 +1011,7 @@ GAMES.fn3 = (() => {
       gleiten3,
       landen3,
       schritt3,
+      raum: hoch,
       get g() {
         return g;
       },
@@ -1150,9 +1019,6 @@ GAMES.fn3 = (() => {
         g = v;
         X.g = v;
         if (v) v.raum = hoch;
-      },
-      set sende(f) {
-        sende = f;
       },
     },
   };

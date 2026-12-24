@@ -54,7 +54,7 @@ function feld(d3) {
   const da = suche(() => true); // die beiden warten hier, bis ein Test sie braucht
   stelle(a, da.x, da.y);
   stelle(b, da.x + 900, da.y);
-  return { r, d3, F, F3, g, I, a, b, stelle, spiele, suche, kante };
+  return { r, F, F3, g, I, a, b, stelle, spiele, suche, kante };
 }
 /* Derselbe Test in 2D und in 3D */
 const beide = (name, tue) => {
@@ -78,7 +78,7 @@ beide('Beute und Truhen nur auf gleicher Höhe', ({ I, a, stelle, spiele, kante 
   assert.deepEqual(versuch(12, 30), [true, true], 'oben neben oben');
 });
 
-beide('Keine Kugel fliegt durch die eigene Wand', ({ d3, F, F3, I, a, b, stelle, spiele, suche }) => {
+beide('Keine Kugel fliegt durch die eigene Wand', ({ F, I, a, b, stelle, spiele, suche }) => {
   // eben und trocken
   const p = suche((x, y) => [...Array(12).keys()].every(i => F.H(x + i * 20, y) === F.H(x, y) && !F.wet(x + i * 20, y)));
   const schaden = wand => {
@@ -90,7 +90,7 @@ beide('Keine Kugel fliegt durch die eigene Wand', ({ d3, F, F3, I, a, b, stelle,
       assert.ok(F.wall(a), 'die Wand steht');
       a.x = I.ob[0].x - 23; // dichter kommt man nicht heran
     }
-    d3 ? F3.feuer3(a, [0], [0]) : F.feuer(a, [0]);
+    F.feuer(a, [0], [0]);
     spiele(0.3);
     return [b.hp < 100, wand && I.ob[0].hp < 120];
   };

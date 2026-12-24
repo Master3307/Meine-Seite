@@ -666,27 +666,12 @@ const dienst = (() => {
     };
     const melde = {
       // was die Regeln melden, geht an alle, die es sehen oder hören können
-      f(e, x, y, k, r, s) {
-        nah({ x, y }, F.WP[k].rng + 750, ['f', e.id, G(x), G(y), W(e.a), art(k), r, ...s.map(d => G(d * 1000))], e.wer);
-      },
-      f3(e, x, y, z, k, r, s, sv) {
-        nah(
-          { x, y },
-          F.WP[k].rng + 750,
-          [
-            'f',
-            e.id,
-            G(x),
-            G(y),
-            G(z * 100),
-            W(e.a),
-            G(clamp(e.pt || 0, -1.4, 1.4) * 1000),
-            art(k),
-            r,
-            ...s.flatMap((d, i) => [G(d * 1000), G((sv[i] || 0) * 1000)]),
-          ],
-          e.wer
-        );
+      f(e, x, y, z, k, r, s, sv) {
+        const kopf = d3
+            ? [G(x), G(y), G(z * 100), W(e.a), G(clamp(e.pt || 0, -1.4, 1.4) * 1000)]
+            : [G(x), G(y), W(e.a)],
+          kugeln = d3 ? s.flatMap((d, i) => [G(d * 1000), G((sv[i] || 0) * 1000)]) : s.map(d => G(d * 1000));
+        nah({ x, y }, F.WP[k].rng + 750, ['f', e.id, ...kopf, art(k), r, ...kugeln], e.wer);
       },
       it(o) {
         alle(ps, ['it', o.id, G(o.x), G(o.y), o.k, ...(o.k === 'w' ? [art(o.w.k), o.w.r, o.w.m] : [o.big ? 1 : 0])]);
@@ -1115,7 +1100,7 @@ const dienst = (() => {
           return;
         }
         const vor = e.cd;
-        F3.feuer3(e, s, sv, clamp(uhr() - T / 1000, 0, 0.35));
+        F.feuer(e, s, sv, clamp(uhr() - T / 1000, 0, 0.35));
         e.cd += clamp(vor, -0.06, 0.09);
       },
       w(p, e, x, y, z, a) {
@@ -1165,7 +1150,7 @@ const dienst = (() => {
           return;
         }
         const vor = e.cd;
-        F.feuer(e, s, clamp(uhr() - T / 1000, 0, 0.35));
+        F.feuer(e, s, [], clamp(uhr() - T / 1000, 0, 0.35));
         e.cd += clamp(vor, -0.06, 0.09);
       },
       r(p, e) {

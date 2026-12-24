@@ -91,6 +91,7 @@ GAMES.fn = (() => {
   ];
   const EDGE = 0.45; // ab diesem Höhenunterschied ist es eine Kante
   const REACH = 90; // so weit fliegt ein Schuss von unten über eine Kante
+  const STUFE = 64; // so viele Einheiten ist eine Höhenstufe hoch
   const CELL = 170; // Raster für schnelle Treffer- und Kollisionsprüfung
   let w = 800,
     h = 500,
@@ -3157,13 +3158,13 @@ GAMES.fn = (() => {
     }
     return bump;
   }
-  /* Freie Schusslinie von a nach b: Hindernisse und zu hohes Gelände dazwischen versperren sie */
-  function clear(a, b) {
+  /* Freie Schusslinie in 2D von a nach b: Hindernisse und zu hohes Gelände dazwischen versperren sie, Bäume nicht */
+  function sicht2(a, b) {
     const d = dist(a, b), n = Math.ceil(d / 22), z = a.z + EDGE;
     let over = 0;
     for (let i = 1; i < n; i++) {
       const x = lerp(a.x, b.x, i / n), y = lerp(a.y, b.y, i / n);
-      for (const o of at(x, y)) if (o.t !== 'tree' && !o.low && hitBox(o, x, y, 1)) return false;
+      if (at(x, y).some(o => o.t !== 'tree' && flach.haelt(o, x, y))) return false;
       if (H(x, y) > z) {
         if ((over += d / n) > REACH) return false;
       } else over = 0;
@@ -3222,53 +3223,62 @@ GAMES.fn = (() => {
   };
   function shoot(e) {
     const W = e.w[e.i];
-    if (!W || e.down || voll(e) || e.cd > 0 || e.rel > 0) return;
+    if (!W || e.down || e.dead || voll(e) || e.cd > 0 || e.rel > 0) return;
     const K = WP[W.k];
     if (W.m <= 0) {
       lade(e);
       return;
     }
-    const s = [];
-    for (let i = 0; i < (K.p || 1); i++) s.push(rnd(-1, 1) * K.spr * (e.mensch && !e.mv ? 0.6 : 1));
-    if (g.on) schuss(e, s);
-    feuer(e, s);
+    const s = [], sv = [], q = e.mensch && !e.mv ? 0.6 : 1;
+    for (let i = 0; i < (K.p || 1); i++) {
+      s.push(rnd(-1, 1) * K.spr * q);
+      sv.push(g.raum.streu(K.spr, q));
+    }
+    if (g.on) g.raum.sende(e, s, sv);
+    feuer(e, s, sv);
   }
   /* Steht man direkt an einem Hindernis, läge die Mündung schon dahinter. Dann beginnt die Kugel kurz davor und trifft
      es */
-  function vorne(e, x, y) {
+  function vorne(e, x, y, z) {
     const n = Math.ceil(Math.hypot(x - e.x, y - e.y) / 6);
     let u = e.x, v = e.y;
     for (let i = 1; i <= n; i++) {
       const a = lerp(e.x, x, i / n), b = lerp(e.y, y, i / n);
-      if (at(a, b).some(o => !o.low && hitBox(o, a, b, 1))) return [u, v];
+      if (g.raum.imBoden(a, b, z) || at(a, b).some(o => g.raum.haelt(o, a, b, z))) return [u, v];
       u = a;
       v = b;
     }
     return [x, y];
   }
-  /* Abdrücken: s sind die Abweichungen der einzelnen Kugeln von der Blickrichtung, lag nur auf dem Server */
-  function feuer(e, s, lag) {
-    const W = e.w[e.i], K = WP[W.k], [x, y] = vorne(e, ...off(e.x, e.y, e.a, e.boss ? 48 : 30));
+  /* Abdrücken: s sind die Abweichungen der einzelnen Kugeln nach links und rechts, sv die nach oben und unten, lag nur
+     auf dem Server */
+  function feuer(e, s, sv, lag) {
+    const W = e.w[e.i],
+      K = WP[W.k],
+      z = g.raum.muendung(e),
+      [x, y] = vorne(e, ...off(e.x, e.y, e.a, e.boss ? 48 : 30), z),
+      f = e.mensch ? RM[W.r] : g.lv.dmg * (e.boss ? 0.48 : e.wache ? 0.42 : RM[W.r]);
     W.m--;
     e.cd = 1 / K.rate;
     e.grace = 0;
-    salve(e, x, y, W.k, W.r, s, e.mensch ? RM[W.r] : g.lv.dmg * (e.boss ? 0.48 : e.wache ? 0.42 : RM[W.r]), lag);
+    salve(e, x, y, z, W.k, W.r, s, sv, f, lag);
     if (W.m <= 0) lade(e);
   }
-  function salve(e, x, y, k, r, s, f, lag = 0) {
-    const K = WP[k];
-    for (const d of s) {
-      const a = e.a + d;
+  /* Kugeln losschicken. Nach oben und unten zielt man nur in 3D, in 2D bleiben e.pt und sv leer */
+  function salve(e, x, y, z, k, r, s, sv, f, lag = 0) {
+    const K = WP[k], pt = e.pt || 0;
+    s.forEach((d, i) => {
+      const a = e.a + d, p = pt + (sv[i] || 0), c = Math.cos(p) * K.v;
       g.bul.push({
-        x, y, z: e.z, up: 0, vx: Math.cos(a) * K.v, vy: Math.sin(a) * K.v, l: K.rng, d: K.d * f, o: e, c: RAR[r],
-        f: K.p ? 1 : 0, k: k === 'koenig', lag,
+        x, y, z, up: 0, vx: Math.cos(a) * c, vy: Math.sin(a) * c, vz: (Math.sin(p) * K.v) / STUFE, l: K.rng, d: K.d * f,
+        o: e, c: RAR[r], f: K.p ? 1 : 0, k: k === 'koenig', lag,
       });
-    }
+    });
     if (funk) {
-      funk('f', e, x, y, k, r, s);
+      funk('f', e, x, y, z, k, r, s, sv);
       return;
     }
-    g.fx.push({ k: 'muz', x, y, a: e.a, l: 0.06, m: 0.06 });
+    g.fx.push({ k: 'muz', x, y, z, a: e.a, pt, l: 0.06, m: 0.06 });
     sfx.shot(e, k);
   }
   function wall(e) {
@@ -3498,11 +3508,30 @@ GAMES.fn = (() => {
   }
   /* Neue Runde auf der Insel I: Flugroute und erster Kreis. Alles auf der Insel bekommt eine Nummer, damit Server und
      Browser dasselbe meinen. */
+  const dick = (e, b, schmal) => (e.boss ? 33 : schmal ? 15 : 19) + (b.gross ? 6 : 0);
   /* Was in 2D und 3D wirklich verschieden ist. Alles andere steht einmal und fragt g.raum. Jede Runde beginnt mit
-     dieser Fassung, fn3r.js tauscht sie gegen die mit Höhe aus.
-     oben(x, y): so hoch liegt dort etwas */
+     dieser Fassung, fn3r.js tauscht sie gegen die mit Höhe aus. z ist immer eine Höhe in Stufen. */
   const flach = {
-    oben: H,
+    oben: H, // so hoch liegt etwas, das bei (x, y) auf dem Boden landet
+    /* ---------- Schüsse ---------- */
+    sicht: sicht2, // freie Schusslinie von a nach b?
+    muendung: e => e.z, // Höhe, in der die Kugel startet
+    streu: () => 0, // Streuung nach oben und unten
+    sende: (e, s) => schuss(e, s), // eigenen Schuss an den Server melden
+    neige() {}, // die Waffe beim Zielen heben oder senken
+    haelt: (o, x, y) => !o.low && hitBox(o, x, y, 1), // hält das Hindernis o hier eine Kugel auf?
+    imBoden: () => false, // liegt die Stelle im Gelände?
+    /* Hält das Gelände die Kugel b auf? Von unten fliegt sie noch REACH über eine Kante. weg: so weit kam sie
+       gerade */
+    erde(b, weg) {
+      if (H(b.x, b.y) > b.z + EDGE) return (b.up += weg) > REACH;
+      b.up = 0;
+      return false;
+    },
+    // Ist die Figur e getroffen? q ist der Abstand zur Kugel im Quadrat. Geduckt ist sie schmaler
+    trifft: (b, e, q) => q < dick(e, b, e.down || geduckt(e)) ** 2,
+    // Von einer höheren Stufe aus gibt es mehr Schaden
+    wunde: (b, e) => hurt(e, b.d, b.o, b.x, b.y, b.z > e.z + EDGE),
   };
   function runde(I, lv, a = rnd(0, TAU), q = rnd(-600, 600)) {
     g = {
@@ -3840,9 +3869,11 @@ GAMES.fn = (() => {
     e.wet = n;
   }
   const turn = (a, b, m) => a + clamp(((((b - a) % TAU) + TAU * 1.5) % TAU) - Math.PI, -m, m);
+  /* Zielen mit Vorhalt */
   const zielen = (e, tg, v, err, k, dt) => {
-    const l = (dist(e, tg) / v) * 0.6;
+    const d = dist(e, tg), l = (d / v) * 0.6;
     e.a = turn(e.a, Math.atan2(tg.y - e.y + (tg.vy || 0) * l, tg.x - e.x + (tg.vx || 0) * l) + err, dt * k);
+    g.raum.neige(e, tg, d, l, err, dt * k);
   };
   /* Gegner: looten, herumziehen, kämpfen, vor dem Sturm weglaufen. Wachen (mit post) bleiben an ihrem Platz. */
   function bot(e, dt) {
@@ -3884,12 +3915,12 @@ GAMES.fn = (() => {
         )
           continue;
         const d = dist(e, o) * (o.down ? 1.6 : 1);
-        if (d < bd && clear(e, o)) {
+        if (d < bd && g.raum.sicht(e, o)) {
           best = o;
           bd = d;
         }
       }
-      if (!best && b.auf > 0 && b.tg && !b.tg.dead && !freund(e, b.tg) && dist(e, b.tg) < 700 && clear(e, b.tg))
+      if (!best && b.auf > 0 && b.tg && !b.tg.dead && !freund(e, b.tg) && dist(e, b.tg) < 700 && g.raum.sicht(e, b.tg))
         best = b.tg;
       if (best && best !== b.tg) b.re = g.lv.re * rnd(0.7, 1.4) + (P ? 0.35 : 0);
       b.tg = best;
@@ -4088,7 +4119,7 @@ GAMES.fn = (() => {
       }
       return;
     }
-    const d = dist(e, tg), see = clear(e, tg);
+    const d = dist(e, tg), see = g.raum.sicht(e, tg);
     if (q.act !== 'stampf' && q.act !== 'ring') {
       // im Hof umkreisen
       if (Math.random() < dt * 0.5) q.side *= -1;
@@ -4179,8 +4210,8 @@ GAMES.fn = (() => {
     for (let i = 0; i < 16; i++) {
       const a = a0 + (i / 16) * TAU, [x, y] = off(e.x, e.y, a, 44);
       g.bul.push({
-        x, y, z: e.z, up: 0, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, l: 620, d: 26 * g.lv.dmg, o: e, c: '#ffd21f',
-        f: 0, k: 1, gross: 1,
+        x, y, z: e.z, up: 0, vx: Math.cos(a) * 400, vy: Math.sin(a) * 400, vz: 0, l: 620, d: 26 * g.lv.dmg, o: e,
+        c: '#ffd21f', f: 0, k: 1, gross: 1,
       });
     }
     if (funk) {
@@ -4289,7 +4320,7 @@ GAMES.fn = (() => {
     for (const e of g.men)
       if (e !== g.p && !e.dead && !e.wait && !(e.air > 0) && !freund(e, g.p)) {
         const d = dist(e, g.p) * (e.down ? 1.5 : 1);
-        if (d < bd && clear(g.p, e)) {
+        if (d < bd && g.raum.sicht(g.p, e)) {
           b = e;
           bd = d;
         }
@@ -4567,51 +4598,52 @@ GAMES.fn = (() => {
     storm(dt);
     if (g.tg > 1) bluten(dt);
   }
+  /* Kugeln fliegen in kleinen Schritten: erst Figuren, dann Hindernisse, dann Gelände */
   function kugeln(dt) {
+    const R = g.raum;
     for (const b of g.bul) {
-      const v = Math.hypot(b.vx, b.vy) * dt,
+      const v = Math.hypot(b.vx, b.vy, b.vz * STUFE) * dt,
         n = Math.max(2, Math.ceil(v / 12)),
         x = (b.vx * dt) / n,
-        y = (b.vy * dt) / n;
+        y = (b.vy * dt) / n,
+        z = (b.vz * dt) / n;
       for (let i = 0; i < n && !b.dead; i++) {
         b.x += x;
         b.y += y;
+        b.z += z;
         if ((b.l -= v / n) <= 0) {
           b.dead = 1;
           break;
         }
         for (const e of g.men) {
           if (e === b.o || !lebt(e) || (b.o.npc && e.npc) || freund(e, b.o)) continue;
-          let X = e.x - b.x, Y = e.y - b.y;
+          let X = e.x - b.x, Y = e.y - b.y, Z = e.z;
           if (b.lag && Math.abs(X) < 140 && Math.abs(Y) < 140) {
-            const [u, v] = damals(e, g.T - b.lag);
+            const [u, v, w] = damals(e, g.T - b.lag);
             X = u - b.x;
             Y = v - b.y;
+            Z = w;
           }
-          const R = (e.boss ? 33 : e.down || geduckt(e) ? 15 : 19) + (b.gross ? 6 : 0);
-          if (X * X + Y * Y < R * R) {
+          if (R.trifft(b, e, X * X + Y * Y, Z)) {
             b.dead = 1;
-            if (!g.on) hurt(e, b.d, b.o, b.x, b.y, b.z > e.z + EDGE);
+            if (!g.on) R.wunde(b, e, Z);
             break;
           }
         }
         if (b.dead) break;
-        for (const o of at(b.x, b.y))
-          if (!o.low && hitBox(o, b.x, b.y, 1)) {
-            b.dead = 1;
-            o.z = 0.1;
-            g.fx.push({ k: 'muz', x: b.x, y: b.y, a: 0, l: 0.08, m: 0.08 });
-            if (o.t === 'wall' && (o.hp -= b.d) <= 0 && !g.on) bruch(o);
-            else if (Math.random() < 0.5) sfx.chip(o);
-            break;
-          }
-        if (b.dead) break;
-        if (H(b.x, b.y) > b.z + EDGE) {
-          if ((b.up += v / n) > REACH) {
-            b.dead = 1;
-            konf(b.x, b.y, 2, 70, 0.3, BI[g.I.bio(b.x, b.y)].cl);
-          }
-        } else b.up = 0;
+        const o = at(b.x, b.y).find(o => R.haelt(o, b.x, b.y, b.z));
+        if (o) {
+          b.dead = 1;
+          o.z = 0.1;
+          g.fx.push({ k: 'muz', x: b.x, y: b.y, z: b.z, a: 0, pt: 0, l: 0.08, m: 0.08 });
+          if (o.t === 'wall' && (o.hp -= b.d) <= 0 && !g.on) bruch(o);
+          else if (Math.random() < 0.5) sfx.chip(o);
+          break;
+        }
+        if (R.erde(b, v / n)) {
+          b.dead = 1;
+          konf(b.x, b.y, 2, 70, 0.3, BI[g.I.bio(b.x, b.y)].cl);
+        }
       }
     }
     g.bul = g.bul.filter(b => !b.dead);
@@ -4832,16 +4864,16 @@ GAMES.fn = (() => {
     for (const e of g.men)
       if (lebt(e)) {
         const l = e.sp || (e.sp = []);
-        l.push([T, e.x, e.y]);
+        l.push([T, e.x, e.y, e.z]);
         if (l.length > 20) l.shift();
       }
   }
   /* Wo war e zur Zeit T? So trifft man, was man auf dem eigenen Bildschirm gesehen hat. */
   const damals = (e, T) => {
     const l = e.sp;
-    if (!l || !l.length) return [e.x, e.y];
+    if (!l || !l.length) return [e.x, e.y, e.z];
     const [a] = zwischen(l, T);
-    return [a[1], a[2]];
+    return [a[1], a[2], a[3]];
   };
   function funken(dt) {
     const q = 1 - nach(1.8, dt);
@@ -5932,9 +5964,11 @@ GAMES.fn = (() => {
         e,
         x,
         y,
+        e.z,
         WK[k],
         r,
         s.map(d => d / 1000),
+        [],
         e.mensch ? 1 : 0.4
       );
     },
@@ -6396,7 +6430,7 @@ GAMES.fn = (() => {
       ducken,
       BI,
       EDGE,
-      REACH,
+      STUFE,
       CELL,
       BERG,
       FELS,
@@ -6438,7 +6472,8 @@ GAMES.fn = (() => {
       auf,
       helfbar,
       bluten,
-      clear,
+      kugeln,
+      dick,
       give,
       loot,
       drop,

@@ -11,6 +11,7 @@
     'idleInit', 'idle', 'hud',
   ])
     O[k] = G[k];
+  R.raum.sende = sende;
   const QN = ['Niedrig', 'Mittel', 'Hoch', 'Auto'];
   let schief = '',
     ohneGpu = false,
@@ -418,7 +419,6 @@
     if (!g) return;
     g.d3 = 1;
     R.g = g;
-    R.sende = g.on ? sende : null;
     try {
       welt3(g);
     } catch (e) {
@@ -609,7 +609,7 @@
       kam = true;
       if (ST.touch) hilfeZiel(dt);
       zielen();
-      if (feuert) R.shoot3(p);
+      if (feuert) X.shoot(p);
       klick = false;
       if (p.down) X.angebot(null);
       else {
@@ -758,7 +758,7 @@
       const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
       if (d > 900 || d < 20) continue;
       const w = Math.abs(((((Math.atan2(dy, dx) - K.yaw) % TAU) + TAU * 1.5) % TAU) - Math.PI);
-      if (w < bw && R.clear3(p, e)) {
+      if (w < bw && g.raum.sicht(p, e)) {
         bw = w;
         best = e;
       }
@@ -1557,7 +1557,6 @@
     los();
     zeige(false);
     F3W.leeren();
-    R.sende = null;
     R.g = null;
     return O.idleInit.call(G);
   };
@@ -1704,7 +1703,7 @@
         s.push(q[i] / 1000);
         sv.push(q[i + 1] / 1000);
       }
-      R.salve3(e, x, y, z / 100, X.WK[k], r, s, sv, e.mensch ? 1 : 0.4);
+      X.salve(e, x, y, z / 100, X.WK[k], r, s, sv, e.mensch ? 1 : 0.4);
     },
     zurueck(x, y, z) {
       const p = X.g.p;

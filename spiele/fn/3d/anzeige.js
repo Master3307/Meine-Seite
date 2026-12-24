@@ -99,6 +99,22 @@ FN.anzeige3 = (() => {
     }
     c.globalAlpha = 1;
   }
+  /* In 3D steigen die Zahlen nach oben statt über die Karte. Eine neue sucht sich zuerst die Figur, zu der sie gehört */
+  R.raum.zahl = (t, dt) => {
+    if (t.z == null) {
+      t.y += 22;
+      let b = null, d = 70;
+      for (const e of FN.g.men) {
+        const q = Math.hypot(e.x - t.x, e.y - t.y);
+        if (q < d && !e.dead) {
+          d = q;
+          b = e;
+        }
+      }
+      t.z = b ? (b.zv ?? b.z ?? 0) + R.hoehe(b) + 0.2 : R.grund(t.x, t.y) + 1.25;
+    }
+    t.z += dt * 0.7;
+  };
   /* Schadenszahlen steigen auf, Kopftreffer mit Pfeil wie in 2D */
   function zahlen(c) {
     const g = FN.g;

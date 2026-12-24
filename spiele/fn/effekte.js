@@ -5,6 +5,7 @@ FN.effekte = (() => {
   const { polar } = FN.gelaende;
   const { auge, nm, freund } = FN.leute;
   const { nach } = FN.bewegung;
+  const { flach } = FN.runde;
   const { sfx, A } = FN.klang;
   const { feed, say, noch, bar } = FN.anzeige;
 
@@ -32,6 +33,8 @@ FN.effekte = (() => {
       });
     }
   };
+  // In 2D steigen die Zahlen über die Karte nach oben
+  flach.zahl = (x, dt) => (x.y -= 38 * dt);
   function funken(dt) {
     const { g } = FN;
     const q = 1 - nach(1.8, dt);
@@ -47,7 +50,7 @@ FN.effekte = (() => {
     g.fx = g.fx.filter(f => f.l > 0);
     for (const x of g.txt) {
       x.l -= dt;
-      x.y -= 38 * dt;
+      g.raum.zahl(x, dt);
     }
     g.txt = g.txt.filter(x => x.l > 0);
   }

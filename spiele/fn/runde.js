@@ -32,7 +32,7 @@ FN.runde = (() => {
     muendung: e => e.z, // Höhe, in der die Kugel startet
     ring: e => e.z, // Höhe, in der der Kugelring des Königs fliegt
     streu: () => 0, // Streuung nach oben und unten
-    sende() {}, // eigenen Schuss an den Server melden, das setzt im Browser der Online-Teil ein
+    sende() {}, // eigenen Schuss an den Server melden. Das und was nur der Browser braucht, setzt online.js dort ein
     neige() {}, // die Waffe beim Zielen heben oder senken
     haelt: (o, x, y) => !o.low && hitBox(o, x, y, 1), // hält das Hindernis o hier eine Kugel auf?
     imBoden: () => false, // liegt die Stelle im Gelände?

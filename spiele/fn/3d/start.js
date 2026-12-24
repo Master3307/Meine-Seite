@@ -4,15 +4,12 @@
    Hat der Browser eine andere 3D-Datei nicht bekommen (Verbindung weg), bricht diese hier schon beim Holen der Namen ab,
    und alles bleibt, wie es in 2D ist. */
 FN.start3 = (() => {
-  const { modus } = FN.werte;
-  const { leer, A } = FN.klang;
-  const { say, bar } = FN.anzeige;
-  const { raum } = FN.online;
+  const { say } = FN.anzeige;
   const { hoch, tageszeit, bauen, leeren } = FN.welt;
   const { aktiv, K } = FN.kamera;
   const { FP, groesse, autoNeu } = FN.tempo;
   const { EIN, los } = FN.eingabe;
-  const { beitritt3, post3 } = FN.online3;
+  const { post3 } = FN.online3;
   const { update3, draw3 } = FN.spiel3;
   const { GPU, ok3, rat3, NEIN, kaputt3 } = FN.webgl;
   const R = FN.hoehe;
@@ -162,16 +159,6 @@ FN.start3 = (() => {
     );
   };
 
-  function nachStart() {
-    FN.mini = FN.big = FN.luft = null;
-    leer();
-    A.t = 0;
-    A.b = 2;
-    $('hud').classList.remove('karte', 'seh');
-    put('fnSeh', '');
-    $('fnGo').hidden = false;
-    bar();
-  }
   /* Online heißt das: raus aus dem 3D-Raum. Das Fenster zum Verbinden kommt gleich wieder, dann geht es in 2D weiter */
   const ohne3 = (t = NEIN) => {
     Netz.zu();
@@ -238,13 +225,10 @@ FN.start3 = (() => {
       say('3D geht in diesem Browser nicht, du spielst in 2D.', 3200);
       return;
     }
-    if (d) {
-      if (!beitritt3(d)) {
-        fokusNetz();
-        return;
-      }
-      nachStart();
-    } else O.start.call(G, null);
+    if (O.start.call(G, d, 'f3') === false) {
+      fokusNetz();
+      return;
+    }
     const g = FN.g;
     if (!g) return;
     g.d3 = 1;
@@ -341,24 +325,10 @@ FN.start3 = (() => {
     O.resize.call(G);
     if (glc && FN.grafik.gl) groesse();
   };
-  function los3() {
-    const h = {
-      raum: (...a) => {
-        FN.g = null;
-        raum(...a);
-      },
-      start: d => {
-        D3 = true;
-        play(d);
-      },
-      weg: c => Netz.getrennt('f3', c),
-    };
-    for (const k in post3)
-      h[k] = (...a) => {
-        const g = FN.g;
-        if (g && g.on && g.d3) post3[k](...a);
-      };
-    Netz.auf(['hallo', FASSUNG, 'f3', S.name, S.lvl.fn, modus()], h);
-  }
+  const los3 = () =>
+    FN.online.los('f3', post3, d => {
+      D3 = true;
+      play(d);
+    });
   return { aus3 };
 })();

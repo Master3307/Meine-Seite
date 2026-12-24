@@ -15,17 +15,36 @@ FN.online = (() => {
 
   const wer = id => FN.g.men[id] || null,
     teil = id => FN.g.I.ob.find(o => o.id === id);
-  const ort = p => [Math.round(p.x), Math.round(p.y), Math.round((((p.a % TAU) + TAU) % TAU) * 1000)];
-  /* Vor dem Schuss erfährt der Server eine neue Haltung: im Sprint nimmt er keinen an */
-  const schuss = (e, s) => {
-    if (haltung(e) !== FN.g.mh) melden(0);
-    Netz.sag(['f', ...ort(e), Math.round(Netz.sicht() * 1000), ...s.map(d => Math.round(d * 1000))]);
-  };
-  flach.sende = schuss;
-  function beitritt(d) {
+  const winkel = a => Math.round((((a % TAU) + TAU) % TAU) * 1000);
+  /* So gehen Ort und Strahlen in 2D über die Leitung, und das ist mit den anderen zu tun. Für 3D steht dasselbe in
+     3d/online.js */
+  Object.assign(flach, {
+    sende: schuss,
+    ort: p => [Math.round(p.x), Math.round(p.y), winkel(p.a)],
+    strahlen: s => s.map(d => Math.round(d * 1000)),
+    lage: ([, x, y, a, ...r]) => [[x, y, a / 1000], ...r], // Ort für die Spur, dahinter Zustand und Leben
+    taucht(e) {
+      e.z = H(e.x, e.y);
+      e.wet = wet(e.x, e.y);
+    },
+    folgt(e, weg) {
+      stand(e);
+      tritt(e, weg);
+    },
+    schwebt() {},
+    kommtAn: landen,
+  });
+  /* Eigener Schuss. Vorher erfährt der Server eine neue Haltung: im Sprint nimmt er keinen an */
+  function schuss(e, s, sv) {
+    const { raum, mh } = FN.g;
+    if (haltung(e) !== mh) melden(0);
+    Netz.sag(['f', ...raum.ort(e), Math.round(Netz.sicht() * 1000), ...raum.strahlen(s, sv)]);
+  }
+  /* spiel: fn oder f3 */
+  function beitritt(d, spiel = 'fn') {
     const I = saat(d.saat, island);
     if (quer(I) !== d.quer) {
-      Netz.getrennt('fn', 4000);
+      Netz.getrennt(spiel, 4000);
       return false;
     }
     runde(I, LV[d.lv], d.a, d.q);
@@ -44,8 +63,8 @@ FN.online = (() => {
     KR.forEach((k, i) => (g.st[k] = d.st[i]));
     return true;
   }
-  /* Die anderen laufen auf der Spur, die der Server meldet. Wer weit weg ist, wird nicht gemeldet und ist unsichtbar.
-     */
+  /* Die anderen laufen auf der Spur, die der Server meldet. Wer weit weg ist, wird nicht gemeldet und ist
+     unsichtbar */
   function andere(dt) {
     const { g } = FN;
     const T = Netz.sicht();
@@ -67,8 +86,7 @@ FN.online = (() => {
       e.chop = Math.max(0, e.chop - dt);
       if (neu) {
         e.wait = false;
-        e.z = H(e.x, e.y);
-        e.wet = wet(e.x, e.y);
+        g.raum.taucht(e);
         continue;
       }
       if (e.down) e.hilfe = e.gehilft ? Math.min(1, e.hilfe + dt / HILFE) : Math.max(0, e.hilfe - dt * 0.6);
@@ -77,8 +95,7 @@ FN.online = (() => {
         continue;
       }
       e.mv = e.lauf;
-      stand(e);
-      tritt(e, Math.hypot(e.x - x, e.y - y));
+      g.raum.folgt(e, Math.hypot(e.x - x, e.y - y), dt);
     }
   }
   function melden(dt) {
@@ -88,7 +105,7 @@ FN.online = (() => {
     if ((g.mode !== 'run' && g.mode !== 'fall') || ((g.mz = (g.mz || 0) - dt) > 0 && h === g.mh)) return;
     g.mz = Math.max(0, g.mz + 0.05);
     g.mh = h;
-    const m = ['p', ...ort(g.p), (g.p.mv ? 1 : 0) | (h << 2)], s = m.join();
+    const m = ['p', ...g.raum.ort(g.p), (g.p.mv ? 1 : 0) | (g.p.fs ? 2 : 0) | (h << 2)], s = m.join();
     if (s === g.ms && ++g.mt < 10) return;
     g.ms = s;
     g.mt = 0;
@@ -97,10 +114,11 @@ FN.online = (() => {
   const post = {
     t(T, ps, ich) {
       const { g } = FN;
-      for (const [id, x, y, a, st, ...r] of ps) {
-        const e = wer(id);
+      for (const l of ps) {
+        const e = wer(l[0]);
         if (!e || e === g.p || e.dead) continue;
-        Netz.spur(e, [T, x, y, a / 1000]);
+        const [ort, st, ...r] = g.raum.lage(l);
+        Netz.spur(e, [T, ...ort]);
         e.lauf = !!(st & 1);
         stellt(e, (st >> 8) & 7);
         if (st & 2) e.hit = 0.1;
@@ -112,7 +130,8 @@ FN.online = (() => {
         if (st & 16) {
           e.air = r.shift() / 100;
           e.dauer = r.shift() / 100;
-        } else if (e.air > 0) landen(e);
+          g.raum.schwebt(e, st);
+        } else if (e.air > 0) g.raum.kommtAn(e);
         if (r.length) {
           [e.hp, e.sh] = r;
           e.i = 0;
@@ -285,7 +304,7 @@ FN.online = (() => {
       stand(g.p);
     },
     ab(x, y) {
-      if (FN.g.mode === 'fly') FN.spiel.ab(x, y);
+      if (FN.g.mode === 'fly') FN.schritt.ab(x, y);
     },
     ende(place, k, a) {
       const { g } = FN;
@@ -334,20 +353,21 @@ FN.online = (() => {
       ruhe: 'Drück auf Bereit, dann geht es los.',
     });
   }
-  function los() {
-    const h = {
+  /* Verbinden. eigen: was in 3D anders ankommt, beginn: startet die Runde */
+  function los(spiel = 'fn', eigen = {}, beginn = play) {
+    const hand = { ...post, ...eigen }, h = {
       raum: (...a) => {
         FN.g = null;
         raum(...a);
       },
-      start: d => play(d),
-      weg: c => Netz.getrennt('fn', c),
+      start: d => beginn(d),
+      weg: c => Netz.getrennt(spiel, c),
     };
-    for (const k in post)
+    for (const k in hand)
       h[k] = (...a) => {
-        if (FN.g && FN.g.on) post[k](...a);
+        if (FN.g && FN.g.on) hand[k](...a);
       };
-    Netz.auf(['hallo', FASSUNG, 'fn', S.name, S.lvl.fn, modus()], h);
+    Netz.auf(['hallo', FASSUNG, spiel, S.name, S.lvl.fn, modus()], h);
   }
-  return { wer, ort, beitritt, andere, melden, post, raum, los };
+  return { wer, winkel, schuss, beitritt, andere, melden, los };
 })();

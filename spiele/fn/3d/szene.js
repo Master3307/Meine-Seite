@@ -372,7 +372,7 @@ FN.szene = (() => {
     const dx = e.x - K.cam[0], dz = e.y - K.cam[2], d2 = dx * dx + dz * dz, fr = g.tg > 1 && freund(e, g.p);
     if (d2 > (fr ? 3e3 : 1500) ** 2 && e !== g.p) return null;
     if (e.air > 0) {
-      if (e.ab != null && !e.ziel && (e === g.p || e.z3)) b |= e.fs ? 32 : 128;
+      if (e.ab != null && !e.ziel && (e === g.p || g.on)) b |= e.fs ? 32 : 128;
       else {
         const u = clamp(1 - e.air / (e.dauer || 4), 0, 1);
         z = lerp(R.FLUGZ, R.grund(e.x, e.y), u * (2 - u));

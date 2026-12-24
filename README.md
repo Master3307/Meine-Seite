@@ -94,7 +94,8 @@ spiele/fn/                  „Letzte Insel“, nur im Browser:
   karte.js, anzeige.js        kleine und große Karte, Leisten und Ansagen, in 2D und 3D
   lobby.js                    Bild hinter dem Menü
   online.js                   Runde und Warteraum über den Server
-  spiel.js                    Start und Ende, eigene Figur, Eingabe
+  schritt.js                  ein Schritt der eigenen Figur, soweit er in 2D und 3D gleich ist
+  spiel.js                    Start und Ende, dazu Kamera, Zielen und Eingabe in 2D
 spiele/fn/3d/               „Letzte Insel“ in 3D, nur im Browser (außer hoehe.js):
   modelle.js, bauten.js       Modelle aus Grundformen: Figuren, Bäume, Waffen und Truhen, dazu Häuser und Mauern
   shader.js, grafik.js        WebGL2-Grafik mit Licht, Schatten, Nebel und Wasser
@@ -102,7 +103,7 @@ spiele/fn/3d/               „Letzte Insel“ in 3D, nur im Browser (außer hoe
   kamera.js, szene.js         Kamera und Zielen, und was in einem Bild zu sehen ist
   tempo.js                    FPS-Anzeige und die Grafikstufe „Auto“
   eingabe.js, anzeige.js      Maus, Tasten und Finger, Namen, Zahlen und Fadenkreuz
-  online.js, spiel.js         Nachrichten an den Server, ein Schritt der Runde
+  online.js, spiel.js         was online mit Höhe anders ist, ein Schritt mit Kamera und Zielen
   webgl.js                    kann der Browser 3D, und was hilft, wenn nicht
   start.js                    Menü, Start und Ende
 mcwelt.js                   Minecraft: Regeln, Blöcke, Rezepte, Tiere und die Landschaft aus der Saat, auch auf dem Server

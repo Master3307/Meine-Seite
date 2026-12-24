@@ -1,22 +1,25 @@
 'use strict';
-/* „Letzte Insel“: Ablauf im Browser. Start und Ende, ein Schritt mit eigener Figur, Knöpfe und Eingabe. Trägt das
-   Spiel als GAMES.fn ein. Für 3D legt sich 3d/start.js davor. */
+/* „Letzte Insel“: Ablauf im Browser. Start und Ende, Kamera und Zielen in 2D, Knöpfe und Eingabe. Trägt das Spiel
+   als GAMES.fn ein. Der gemeinsame Teil eines Schritts steht in schritt.js, für 3D legt sich 3d/start.js davor. */
 FN.spiel = (() => {
-  const { LV, modus, COL, WP, HILFE, ALLE, TEAM } = FN.werte;
-  const { inside } = FN.gelaende;
-  const { person, team, freund, hurt, fuehrer, auge, helfbar } = FN.leute;
-  const { flug, gleiten, landen, takt, walk, gang, turn, weich, nach } = FN.bewegung;
-  const { tausch, hart, hacken, truhen, pickup } = FN.beute;
+  const { LV, modus, COL, WP, ALLE, TEAM } = FN.werte;
+  const { person, team, freund, fuehrer, auge } = FN.leute;
+  const { gleiten, landen, takt, walk, gang, turn, weich, nach } = FN.bewegung;
+  const { tausch } = FN.beute;
   const { lade, wall, shoot } = FN.schuss;
   const { island } = FN.insel;
-  const { runde, aufstellen, kreis, feinde, umwelt } = FN.runde;
+  const { flach, runde, aufstellen } = FN.runde;
   const { hush, sfx, leer, A, ambient } = FN.klang;
   const { resize } = FN.bilder;
   const { gross } = FN.karte;
-  const { say, bar, hilfe, angebot, zuschauen, result, ortschaft, hud } = FN.anzeige;
+  const { say, bar, hilfe, angebot, zuschauen, ortschaft, hud } = FN.anzeige;
   const { funken } = FN.effekte;
   const { draw } = FN.bild;
-  const { beitritt, ort, andere, melden, los } = FN.online;
+  const { beitritt, los } = FN.online;
+  const {
+    beginn, richtung, fliegen, springen, gelandet, eilig, retten, helfen, bewegt, nehmen, begleiten, ausklang,
+    drumherum,
+  } = FN.schritt;
 
   // rechter Daumen beim Zielen, Feuertaste gehalten, Feuertaste eben gedrückt
   let aimT = null,
@@ -66,9 +69,10 @@ FN.spiel = (() => {
         truhen: p.truhen || 0, hilfen: p.hilfen || 0, zeit: Math.round(g.time), lv: LV.indexOf(g.lv), on: g.on ? 1 : 0,
       });
   }
-  function start(d) {
+  /* d: Angaben des Servers für eine Runde online, spiel: fn oder f3. false: Der Beitritt ging nicht */
+  function start(d, spiel) {
     if (d) {
-      if (!beitritt(d)) return;
+      if (!beitritt(d, spiel)) return false;
     } else {
       runde(island(), LV[S.lvl.fn]);
       const { g } = FN;
@@ -136,55 +140,25 @@ FN.spiel = (() => {
     if (g.on && p.rel > r) Netz.sag(['r']);
   };
   const bauen = () => {
-    const { g } = FN;
-    if (!g.on) wall(g.p);
-    else if (g.p.wood >= 10) Netz.sag(['w', ...ort(g.p)]);
+    const { g } = FN, p = g.p;
+    if (!g.on) wall(p);
+    else if (p.wood >= 10) Netz.sag(['w', ...g.raum.ort(p).slice(0, 4)]); // ohne die Neigung in 3D
   };
-  function jump() {
-    const { g } = FN;
-    if (!g || g.mode !== 'fly' || !g.plane) return;
-    const p = g.p, P = g.plane;
-    if (!inside(P.x, P.y, 1.02)) {
-      say('Noch über dem Meer');
-      return;
-    }
-    if (g.on) Netz.sag(['j']);
-    ab(P.x, P.y);
-    sfx.jump();
-  }
-  function ab(x, y) {
-    const { g } = FN;
-    const p = g.p;
-    g.mode = 'fall';
+  flach.ab = (p, x, y) => {
     p.x = x;
     p.y = y;
     p.air = 4.2;
-    p.ab = g.on ? Netz.zeit() : 0;
-    $('fnGo').hidden = true;
-    gross(false);
+    p.ab = FN.g.on ? Netz.zeit() : 0;
     say('Steuer deinen Landeplatz an', 2000);
-  }
+  };
   /* Eine Runde mit eigenem Spieler: so läuft sie im Browser */
   function update(dt) {
-    const { g, w, h, sc, fitS, stick, mouse } = FN;
-    FN.t += dt;
-    const p = g.p;
-    g.red -= dt;
-    g.shake = Math.max(0, g.shake - dt * 1.5);
-    let m = dir();
-    if (stick) {
-      const x = stick.x - stick.ox, y = stick.y - stick.oy, q = Math.hypot(x, y);
-      m = q > 8 ? { x: x / Math.max(q, 46), y: y / Math.max(q, 46) } : { x: 0, y: 0 };
-    }
-    flug(dt);
+    const { g, w, h, sc, fitS, mouse } = FN, p = g.p;
+    let m = richtung(FN.stick);
+    beginn(dt);
     if (g.mode === 'fly') {
-      const P = g.plane;
-      if (P) {
-        const drin = inside(P.x, P.y, 0.86);
-        g.cam = { x: 0, y: 0, s: fitS };
-        if (g.drin && !drin) jump();
-        g.drin = drin;
-      }
+      if (g.plane) g.cam = { x: 0, y: 0, s: fitS };
+      fliegen();
     } else if (g.mode === 'fall') {
       p.air = g.on ? p.ab + 4.2 - Netz.zeit() : p.air - dt;
       gleiten(p, m, dt);
@@ -194,35 +168,16 @@ FN.spiel = (() => {
       g.cam.y = lerp(0, p.y, Math.min(1, u * 2.2));
       if (p.air <= 0) {
         landen(p);
-        g.mode = 'run';
-        p.grace = 10;
-        say('Such eine Truhe. Bäume geben Holz.', 3200);
+        gelandet();
       }
     } else if (g.mode === 'run') {
       takt(p, dt);
-      const o = p.down ? null : retten(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
+      const hilf = helfen(p);
       if (hilf) m = { x: 0, y: 0 };
-      hilfe(o, hilf);
       const feuert = (fire || klick || !!aimT || ST.keys.has('Space')) && !!p.w[p.i] && !hilf,
         eil = eilig(m) && !feuert && !g.zielt && !p.matt && !p.down;
-      const ox = p.x, oy = p.y, b = walk(p, ...gang(p, m.x, m.y, eil, g.zielt, dt), dt), q = dt || 1;
-      p.vx = (p.x - ox) / q;
-      p.vy = (p.y - oy) / q;
-      p.grace -= dt;
-      p.ruhe += dt;
-      p.chop = Math.max(0, p.chop - dt);
-      if (p.crown && p.ruhe > 4 && p.sh < 100 && !p.down) p.sh = Math.min(100, p.sh + 8 * dt);
-      g.ch = (g.ch || 0) - dt;
-      if (b && g.ch <= 0 && hart(b) && !p.down) {
-        g.ch = 0.4;
-        hacken(p, b);
-      }
-      if (b && b.t === 'lava' && (g.heiss = (g.heiss || 0) - dt) <= 0) {
-        g.heiss = 0.35;
-        sfx.burn();
-        if (!g.on) hurt(p, 7, null);
-        if (g.mode !== 'run') return;
-      }
+      const ox = p.x, oy = p.y, b = walk(p, ...gang(p, m.x, m.y, eil, g.zielt, dt), dt);
+      if (!bewegt(p, b, ox, oy, dt)) return;
       const a = (ST.touch || !mouse.on) && !(aimT && aimT.man != null) ? auto() : null;
       if (eil && p.mv && p.hal !== 3) p.a = turn(p.a, Math.atan2(m.y, m.x), dt * 14);
       else if (aimT && aimT.man != null) p.a = aimT.man;
@@ -232,11 +187,7 @@ FN.spiel = (() => {
       else if (p.mv) p.a = turn(p.a, Math.atan2(m.y, m.x), dt * 10);
       if (feuert) shoot(p);
       klick = false;
-      if (p.down) angebot(null);
-      else {
-        truhen([p], dt);
-        angebot(pickup(p));
-      }
+      nehmen(p, dt);
       const maus = mouse.on && !ST.touch, F = g.zielt ? 0.36 : 0.16;
       kamera(
         p.x + (maus ? ((mouse.x - w / 2) * F) / sc : Math.cos(p.a) * F * 160),
@@ -244,62 +195,21 @@ FN.spiel = (() => {
         dt
       );
     } else if (g.mode === 'seh') {
-      if (!g.on && (!g.auge || g.auge.dead)) {
-        g.auge = fuehrer(g.teams[g.p.tm]) || g.auge;
-        zuschauen();
-      }
+      begleiten();
       const e = auge();
       kamera(e.x, e.y, dt * 0.6);
-    } else {
-      g.end -= dt;
-      if (g.end <= 0) {
-        if (g.on) g.mode = 'seh';
-        result();
-        if (!g.on) return;
-      }
-    }
-    if (g.mode !== 'fly' && g.mode !== 'end' && (g.mode !== 'seh' || !g.on)) g.time += dt;
-    if (g.on) {
-      if (p.down) p.hilfe = p.gehilft ? Math.min(1, p.hilfe + dt / HILFE) : Math.max(0, p.hilfe - dt * 0.6);
-      andere(dt);
-      kreis(dt);
-      melden(dt);
-    } else if (g.mode === 'run' || g.mode === 'fall' || g.mode === 'seh') feinde(dt);
-    umwelt(dt);
+    } else if (ausklang(dt)) return;
+    drumherum(dt);
     funken(dt);
     for (const e of g.men) weich(e, dt);
     ambient(dt);
     ortschaft(dt);
     hud();
   }
-  /* Sprinten: Umschalt halten, auf dem Handy ein Knopf. Er gilt, bis man stehen bleibt */
-  const eilig = m => {
-    const { g } = FN;
-    const geht = !!(m.x || m.y);
-    if (g.ging && !geht) g.eil = false;
-    g.ging = geht;
-    return !!g.eil || ST.keys.has('ShiftLeft') || ST.keys.has('ShiftRight');
-  };
   const ducken = () => {
     const { g } = FN;
     const p = g.p;
     if (g.mode === 'run' && !p.down) p.duck = !p.duck;
-  };
-  /* Mitspieler am Boden in Reichweite, und ob man ihm gerade aufhilft. Online entscheidet der Server, der Browser
-     meldet nur. */
-  const retten = p => {
-    const { g } = FN;
-    let o = null, d = 70;
-    if (g.tg > 1)
-      for (const e of g.teams[p.tm].ms)
-        if (e !== p && e.down && !e.dead) {
-          const q = dist(e, p);
-          if (q < d) {
-            d = q;
-            o = e;
-          }
-        }
-    return o && helfbar(p, o) ? o : null;
   };
   /* Raus, aber das Team lebt noch: zuschauen, bis es entschieden ist */
   function zusehen() {
@@ -401,7 +311,7 @@ FN.spiel = (() => {
         const b = $('menu').querySelector(a === 'fnm' ? `[data-m="${S.fnM}"]` : '[data-act=fnf]');
         if (b) b.focus({ preventScroll: true });
       }
-      if (a === 'online' || a === 'nz-los') Netz.act('fn', a, el, los);
+      if (a === 'online' || a === 'nz-los') Netz.act('fn', a, el, () => los());
       if (a === 'nz-bereit') Netz.sag(['bereit', +el.dataset.an, S.lvl.fn]);
       if (a === 'nz-team') Netz.sag(['team', +el.dataset.t]);
       if (a === 'nz-fuell') Netz.sag(['fuell', el.getAttribute('aria-pressed') === 'true' ? 0 : 1]);
@@ -421,7 +331,7 @@ FN.spiel = (() => {
     hudAct(a, el) {
       const { g } = FN;
       if (!g) return;
-      if (a === 'jump') jump();
+      if (a === 'jump') springen();
       if (a === 'build' && g.mode === 'run') bauen();
       if (a === 'eil') g.eil = !g.eil;
       if (a === 'duck') ducken();
@@ -438,7 +348,7 @@ FN.spiel = (() => {
         return;
       }
       if (g.mode === 'fly') {
-        jump();
+        springen();
         return;
       }
       if (g.mode === 'seh') {
@@ -495,7 +405,7 @@ FN.spiel = (() => {
     key(c) {
       const { g } = FN;
       if (!g) return;
-      if (c === 'Space' && g.mode === 'fly') jump();
+      if (c === 'Space' && g.mode === 'fly') springen();
       if (c === 'Space' && g.mode === 'seh') weiter();
       if (c === 'KeyQ' && g.mode === 'run') bauen();
       if (c === 'KeyE' && !retten(g.p)) swap();
@@ -505,5 +415,5 @@ FN.spiel = (() => {
       if (i >= 0 && g.mode === 'run') waffe(i);
     },
   };
-  return { finish, swap, waffe, nachladen, ab, eilig, ducken, retten, zusehen, weiter };
+  return { finish, zusehen, weiter };
 })();

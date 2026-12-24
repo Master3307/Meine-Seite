@@ -5,7 +5,8 @@ FN.eingabe = (() => {
   const { lebt, freund } = FN.leute;
   const { gross } = FN.karte;
   const { say } = FN.anzeige;
-  const { weiter, retten, swap, nachladen, ducken, waffe } = FN.spiel;
+  const { richtung, springen } = FN.schritt;
+  const { weiter } = FN.spiel;
   const { K, aktiv } = FN.kamera;
   const { FP } = FN.tempo;
 
@@ -15,11 +16,7 @@ FN.eingabe = (() => {
 
   /* Laufrichtung aus WASD oder Stick, gedreht nach der Blickrichtung der Kamera */
   function lauf() {
-    let m = dir();
-    if (EIN.stick) {
-      const x = EIN.stick.x - EIN.stick.ox, y = EIN.stick.y - EIN.stick.oy, q = Math.hypot(x, y);
-      m = q > 8 ? { x: x / Math.max(q, 46), y: y / Math.max(q, 46) } : { x: 0, y: 0 };
-    }
+    const m = richtung(EIN.stick);
     const c = Math.cos(K.yaw), s = Math.sin(K.yaw);
     return { x: c * -m.y - s * m.x, y: s * -m.y + c * m.x };
   }
@@ -132,7 +129,7 @@ FN.eingabe = (() => {
         return;
       }
       if (g.mode === 'fly' && x > ST.w * 0.42) {
-        FN.spiel3.springen();
+        springen();
         return;
       }
       if (x < ST.w * 0.42 && !EIN.stick) EIN.stick = { id: e.pointerId, ox: x, oy: y, x, y };
@@ -149,7 +146,7 @@ FN.eingabe = (() => {
       return;
     }
     if (g.mode === 'fly') {
-      FN.spiel3.springen();
+      springen();
       return;
     }
     if (g.mode === 'seh') {
@@ -213,59 +210,31 @@ FN.eingabe = (() => {
   };
   G.hudAct = function (a, el) {
     if (!aktiv()) return O.hudAct.call(G, a, el);
-    const g = FN.g;
-    if (a === 'spring') {
-      if (g.mode === 'fly') FN.spiel3.springen();
-      else EIN.spring = true;
+    if (a === 'spring' && FN.g.mode !== 'fly') {
+      EIN.spring = true;
       return;
     }
-    if (a === 'jump') {
-      FN.spiel3.springen();
-      return;
-    }
-    if (a === 'build') {
-      FN.spiel3.bauen3();
-      return;
-    }
+    if (a === 'build' && FN.g.p.down) return;
     if (a === 'ziel') {
       K.zoom = !K.zoom;
       return;
     }
-    return O.hudAct.call(G, a, el);
+    return O.hudAct.call(G, a === 'spring' ? 'jump' : a, el);
   };
   G.key = function (c) {
     if (!aktiv()) return O.key.call(G, c);
-    const g = FN.g;
     if (c === 'KeyF') {
       FP.an = !FP.an;
       S.f3fps = FP.an;
       save();
       return;
     }
-    if (c === 'Space') {
-      if (g.mode === 'fly') FN.spiel3.springen();
-      else if (g.mode === 'seh') weiter();
-      else EIN.spring = true;
+    if (c === 'Space' && FN.g.mode !== 'fly' && FN.g.mode !== 'seh') {
+      EIN.spring = true;
       return;
     }
-    if (c === 'KeyQ') {
-      FN.spiel3.bauen3();
-      return;
-    }
-    if (c === 'KeyE' && !retten(g.p)) {
-      swap();
-      return;
-    }
-    if (c === 'KeyR' && g.mode === 'run') {
-      nachladen();
-      return;
-    }
-    if (c === 'KeyC') {
-      ducken();
-      return;
-    }
-    const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(c);
-    if (i >= 0 && g.mode === 'run') waffe(i);
+    if (c === 'KeyQ' && FN.g.p.down) return;
+    return O.key.call(G, c);
   };
   return { EIN, lauf, hilfeZiel, los };
 })();

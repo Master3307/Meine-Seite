@@ -23,7 +23,7 @@ Der ganze Code wird in Phasen neu geordnet. **Vor jeder größeren Änderung kl�
 | 0 | Tests halten das heutige Verhalten fest | fertig |
 | 1 | alles einheitlich formatiert | fertig, Commit `298dbdd` |
 | 2 | gemeinsamer Stamm in `gemeinsam/` | fertig, Commit `37d555f` |
-| 3 | „Letzte Insel“ in 2D und 3D zusammenführen, danach `fn.js` aufteilen | Regeln zusammengeführt, `fn.js` und `fn3r.js` sind in `spiele/fn/` aufgeteilt. `fn3m.js`, `fn3g.js`, `fn3w.js` und `fn3d.js` liegen noch oben. Entsteht **nur auf Justus' Mac** |
+| 3 | „Letzte Insel“ in 2D und 3D zusammenführen, danach `fn.js` aufteilen | Regeln zusammengeführt, alles liegt aufgeteilt in `spiele/fn/`. Offen: was in 2D und 3D im Browser noch doppelt steht. Entsteht **nur auf Justus' Mac** |
 
 Ziel ist dieser Baum: `gemeinsam/` (kern, buehne, klang, netz, sprache), `spiele/bf/`, `spiele/fn/` mit `3d/`, `spiele/mc/`, `seite/`, `stil/` und `server/`.
 
@@ -85,11 +85,12 @@ Der echte Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit 
 Klassische Skripte ohne Module. Alle teilen sich einen globalen Raum, die Reihenfolge in `index.html` zählt. Die Liste aller Dateien steht im README.
 
 - `gemeinsam/` ist der Stamm für alle Spiele und weiß nichts über einzelne Spiele: `kern.js` (Helfer, Zufall, Speicher `S`, `GAMES`), `klang.js` (Klangbausteine und Mischpult), `buehne.js` (Spielfeld `ST`, Menü, Eingabe), `netz.js` (Leitung, Warteraum), `sprache.js`. Jedes Spiel trägt sich mit `GAMES.bf`, `GAMES.fn` oder `GAMES.mc` ein und bringt seine Klänge und Texte selbst mit. Was dort schon steht, nicht noch einmal bauen.
-- Je Spiel getrennt: Regeln (`bf.js`, `mcwelt.js`, für „Letzte Insel“ siehe unten), Bilder (`bfbild.js`, `mcbild.js`, `fn3m.js`, `fn3g.js`, `fn3w.js`) und Klänge (`bfklang.js`, `mcklang.js`).
+- Je Spiel getrennt: Regeln (`bf.js`, `mcwelt.js`, für „Letzte Insel“ siehe unten), Bilder (`bfbild.js`, `mcbild.js`) und Klänge (`bfklang.js`, `mcklang.js`).
 - „Letzte Insel“ steht in `spiele/fn/`, je Datei ein Namensraum: `FN.werte`, `FN.schuss` und so weiter. Der Zustand der laufenden Runde liegt direkt auf `FN` (`FN.g` ist die Runde, `FN.t` die Zeit). Er wechselt bei jedem Start und auf dem Server bei jedem Raum, darum erst in der Funktion holen, nie beim Laden.
 - Eine Datei holt sich Namen aus früher geladenen Dateien oben mit `const { … } = FN.datei`. Was erst später geladen wird, ruft sie als `FN.datei.name` auf.
 - Die Regeln malen und klingen nicht, sie rufen `melde(…)`. Was man davon sieht und hört, steht in `effekte.js`. Was in 2D und 3D wirklich verschieden ist, liegt in `g.raum`: `flach` in `runde.js`, `raum` in `3d/hoehe.js`.
-- `fn3d.js` legt sich als Weiche vor die Methoden von `GAMES.fn`. Fehlt eine 3D-Datei, muss 2D unverändert laufen.
+- `3d/eingabe.js` und `3d/start.js` legen sich als Weichen vor die Methoden von `GAMES.fn`. Fehlt eine 3D-Datei, muss 2D unverändert laufen, `tests/laden.test.js` prüft das mit jeder einzeln.
+- Gibt es eine Datei in 2D und in 3D, heißt der Namensraum der 3D-Datei mit 3: `FN.bauten3`, `FN.anzeige3`, `FN.online3`, `FN.spiel3`. `FN.grafik` immer mit vollem Namen rufen, viele Namen darin gibt es auch anderswo.
 
 ### Dateien, die auch auf dem Server laufen
 

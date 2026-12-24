@@ -45,9 +45,9 @@ class Raum {
 }
 
 /* Die ganze Seite. hash wählt die Welt wie in der Adresse, speicher ist der localStorage von früher,
-   stand die Einstellungen daraus, ton schaltet das Mischpult dazu, malt hält schon beim Laden jeden Zeichenbefehl fest
-   */
-function seite({ welt = 'bf', saat = 1, speicher = {}, stand = {}, ton = false, malt = false } = {}) {
+   stand die Einstellungen daraus, ton schaltet das Mischpult dazu, malt hält schon beim Laden jeden Zeichenbefehl
+   fest. fehlt: diese Datei kommt nicht an. Dann laden die übrigen trotzdem, wie im Browser */
+function seite({ welt = 'bf', saat = 1, speicher = {}, stand = {}, ton = false, malt = false, fehlt } = {}) {
   const r = new Raum(SEITE, ['tests/raum/browser.js']);
   r.TEST.saeen(saat);
   const S = {
@@ -58,7 +58,13 @@ function seite({ welt = 'bf', saat = 1, speicher = {}, stand = {}, ton = false, 
   for (const [k, v] of Object.entries(speicher)) r.TEST.speicher.set(k, typeof v === 'string' ? v : JSON.stringify(v));
   if (ton) r.TEST.ton();
   r.TEST.malt = malt;
-  for (const d of SEITE) r.lade(d);
+  for (const d of SEITE)
+    if (d !== fehlt)
+      try {
+        r.lade(d);
+      } catch (e) {
+        if (!fehlt) throw e;
+      }
   r.TEST.malt = false;
   r.spiel = r.js('GAMES.' + welt);
   r.ST = r.js('ST');

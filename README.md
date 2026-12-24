@@ -95,10 +95,16 @@ spiele/fn/                  „Letzte Insel“, nur im Browser:
   lobby.js                    Bild hinter dem Menü
   online.js                   Runde und Warteraum über den Server
   spiel.js                    Start und Ende, eigene Figur, Eingabe
-fn3m.js                     Fortnite 3D: Modelle aus Grundformen (Figuren, Häuser, Bäume …)
-fn3g.js                     Fortnite 3D: WebGL2-Grafik mit Licht, Schatten, Nebel und Wasser
-fn3w.js                     Fortnite 3D: baut die Insel als 3D-Welt
-fn3d.js                     Fortnite 3D: Kamera, Steuerung, Anzeige und FPS-Anzeige
+spiele/fn/3d/               „Letzte Insel“ in 3D, nur im Browser (außer hoehe.js):
+  modelle.js, bauten.js       Modelle aus Grundformen: Figuren, Bäume, Waffen und Truhen, dazu Häuser und Mauern
+  shader.js, grafik.js        WebGL2-Grafik mit Licht, Schatten, Nebel und Wasser
+  welt.js                     baut die Insel als 3D-Welt, dazu die Tageszeit
+  kamera.js, szene.js         Kamera und Zielen, und was in einem Bild zu sehen ist
+  tempo.js                    FPS-Anzeige und die Grafikstufe „Auto“
+  eingabe.js, anzeige.js      Maus, Tasten und Finger, Namen, Zahlen und Fadenkreuz
+  online.js, spiel.js         Nachrichten an den Server, ein Schritt der Runde
+  webgl.js                    kann der Browser 3D, und was hilft, wenn nicht
+  start.js                    Menü, Start und Ende
 mcwelt.js                   Minecraft: Regeln, Blöcke, Rezepte, Tiere und die Landschaft aus der Saat, auch auf dem Server
 mcbild.js                   Minecraft: malt Blöcke, Dinge, Werkzeug, Tiere und Figuren
 mcklang.js                  Minecraft: Stimmen, Schritte, Umgebungsgeräusche und Musik, alles aus Code

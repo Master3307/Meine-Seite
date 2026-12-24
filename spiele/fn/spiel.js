@@ -1,6 +1,6 @@
 'use strict';
 /* „Letzte Insel“: Ablauf im Browser. Start und Ende, ein Schritt mit eigener Figur, Knöpfe und Eingabe. Trägt das
-   Spiel als GAMES.fn ein. Für 3D legt sich fn3d.js davor. */
+   Spiel als GAMES.fn ein. Für 3D legt sich 3d/start.js davor. */
 FN.spiel = (() => {
   const { LV, modus, COL, WP, HILFE, ALLE, TEAM } = FN.werte;
   const { inside } = FN.gelaende;

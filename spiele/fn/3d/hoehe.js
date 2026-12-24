@@ -488,7 +488,7 @@ FN.hoehe = (() => {
     muendung: e => e.z + mund(e),
     ring: e => e.z + 0.55, // Brusthöhe: Wer im richtigen Moment springt, fliegt darüber
     streu: (spr, q) => rnd(-1, 1) * spr * q * 0.6,
-    sende() {}, // im Browser setzt fn3d.js die richtige Meldung ein
+    sende() {}, // im Browser setzt 3d/online.js die richtige Meldung ein
     // zur Brust des Ziels
     neige(e, tg, d, l, err, m) {
       const p =

@@ -5,7 +5,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs'), path = require('node:path');
-const { WURZEL, SEITE, SERVER, ort, lies, seite, server } = require('./werkzeug.js');
+const { WURZEL, SEITE, SERVER, ort, lies, seite, server, abdruck } = require('./werkzeug.js');
+const { knopf, fn } = require('./mensch.js');
 
 for (const [welt, name] of [['bf', 'Battlefront'], ['fn', 'Letzte Insel'], ['mc', 'Minecraft']])
   test(`Die Seite lädt und zeigt das Menü von ${name}`, () => {
@@ -67,4 +68,21 @@ test('Die Rechenfunktionen der Tests stimmen mit den echten überein', () => {
     assert.ok(Math.abs(M.pow(Math.abs(x), 1.7) - Math.abs(x) ** 1.7) < 1e-9, `pow(${x})`);
   }
   assert.ok([M.atan2(NaN, 1), M.asin(2), M.acos(NaN), M.log(-1)].every(Number.isNaN));
+});
+
+test('Fehlt eine 3D-Datei, läuft „Letzte Insel“ in 2D wie immer', () => {
+  const spiele = fehlt => {
+    const r = seite({ welt: 'fn', stand: { fn3: true }, fehlt }), menue = r.spiel.menu();
+    knopf(r, 'start');
+    const g = r.js('FN').g;
+    for (let i = 0; i < 90; i++) r.spiel.update(1 / 30);
+    r.spiel.draw(r.ST.c);
+    return { drei: /data-act="fn3"/.test(menue), rest: menue.length, stand: abdruck(fn.stand(g)) };
+  };
+  const dateien = SEITE.filter(d => d.startsWith('spiele/fn/3d/'));
+  assert.ok(dateien.length > 5);
+  const soll = spiele(dateien[0]);
+  assert.equal(soll.drei, false, 'ohne 3D auch kein Knopf dafür');
+  assert.ok(spiele().drei, 'mit allen Dateien gibt es ihn');
+  for (const d of dateien) assert.deepEqual(spiele(d), soll, d);
 });

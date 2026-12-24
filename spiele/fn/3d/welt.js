@@ -1,20 +1,21 @@
 'use strict';
-/* Fortnite 3D: baut aus der Insel der Runde die Welt für die Bildmaschine.
+/* „Letzte Insel“ in 3D: baut aus der Insel der Runde die Welt für die Bildmaschine, einmal je Runde.
    Boden: eine große Textur (gemalt wie die 2D-Karte) auf einer flachen Ebene, die Küste fällt zum Meer ab.
    Hügel und Senken genau nach den Regeln (H): Deckel, Felswände, Rampen. Häuser, Mauern, Türme werden einmal gebacken.
-   Was sich ändert (Bäume, Kisten, Wände, Truhen, Beute, Figuren), wird in jedem Bild als Kopien gezeichnet, nur was die
-   Kamera sieht.
-   Dazu Licht (Tageszeit, Punktlichter) und Effekte (Spuren, Funken, Ringe, Blitze, Strahlen). */
-const F3W = (() => {
-  const S = 3600, ST = 64, FERN = 5200;
-  const { BI, RAR } = FN.werte;
-  const { off, edge, wet, H, at, inPoly } = FN.gelaende;
-  const { liegt } = FN.beute;
+   Dazu das Wasser und das Licht der Tageszeit. */
+FN.welt = (() => {
+  const { BI, STUFE } = FN.werte;
+  const { inPoly, off, edge, wet, H, at } = FN.gelaende;
   const { spr } = FN.zeichnen;
   const { stueck } = FN.boden;
+  const { alle, bau } = FN.modelle;
+  const { haus, kasten, rund, planken } = FN.bauten3;
   const R = FN.hoehe;
+
+  const S = 3600,
+    FERN = 5200;
   let M = null, W = null;
-  const modelle = () => M || (M = F3M.alle());
+  const modelle = () => M || (M = alle());
   const pfad = P => {
     const q = new Path2D();
     P.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
@@ -244,8 +245,8 @@ const F3W = (() => {
   function rampe(b, q, r, bas, cl) {
     const hoch = q.lv > 0,
       at = (u, v) => [r.x + r.nx * u + r.ny * v, r.y + r.ny * u - r.nx * v],
-      H = u => (hoch ? bas + 1 - clamp(u / r.l, 0, 1) : -clamp(u / r.l, 0, 1)) * ST - 1,
-      unten = hoch ? bas * ST - 2 : -ST - 2;
+      H = u => (hoch ? bas + 1 - clamp(u / r.l, 0, 1) : -clamp(u / r.l, 0, 1)) * STUFE - 1,
+      unten = hoch ? bas * STUFE - 2 : -STUFE - 2;
     const U = [-34, 0, 1, 2, 3, 4, 5, 6].map(i => (i <= 0 ? i : (i * r.l) / 6)),
       P = (u, v, y) => {
         const [a, c] = at(u, v);
@@ -266,8 +267,8 @@ const F3W = (() => {
   function welt(I) {
     const cr = I.cr,
       A = 240,
-      bd = F3M.bau(),
-      b = F3M.bau(),
+      bd = bau(),
+      b = bau(),
       L = [0, 8, 20, 40, 70, 110, 170, 260, 400, 650, 1100, 2000, 3500];
     /* Ebene bis zur Küste und die Küste, die zum Meer abfällt (beide ohne Schatten zu werfen) */
     bd.x(-1).f([1, 1, 1]);
@@ -294,8 +295,8 @@ const F3W = (() => {
     for (const q of I.hills) {
       const bas = basis(I, q),
         s = q.lv > 0 ? 1 : -1,
-        y1 = q.lv > 0 ? (bas + 1) * ST : 0,
-        y0 = q.lv > 0 ? bas * ST : -ST,
+        y1 = q.lv > 0 ? (bas + 1) * STUFE : 0,
+        y0 = q.lv > 0 ? bas * STUFE : -STUFE,
         cl = klippe(q),
         P = q.pts,
         n = P.length,
@@ -324,19 +325,19 @@ const F3W = (() => {
     /* Häuser, Container, Mauern, Türme ... (was nicht kaputt gehen kann) */
     b.x(0).e(0);
     for (const o of I.ob) {
-      const y0 = R.mass(o).u * ST;
-      if (o.t === 'house') F3M.haus(b, o, y0);
+      const y0 = R.mass(o).u * STUFE;
+      if (o.t === 'house') haus(b, o, y0);
       else if (o.t === 'box') {
-        if (o.s !== 'kiste' && o.s !== 'holz') F3M.kasten(b, o, y0);
-      } else if (o.t !== 'tree' && o.t !== 'rock' && o.t !== 'wall') F3M.rund(b, o, y0);
+        if (o.s !== 'kiste' && o.s !== 'holz') kasten(b, o, y0);
+      } else if (o.t !== 'tree' && o.t !== 'rock' && o.t !== 'wall') rund(b, o, y0);
       b.x(0).e(0);
     }
-    const h = R.STEG * ST;
-    for (const br of I.bridges) F3M.planken(b, br.pts, h);
+    const h = R.STEG * STUFE;
+    for (const br of I.bridges) planken(b, br.pts, h);
     for (const q of I.lakes)
       if (q.dock) {
         const d = q.dock;
-        F3M.planken(b, [d[1], d[2], d[3], d[0]], h);
+        planken(b, [d[1], d[2], d[3], d[0]], h);
       }
     return { boden: bd.fertig(), welt: b.fertig() };
   }
@@ -427,29 +428,29 @@ const F3W = (() => {
   function bauen(g, stufe, zeit) {
     const I = g.I;
     if (W && W.I === I) {
-      const n = F3G.STUFEN[W.stufe].boden;
+      const n = FN.grafik.STUFEN[W.stufe].boden;
       W.stufe = stufe;
-      if (F3G.STUFEN[stufe].boden !== n) boden();
+      if (FN.grafik.STUFEN[stufe].boden !== n) boden();
       return W;
     }
     leeren();
     const t0 = performance.now(),
-      N = F3G.STUFEN[stufe].boden,
+      N = FN.grafik.STUFEN[stufe].boden,
       m = welt(I),
       hd = new Float32Array(I.dec.length);
     I.dec.forEach(([a, b], i) => {
-      hd[i] = wet(a, b) ? NaN : H(a, b) * ST;
+      hd[i] = wet(a, b) ? NaN : H(a, b) * STUFE;
     });
     const glow = I.glow.map(([a, b, r]) => {
       const o = at(a, b).find(o => Math.hypot(o.x - a, o.y - b) < 12),
         k = o && o.t,
-        y = H(a, b) * ST;
+        y = H(a, b) * STUFE;
       return k === 'lava'
         ? [a, y + 30, b, r * 1.3, 3.4, 1.05, 0.25]
         : k === 'fire'
           ? [a, y + 40, b, r * 1.4, 3.2, 1.6, 0.5]
           : k === 'leucht'
-            ? [a, y + 6 * ST - 40, b, r * 2.6, 3.4, 3, 2]
+            ? [a, y + 6 * STUFE - 40, b, r * 2.6, 3.4, 3, 2]
             : [a, y + 70, b, r * 1.4, 3, 2.2, 1];
     });
     const kd = new Float32Array(1024);
@@ -462,385 +463,31 @@ const F3W = (() => {
   /* Alles hochladen (auch nach einem Verlust der Grafikkarte) */
   /* Die Bodentextur wird nur zum Hochladen gemalt und danach weggeworfen (bis zu 64 MB) */
   function boden() {
-    const c = bodenBild(W.I, F3G.STUFEN[W.stufe].boden);
-    F3G.boden(c);
+    const c = bodenBild(W.I, FN.grafik.STUFEN[W.stufe].boden);
+    FN.grafik.boden(c);
     c.width = c.height = 1;
   }
   function hoch() {
     if (!W) return;
     boden();
-    F3G.kueste(W.kd);
-    F3G.wasser(W.wasser);
-    W.boden = F3G.fest(W.mesh.boden);
+    FN.grafik.kueste(W.kd);
+    FN.grafik.wasser(W.wasser);
+    W.boden = FN.grafik.fest(W.mesh.boden);
     if (W.boden) W.boden.wirft = false;
-    W.welt = F3G.fest(W.mesh.welt);
+    W.welt = FN.grafik.fest(W.mesh.welt);
   }
   function leeren() {
     if (W) {
-      F3G.loesche(W.boden);
-      F3G.loesche(W.welt);
+      FN.grafik.loesche(W.boden);
+      FN.grafik.loesche(W.welt);
     }
-    F3G.leeren();
+    FN.grafik.leeren();
     W = null;
   }
-
-  /* ---------- Kopien sammeln ---------- */
-  const SETS = new Map();
-  function satz(key, m, art = 0, flach = false, fig = false) {
-    let z = SETS.get(key);
-    if (!z) {
-      z = { key, m, art, flach, fig, st: fig ? 24 : 8, d: new Float32Array(fig ? 24 * 32 : 8 * 64), n: 0 };
-      SETS.set(key, z);
-    }
-    return z;
-  }
-  function put(z, a, b, c, d, e, f, h, i) {
-    const o = z.n * 8;
-    if (o + 8 > z.d.length) {
-      const q = new Float32Array(z.d.length * 2);
-      q.set(z.d);
-      z.d = q;
-    }
-    const D = z.d;
-    D[o] = a;
-    D[o + 1] = b;
-    D[o + 2] = c;
-    D[o + 3] = d;
-    D[o + 4] = e;
-    D[o + 5] = f;
-    D[o + 6] = h;
-    D[o + 7] = i;
-    z.n++;
-  }
-  let FX = new Float32Array(11 * 6 * 256), fxN = 0;
-  function fxq(P0, P1, P2, P3, col, al, s, w) {
-    if ((fxN + 6) * 11 > FX.length) {
-      const q = new Float32Array(FX.length * 2);
-      q.set(FX);
-      FX = q;
-    }
-    const U = [[0, 0], [1, 0], [1, 1], [0, 1]], P = [P0, P1, P2, P3];
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      const o = fxN * 11, p = P[i];
-      FX[o] = p[0];
-      FX[o + 1] = p[1];
-      FX[o + 2] = p[2];
-      FX[o + 3] = col[0];
-      FX[o + 4] = col[1];
-      FX[o + 5] = col[2];
-      FX[o + 6] = al;
-      FX[o + 7] = U[i][0];
-      FX[o + 8] = U[i][1];
-      FX[o + 9] = s;
-      FX[o + 10] = w;
-      fxN++;
-    }
-  }
-  /* Bildtafel zur Kamera, liegend am Boden, Strahl senkrecht, Spur in Flugrichtung */
-  const tafel = (K, x, y, z, r, col, al, s, w = 0) => {
-    const a = K.re, u = K.up;
-    fxq(
-      [x - a[0] * r - u[0] * r, y - a[1] * r - u[1] * r, z - a[2] * r - u[2] * r],
-      [x + a[0] * r - u[0] * r, y + a[1] * r - u[1] * r, z + a[2] * r - u[2] * r],
-      [x + a[0] * r + u[0] * r, y + a[1] * r + u[1] * r, z + a[2] * r + u[2] * r],
-      [x - a[0] * r + u[0] * r, y - a[1] * r + u[1] * r, z - a[2] * r + u[2] * r],
-      col,
-      al,
-      s,
-      w
-    );
-  };
-  const liegend = (x, y, z, r, col, al, s, w = 0) =>
-    fxq([x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r], col, al, s, w);
-  function strahl(K, x, y, z, h, r, col, al, w = 0) {
-    const dx = x - K.cam[0], dz = z - K.cam[2], l = Math.hypot(dx, dz) || 1, sx = (-dz / l) * r, sz = (dx / l) * r;
-    fxq([x - sx, y, z - sz], [x + sx, y, z + sz], [x + sx, y + h, z + sz], [x - sx, y + h, z - sz], col, al, 5, w);
-  }
-  function spur(K, a, b, r, col, al) {
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-      v = [(a[0] + b[0]) / 2 - K.cam[0], (a[1] + b[1]) / 2 - K.cam[1], (a[2] + b[2]) / 2 - K.cam[2]];
-    let s = [d[1] * v[2] - d[2] * v[1], d[2] * v[0] - d[0] * v[2], d[0] * v[1] - d[1] * v[0]];
-    const l = Math.hypot(...s) || 1;
-    s = s.map(q => (q / l) * r);
-    fxq(
-      [a[0] - s[0], a[1] - s[1], a[2] - s[2]],
-      [b[0] - s[0], b[1] - s[1], b[2] - s[2]],
-      [b[0] + s[0], b[1] + s[1], b[2] + s[2]],
-      [a[0] + s[0], a[1] + s[1], a[2] + s[2]],
-      col,
-      al,
-      3
-    );
-  }
-  const hx = (k, m = 1) => {
-    const c = F3M.farbe(k);
-    return [c[0] * m, c[1] * m, c[2] * m];
-  };
-
-  /* ---------- Das Bild einer Runde zusammenstellen ----------
-     K: Kamera {cam,re,up,fx,fz,kc,t}, fig(e): wie eine Figur gerade aussieht [x,y,z,gier,neigung,bits,schritt,größe]
-     oder null */
-  function szene(g, K) {
-    const I = g.I,
-      Mo = modelle(),
-      t = K.t,
-      cx = K.cam[0],
-      cz = K.cam[2],
-      fx = K.fx,
-      fz = K.fz,
-      kc = K.kc;
-    for (const z of SETS.values()) z.n = 0;
-    fxN = 0;
-    const vis = (px, pz, rad, far) => {
-      const dx = px - cx, dz = pz - cz, d2 = dx * dx + dz * dz;
-      if (d2 > (far + rad) * (far + rad)) return false;
-      if (d2 < (rad + 320) * (rad + 320)) return true;
-      return dx * fx + dz * fz > Math.sqrt(d2) * kc - rad - 60;
-    };
-    /* Bäume, Felsen, Kisten, Holz, gebaute Wände */
-    for (const o of I.ob) {
-      if (o.t === 'tree') {
-        if (!vis(o.x, o.y, o.R + 30, FERN)) continue;
-        const m = R.mass(o), s = o.R / 50;
-        put(satz('baum' + o.k, Mo.baum[o.k], 1), o.x, m.u * ST, o.y, o.a || 0, s, s, s, o.z > 0 ? o.z : 0);
-      } else if (o.t === 'rock') {
-        if (!vis(o.x, o.y, o.r + 10, FERN)) continue;
-        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 1.5 : 0;
-        put(
-          satz('fels' + o.k, Mo.fels[o.k] || Mo.fels[0]),
-          o.x + j,
-          m.u * ST,
-          o.y,
-          o.a || 0,
-          o.r * 1.15,
-          ((m.o - m.u) * ST) / 1.05,
-          o.r * 1.15,
-          0
-        );
-      } else if (o.t === 'wall') {
-        if (!vis(o.x, o.y, 50, FERN)) continue;
-        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 80) * 1.2 : 0;
-        put(satz('wand', Mo.wand), o.x + j, m.u * ST, o.y, o.a, 1, (m.o - m.u) / 1.9, 1, 0);
-      } else if (o.t === 'box' && (o.s === 'kiste' || o.s === 'holz')) {
-        if (!vis(o.x, o.y, 60, FERN)) continue;
-        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 2 : 0;
-        if (o.s === 'kiste') put(satz('kiste', Mo.kiste), o.x + j, m.u * ST, o.y, 0, o.w / 25, 1, o.h / 25, 0);
-        else {
-          const l = o.w >= o.h;
-          put(
-            satz('holz', Mo.holz),
-            o.x + j,
-            m.u * ST,
-            o.y,
-            l ? 0 : Math.PI / 2,
-            (l ? o.w : o.h) / 96,
-            1,
-            (l ? o.h : o.w) / 34,
-            0
-          );
-        }
-      } else if (o.t === 'mill' && vis(o.x, o.y, 120, FERN))
-        put(
-          satz('fluegel', Mo.fluegel, 4),
-          o.x + o.r * 0.95 + 7,
-          R.mass(o).u * ST + 3.2 * ST - 44,
-          o.y,
-          0,
-          1,
-          1,
-          1,
-          t * 1.3 + o.x
-        );
-    }
-    /* Blumen, Gras, Steinchen nur in der Nähe */
-    const hd = W.hd;
-    for (let i = 0; i < I.dec.length; i++) {
-      const q = I.dec[i], h = hd[i];
-      if (h !== h) continue;
-      const dx = q[0] - cx, dz = q[1] - cz;
-      if (dx * dx + dz * dz > 1e6 || !vis(q[0], q[1], 20, 1000)) continue;
-      put(
-        satz('deko' + q[2] + '_' + q[3], Mo.deko[q[2]][q[3]], 0, true),
-        q[0],
-        h,
-        q[1],
-        (i * 2.39) % TAU,
-        1.2,
-        1.2,
-        1.2,
-        0
-      );
-    }
-    /* Truhen und Beute */
-    const L = [...W.glow];
-    for (const c of I.chests) {
-      if (!vis(c.x, c.y, 50, 3000)) continue;
-      const h = liegt(c) * ST, s = c.king ? 1.45 : 1;
-      put(
-        satz(c.king ? 'ktruhe' : 'truhe', c.king ? Mo.koenigstruhe : Mo.truhe, 2),
-        c.x,
-        h,
-        c.y,
-        (c.x * 0.013 + c.y * 0.007) % TAU,
-        s,
-        s,
-        s,
-        c.open ? 1 : Math.min(0.3, (c.p || 0) * 0.3)
-      );
-      if (!c.open) {
-        const p = 0.6 + 0.4 * Math.sin(t * 4 + c.x);
-        L.push(
-          c.king
-            ? [c.x, h + 34, c.y, 170, 1.6 * p, 0.7 * p, 2.6 * p]
-            : [c.x, h + 30, c.y, 120, 2.2 * p, 1.6 * p, 0.4 * p]
-        );
-        tafel(K, c.x, h + 16, c.y, c.king ? 62 : 44, c.king ? [1.1, 0.7, 0.2] : [0.9, 0.75, 0.25], 0, 0);
-      }
-    }
-    for (const o of I.items) {
-      if (!vis(o.x, o.y, 30, 2200)) continue;
-      const top = o.k === 'kr' || (o.k === 'w' && o.w.r > 4),
-        s = (o.big || top ? 1.35 : 1) * 1.7,
-        h = liegt(o) * ST + 16 + Math.sin(t * 4 + o.x) * 3;
-      const m = o.k === 'w' ? Mo.waffe[o.w.k] && Mo.waffe[o.w.k][o.w.r] : Mo.sache[o.k] || Mo.sache.wd;
-      if (!m) continue;
-      put(satz('it' + (o.k === 'w' ? o.w.k + o.w.r : o.k), m), o.x, h, o.y, t * 1.6 + o.x, s, s, s, 0);
-      const col =
-        o.k === 'w'
-          ? hx(RAR[o.w.r])
-          : o.k === 'sh'
-            ? hx('#28b8ff')
-            : o.k === 'hp'
-              ? hx('#5fe04a')
-              : o.k === 'kr'
-                ? hx('#ffd21f')
-                : hx('#e0a45c');
-      if ((o.k === 'w' && o.w.r >= 2) || top)
-        strahl(
-          K,
-          o.x,
-          h - 14,
-          o.y,
-          top ? 260 : 150,
-          top ? 20 : 13,
-          col.map(v => v * (top ? 2.2 : 1.4)),
-          0,
-          o.x
-        );
-      liegend(
-        o.x,
-        h - 15,
-        o.y,
-        top ? 34 : 26,
-        col.map(v => v * 0.8),
-        0,
-        1
-      );
-    }
-    /* Figuren mit Gleiter, das Flugzeug */
-    const F = satz('figur', Mo.figur, 0, false, true);
-    /* g.men: dazu gehören auch der König und seine Wachen */
-    for (const e of g.men) {
-      if (e.dead || e.wait) continue;
-      const v = K.fig(e);
-      if (!v) continue;
-      const [px, py, pz, a, pt, bits, ph, s, ho] = v, o = F.n * 24;
-      if (o + 24 > F.d.length) {
-        const q = new Float32Array(F.d.length * 2);
-        q.set(F.d);
-        F.d = q;
-      }
-      const D = F.d,
-        c = e.c || ['#ffffff', '#888888', '#444444'],
-        W0 = e.w && e.w[e.i],
-        p = F3M.farbe(c[0]),
-        d = F3M.farbe(c[1]),
-        hr = F3M.farbe(c[2]),
-        rr = F3M.farbe(W0 ? RAR[W0.r] : '#9fb0c3');
-      D.set(
-        [
-          px, py, pz, a, s, s, s, ho || 0, p[0], p[1], p[2], e.hit > 0 ? 0.75 : 0, d[0], d[1], d[2], bits, hr[0], hr[1],
-          hr[2], pt, rr[0], rr[1], rr[2], ph,
-        ],
-        o
-      );
-      F.n++;
-      if (bits & 32) put(satz('gleiter', Mo.gleiter), px, py, pz, a, s, s, s, 0);
-      if (e.boss && g.boss && g.boss.q && g.boss.q.on) L.push([px, py + 80, pz, 320, 2.4, 0.5, 3.2]);
-    }
-    if (g.plane && g.mode !== 'end') {
-      const P = g.plane;
-      put(satz('flugzeug', Mo.flugzeug), P.x, R.FLUGZ * ST + 60, P.y, P.a, 1, 1, 1, 0);
-    }
-    /* Effekte: Kugelspuren, Mündungsfeuer, Ringe, Funken, Blitze, Warnkreise */
-    for (const b of g.bul) {
-      if (b.dead) continue;
-      const z = (b.z != null ? b.z : H(b.x, b.y) + 0.7) * ST,
-        dx = b.vx || 0,
-        dy = b.vy || 0,
-        dz = (b.vz || 0) * ST,
-        l = Math.hypot(dx, dy, dz) || 1,
-        n = Math.min(90, (b.gone || 0) + 90) / l,
-        col = hx(b.c || '#ffffff', b.k ? 4 : 2.6);
-      if (!vis(b.x, b.y, 100, 2600)) continue;
-      spur(K, [b.x - dx * n, z - dz * n, b.y - dy * n], [b.x, z, b.y], b.gross ? 9 : b.k ? 5 : 3.2, col, 0);
-    }
-    for (const f of g.fx) {
-      const u = f.l / f.m;
-      if (f.k === 'muz') {
-        const z = (f.z != null ? f.z : H(f.x, f.y) + 0.7) * ST;
-        tafel(K, f.x, z, f.y, 26 * u + 10, [4 * u, 3.2 * u, 1.6 * u], 0, 0);
-        L.push([f.x, z, f.y, 190, 4.5 * u, 3.4 * u, 1.6 * u]);
-      } else if (f.k === 'ring') {
-        const z = H(f.x, f.y) * ST + 2, r = f.s * (1 - u) + 10;
-        liegend(f.x, z, f.y, r + 8, hx(f.c || '#ffffff', 1.6 * u), 0, 1);
-      } else if (f.k === 'conf') {
-        const z = H(f.x, f.y) * ST + 6 + 40 * u * u;
-        tafel(K, f.x, z, f.y, 4, hx(f.c || '#ffffff', 1.1), Math.min(1, u * 2), 4);
-      } else if (f.k === 'staub') {
-        const z = H(f.x, f.y) * ST + 6 + 16 * (1 - u);
-        tafel(K, f.x, z, f.y, f.s * (3 - u), hx(f.c, 0.7), u * 0.35, 0);
-      } else if (f.k === 'blitz') {
-        const z = H(f.x, f.y) * ST;
-        strahl(K, f.x, z, f.y, 900, 46, [2.6 * u, 1.4 * u, 5 * u], 0, f.s || 0);
-        liegend(f.x, z + 3, f.y, 90, [1.5 * u, 0.8 * u, 3 * u], 0, 0);
-        L.push([f.x, z + 120, f.y, 520, 3 * u, 1.6 * u, 5 * u]);
-      }
-    }
-    for (const z of g.zone) {
-      const u = clamp(1 - z.l / z.m, 0, 1),
-        h = H(z.x, z.y) * ST + 3,
-        col = z.k === 'blitz' ? hx('#8d3dff', 1.4) : hx('#ff2d4d', 1.4);
-      liegend(z.x, h, z.y, z.r, col, 0.8, 2, u);
-    }
-    /* Lichter: die nächsten zuerst */
-    const lp = K.cam;
-    L.sort(
-      (a, b) =>
-        Math.max(0, Math.hypot(a[0] - lp[0], a[1] - lp[1], a[2] - lp[2]) - a[3]) -
-        Math.max(0, Math.hypot(b[0] - lp[0], b[1] - lp[1], b[2] - lp[2]) - b[3])
-    );
-    /* Sätze auf die Grafikkarte */
-    const saetze = [];
-    let fig = null;
-    for (const z of SETS.values()) {
-      if (!z.n) continue;
-      const s = F3G.satz(z.key, z.m, z.fig);
-      F3G.kopien(s, z.d, z.n);
-      if (z.fig) fig = { s, n: z.n };
-      else saetze.push({ s, n: z.n, art: z.art, flach: z.flach });
-    }
-    return { fest: [W.boden, W.welt], saetze, fig, lichter: L, fx: { d: FX, n: fxN } };
-  }
-
+  /* Die Tageszeit hängt an der Insel: online sehen alle dieselbe */
+  const tageszeit = I => Math.floor(Math.abs(I.cr(0.7) * 13.37)) % ZEITEN.length;
   return {
-    bauen,
-    hoch,
-    leeren,
-    szene,
-    modelle,
-    ZEITEN,
-    kueste,
+    FERN, modelle, tageszeit, bauen, hoch, leeren,
     get W() {
       return W;
     },

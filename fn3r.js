@@ -250,7 +250,7 @@ GAMES.fn3 = (() => {
         e.vz = e.lz = 0;
         if (v0 < -3) {
           e.hop = 0.3;
-          X.sfx.land(e);
+          X.melde('landet', e);
         }
         if (s) X.hurt(e, s, null);
       } else {
@@ -259,7 +259,7 @@ GAMES.fn3 = (() => {
       }
     }
     const n = e.gr && X.wet(e.x, e.y) && e.z < X.H(e.x, e.y) - 0.1;
-    if (n && !e.wet) X.sfx.splash(e);
+    if (n && !e.wet) X.melde('platscht', e);
     e.wet = n;
   }
   /* Laufen in Richtung (mx, my) mit Tempo v. Höher als eine kleine Stufe: klettern, wenn es nicht zu hoch und oben
@@ -294,7 +294,7 @@ GAMES.fn3 = (() => {
         e.hal = 0;
         e.duck = false;
       }
-      X.sfx.step(e);
+      X.melde('springt', e);
     }
     const [dx, dy] = X.schwung(e, mx, my, v, dt), s = Math.hypot(dx, dy);
     if (s) {
@@ -433,7 +433,7 @@ GAMES.fn3 = (() => {
     const b = boden(p.x, p.y, p.z);
     if (!p.fs && p.z - b < OFFEN) {
       p.fs = 1;
-      X.sfx.jump();
+      X.melde('schirm');
     }
     return p.z <= b;
   }
@@ -449,8 +449,7 @@ GAMES.fn3 = (() => {
     e.lx = e.ly = e.lz = 0;
     e.kl = null;
     e.hop = 0.3;
-    X.ring(e.x, e.y, 60);
-    e.wet ? X.sfx.splash(e) : X.sfx.land(e);
+    X.melde('gelandet', e);
   }
 
 

@@ -747,7 +747,8 @@ const dienst = (() => {
         an(e, 'stoss', G(x), G(y));
       },
     };
-    const funk = (art, ...m) => melde[art](...m),
+    // was hier fehlt, zeigt jeder Browser von selbst
+    const funk = (art, ...m) => melde[art] && melde[art](...m),
       hinein = () => {
         F.g = g;
         F.funk = funk;

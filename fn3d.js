@@ -53,7 +53,7 @@ F3G.wieder=()=>{
   try{if(wegN>1&&F3G.q.i)runter('Grafik mehrmals verloren');for(;;)try{F3W.hoch();break}catch(e){runter(e)}groesse()}catch(e){console.error('3D-Welt:',e);aus3()}};
 
 /* ---------- Menü ---------- */
-function hilfe3(){return ST.touch?'<p class="keys"><span>Links laufen, rechts ziehen zum Umsehen, Knöpfe für Feuer und Sprung</span></p>':hint([['WASD','laufen'],['Maus','umsehen'],['Klick','feuern'],['Rechte Taste','zielen'],['Leertaste','springen'],['Q','Wand'],['E','nehmen'],['M','Karte'],['F','FPS']])}
+function hilfe3(){return ST.touch?'<p class="keys"><span>Links laufen, rechts ziehen zum Umsehen, Knöpfe für Feuer, Sprung, Sprint, Ducken und Zielen</span></p>':hint([['WASD','laufen'],['Umschalt','sprinten'],['C','ducken, im Sprint rutschen'],['Maus','umsehen'],['Klick','feuern'],['Rechte Taste','zielen'],['Leertaste','springen'],['Q','Wand'],['E','nehmen'],['M','Karte'],['F','FPS']])}
 G.menu=function(){
   let h=O.menu.call(G);const d3=!!S.fn3&&ok3(),q=S.f3q??3;
   const wahl=`<div class="f3wahl"><div class="seg" role="group" aria-label="Ansicht">${['2D','3D'].map((n,i)=>`<button data-act="fn3" data-d="${i}" aria-pressed="${i===(d3?1:0)}"${i&&!ok3()?' disabled':''}>${n}</button>`).join('')}</div>`+
@@ -100,7 +100,7 @@ G.start=function(d){
   if(!gut){kaputt3();if(d){ohne3();return}D3=false;zeige(false);$('hud').innerHTML=O.hud.call(G);O.start.call(G,d);X.say('3D geht in diesem Browser nicht, du spielst in 2D.',3200);return}
   if(d){if(!beitritt3(d)){fokusNetz();return}nachStart()}else O.start.call(G,null);
   const g=X.g;if(!g)return;g.d3=1;R.g=g;R.sende=g.on?sende:null;
-  try{welt3(g)}catch(e){console.error('3D-Welt:',e);g.d3=0;kaputt3();if(g.on){ohne3();return}D3=false;zeige(false);$('hud').querySelectorAll('.f3k').forEach(b=>b.remove());X.say('3D ging schief, du spielst in 2D.',3200);return}
+  try{welt3(g)}catch(e){console.error('3D-Welt:',e);g.d3=0;kaputt3();if(g.on){ohne3();return}D3=false;zeige(false);$('hud').querySelectorAll('.f3k:not(.fnk)').forEach(b=>b.remove());X.say('3D ging schief, du spielst in 2D.',3200);return}
   FP.an=S.f3fps!==false;K.yaw=g.fly.a;K.pt=-.22;K.zoom=false;K.fov=68;K.hit=0;K.dmg=0;fire=klick=feuerT=spring=false;stick=look=null;
   autoNeu();for(const e of g.all){e.zv=e.z||0}
   zeige(true);groesse();X.say(F3G.weg?'Grafik wird neu geladen …':ST.touch?'Tipp auf „Abspringen“':'Klick ins Bild, dann Leertaste: abspringen',4500)};
@@ -117,10 +117,10 @@ function springen(){
 const ort3=e=>[Math.round(e.x),Math.round(e.y),Math.round(e.z*100),Math.round((e.a%TAU+TAU)%TAU*1000),Math.round((e.pt||0)*1000)];
 function bauen3(){const g=X.g,p=g.p;if(g.mode!=='run'||p.down)return;if(!g.on)X.wall(p);else if(p.wood>=10)Netz.sag(['w',...ort3(p).slice(0,4)])}
 /* Sichtbare Höhe: Stufen und Klettern werden kurz geglättet, damit Kamera und Figur nicht springen */
-function glatt(e,dt){const z=e.z||0;if(e.zv==null||Math.abs(z-e.zv)>2.5||!e.gr||e.air>0)e.zv=z;else e.zv+=(z-e.zv)*Math.min(1,dt*16)}
+function glatt(e,dt){const z=e.z||0;if(e.zv==null||Math.abs(z-e.zv)>2.5||!e.gr||e.air>0)e.zv=z;else e.zv+=(z-e.zv)*X.nach(16,dt);X.weich(e,dt)}
 /* Funken und Zahlen: Zahlen steigen in 3D nach oben */
 function funken3(dt){
-  const g=X.g;for(const f of g.fx){f.l-=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.97;f.a+=dt*6}}g.fx=g.fx.filter(f=>f.l>0);
+  const g=X.g,q=1-X.nach(1.8,dt);for(const f of g.fx){f.l-=dt;if(f.vx!=null){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=q;f.a+=dt*6}}g.fx=g.fx.filter(f=>f.l>0);
   for(const t of g.txt){if(t.z==null){t.y+=22;let b=null,d=70;for(const e of g.men){const q=Math.hypot(e.x-t.x,e.y-t.y);if(q<d&&!e.dead){d=q;b=e}}t.z=b?(b.zv??b.z??0)+R.hoehe(b)+.2:R.grund(t.x,t.y)+1.25}t.l-=dt;t.z+=dt*.7}g.txt=g.txt.filter(t=>t.l>0)}
 function update3(dt){
   const g=X.g,p=g.p;X.t=X.t+dt;g.red-=dt;g.shake=Math.max(0,g.shake-dt*1.5);K.hit-=dt;g.ohr=[-Math.sin(K.yaw),Math.cos(K.yaw)];
@@ -129,12 +129,13 @@ function update3(dt){
   else if(g.mode==='fall'){p.a=X.turn(p.a,K.yaw,dt*5);if(spring&&!p.fs){p.fs=1;X.sfx.jump()}spring=false;const gl=R.gleiten3(p,m,dt);p.air=clamp((p.z-R.grund(p.x,p.y))/R.FLUGZ*4.2,.01,4.2);if(gl){R.landen3(p);g.mode='run';p.grace=10;X.say('Such eine Truhe. Bäume geben Holz.',3200)}}
   else if(g.mode==='run'){
     R.takt3(p,dt);const o=p.down?null:R.retten3(p),hilf=!!o&&(ST.keys.has('KeyE')||!!g.halte);X.hilfe(o,hilf);
-    const ox=p.x,oy=p.y,b=R.walk3(p,hilf?0:m.x,hilf?0:m.y,p.down?X.KRIECH:p.crown?206:184,dt,spring&&!p.down&&!hilf),q=dt||1;spring=false;p.vx=(p.x-ox)/q;p.vy=(p.y-oy)/q;
+    if(hilf)m.x=m.y=0;const feuert=(fire||klick||feuerT)&&!!p.w[p.i]&&!hilf;g.zielt=K.zoom;
+    const ox=p.x,oy=p.y,b=R.walk3(p,...X.gang(p,m.x,m.y,X.eilig(m)&&!feuert,K.zoom,dt),dt,spring&&!p.down&&!hilf),q=dt||1;spring=false;p.vx=(p.x-ox)/q;p.vy=(p.y-oy)/q;if(g.mode!=='run')return; // zu tief gefallen
     p.grace-=dt;p.ruhe+=dt;p.chop=Math.max(0,p.chop-dt);if(p.crown&&p.ruhe>4&&p.sh<100&&!p.down)p.sh=Math.min(100,p.sh+8*dt);
     g.ch=(g.ch||0)-dt;if(b&&g.ch<=0&&X.hart(b)&&!p.down){g.ch=.4;X.hacken(p,b)}
     if(b&&b.t==='lava'&&(g.heiss=(g.heiss||0)-dt)<=0){g.heiss=.35;X.sfx.burn();if(!g.on)X.hurt(p,7,null);if(g.mode!=='run')return}
     glatt(p,dt);kamera3(dt);kam=true;if(ST.touch)hilfeZiel(dt);zielen();
-    if((fire||klick||feuerT)&&p.w[p.i]&&!hilf)R.shoot3(p);klick=false;
+    if(feuert)R.shoot3(p);klick=false;
     if(p.down)X.angebot(null);else{R.truhen3([p],dt);X.angebot(R.pickup3(p))}}
   else if(g.mode==='seh'){if(!g.on&&(!g.auge||g.auge.dead)){g.auge=X.fuehrer(g.teams[g.p.tm])||g.auge;X.zuschauen()}}
   else{g.end-=dt;if(g.end<=0){if(g.on)g.mode='seh';X.result();if(!g.on)return}}
@@ -154,8 +155,8 @@ function kamera3(dt){
   if(g.mode==='fly'&&g.plane){const P=g.plane;F=[P.x,R.FLUGZ*ST3+90,P.y];ab=760;sch=0}
   else if(g.mode==='fall'){F=[p.x,(p.zv??p.z)*ST3+(p.fs?36:70),p.y];ab=p.fs?330:300;sch=0}
   else if(g.mode==='seh'||g.mode==='end'){const e=X.auge()||p,z=e.zv??e.z??0;F=[e.x,(e.air>0&&e!==p?z:z)*ST3+90,e.y];ab=g.mode==='end'?320:230;sch=0}
-  else{const z=(p.zv??p.z)*ST3;F=[p.x,z+(p.down?44:93),p.y];ab=K.zoom?78:155;sch=K.zoom?30:38;if(p.grace>9.2&&K.pt<-.3)K.pt+=(-.22-K.pt)*Math.min(1,dt*4)} // nach der Landung wieder nach vorn schauen
-  K.fov+=((K.zoom&&g.mode==='run'?44:68)-K.fov)*Math.min(1,dt*12);
+  else{const z=(p.zv??p.z)*ST3;F=[p.x,z+(p.down?44:93-30*clamp(p.ho,0,1)-12*clamp(p.ho-1,0,1)),p.y];ab=K.zoom?78:155;sch=K.zoom?30:38;if(p.grace>9.2&&K.pt<-.3)K.pt+=(-.22-K.pt)*X.nach(4,dt)} // nach der Landung wieder nach vorn schauen
+  K.fov+=((K.zoom&&g.mode==='run'?44:68)-K.fov)*X.nach(12,dt);
   const d=dirv(K.yaw,K.pt),re=[-Math.sin(K.yaw),0,Math.cos(K.yaw)];
   /* Kamera hinter die Figur, aber nicht durch Wände und Hügel */
   let C=[F[0]-d[0]*ab+re[0]*sch,F[1]-d[1]*ab,F[2]-d[2]*ab+re[2]*sch];const L=Math.hypot(C[0]-F[0],C[1]-F[1],C[2]-F[2]),n=Math.ceil(L/10);
@@ -177,14 +178,14 @@ function hilfeZiel(dt){
   if(!best)return;const a=Math.atan2(best.y-p.y,best.x-p.x);K.yaw+=(((a-K.yaw)%TAU+TAU*1.5)%TAU-Math.PI)*Math.min(1,dt*3)}
 
 /* ---------- Bild ---------- */
-/* Wie eine Figur aussieht: Ort, Blick, Teile, Laufen, Größe. Bots in der Luft fliegen auf dem 2D-Weg, die Höhe kommt aus der Flugzeit. */
+/* Wie eine Figur aussieht: Ort, Blick, Teile, Laufen, Größe, Haltung. Bots in der Luft fliegen auf dem 2D-Weg, die Höhe kommt aus der Flugzeit. */
 function figurLage(e){
   const g=X.g;if(e===g.p&&g.mode==='fly')return null;let z=e.zv??e.z??0,b=0;
   const dx=e.x-K.cam[0],dz=e.y-K.cam[2],d2=dx*dx+dz*dz,fr=g.tg>1&&X.freund(e,g.p);if(d2>(fr?3e3:1500)**2&&e!==g.p)return null;
   if(e.air>0){if(e.ab!=null&&!e.ziel&&(e===g.p||e.z3))b|=e.fs?32:128;else{const u=clamp(1-e.air/(e.dauer||4),0,1);z=lerp(R.FLUGZ,R.grund(e.x,e.y),u*(2-u));b|=u>.5?32:128}}
-  else if(!e.gr&&(e.vz||0)>.5)b|=64;
+  else if(X.haltung(e)===4)b|=256;else if(!e.gr&&(e.vz||0)>.5)b|=64;
   if(e.down)b|=8;if(e.boss||e.crown)b|=1;if(e.npc&&!e.boss)b|=2;if(e.boss)b|=4;if(e.w&&e.w[e.i])b|=16;
-  const s=e.boss?1.9:e.wache?1.15:1;return[e.x,z*ST3,e.y,e.a,e.pt||0,b,e.mv&&e.gr!==false?e.walk*11:0,s]}
+  const s=e.boss?1.9:e.wache?1.15:1;return[e.x,z*ST3,e.y,e.a,e.pt||0,b,e.mv&&e.gr!==false?e.walk*11:0,s,e.ho]}
 function bild3(){
   const g=X.g,W=F3W.W;if(!g||!W||F3G.weg||!F3G.gl)return;
   const w=ST.w,h=ST.h,fov=K.fov*Math.PI/180,C=K.cam,d=K.dir,P=F3G.persp(fov,w/h,4,26000),V=F3G.blick(C,[C[0]+d[0],C[1]+d[1],C[2]+d[2]]),VP=F3G.mal(P,V);
@@ -322,8 +323,8 @@ G.down=function(x,y,e){
   if(e.pointerType==='touch'){if(g.big){X.gross(false);return}if(g.mode==='fly'&&x>ST.w*.42){springen();return}if(x<ST.w*.42&&!stick)stick={id:e.pointerId,ox:x,oy:y,x,y};else if(!look)look={id:e.pointerId,x,y,t:performance.now(),weg:0};return}
   if(!K.lock&&!K.frei){sperren();if(g.big)X.gross(false);return}
   if(g.big){X.gross(false);return}if(g.mode==='fly'){springen();return}if(g.mode==='seh'){X.weiter();return}
-  knoepfe(e);if(fire)klick=true};
-const knoepfe=e=>{fire=!!(e.buttons&1);K.zoom=!!(e.buttons&2)};
+  knoepfe(e)};
+const knoepfe=e=>{const f=!!(e.buttons&1);if(f&&!fire)klick=true;fire=f;K.zoom=!!(e.buttons&2)}; // kommt die zweite Taste dazu, meldet der Browser nur eine Bewegung
 G.move=function(x,y,e){
   if(!aktiv())return O.move.call(G,x,y,e);if(ST.mode!=='play')return;
   if(e.pointerType==='touch'){if(stick&&stick.id===e.pointerId){stick.x=x;stick.y=y}if(look&&look.id===e.pointerId){const dx=x-look.x,dy=y-look.y;look.x=x;look.y=y;look.weg+=Math.abs(dx)+Math.abs(dy);dreh(dx*.0062,dy*.0052)}return}
@@ -335,14 +336,14 @@ G.up=function(x,y,e){
 G.hold=function(a,on){if(a==='feuer'){feuerT=on;if(on)klick=true;return}return O.hold.call(G,a,on)};
 G.hudAct=function(a,el){
   if(!aktiv())return O.hudAct.call(G,a,el);const g=X.g;
-  if(a==='spring'){if(g.mode==='fly')springen();else spring=true;return}if(a==='jump'){springen();return}if(a==='build'){bauen3();return}
+  if(a==='spring'){if(g.mode==='fly')springen();else spring=true;return}if(a==='jump'){springen();return}if(a==='build'){bauen3();return}if(a==='ziel'){K.zoom=!K.zoom;return}
   return O.hudAct.call(G,a,el)};
 G.key=function(c){
   if(!aktiv())return O.key.call(G,c);const g=X.g;
   if(c==='KeyF'){FP.an=!FP.an;S.f3fps=FP.an;save();return}
   if(c==='Space'){if(g.mode==='fly')springen();else if(g.mode==='seh')X.weiter();else spring=true;return}
   if(c==='KeyQ'){bauen3();return}if(c==='KeyE'&&!R.retten3(g.p)){X.swap();return}if(c==='KeyR'&&g.mode==='run'){X.nachladen();return}
-  if(c==='KeyC'&&g.mode!=='end'){X.gross();return}const i=['Digit1','Digit2','Digit3'].indexOf(c);if(i>=0&&g.mode==='run')X.waffe(i)};
+  if(c==='KeyC'){X.ducken();return}const i=['Digit1','Digit2','Digit3'].indexOf(c);if(i>=0&&g.mode==='run')X.waffe(i)};
 G.wheel=function(d){return O.wheel.call(G,d)};
 /* Die Seite wechselt die Welt, ohne Fortnite aufzuräumen (nur leave wird gerufen): dann hier das Bild ausblenden und die Insel von der Grafikkarte nehmen */
 const weg3=()=>{if(D3||glc&&glc.style.display!=='none'){D3=false;zeige(false);F3W.leeren()}};
@@ -358,9 +359,9 @@ G.draw=function(c){if(!aktiv()){if(glc&&glc.style.display!=='none')zeige(false);
 G.resize=function(){still=0;O.resize.call(G);if(glc&&F3G.gl)groesse()}; // still: die neue Größe leert das Bild, auch in der Pause
 
 /* ---------- Online: eigene Warteräume (Spiel f3), die Nachrichten tragen Höhe und Neigung ---------- */
-function sende(e,s,sv){Netz.sag(['f',...ort3(e),Math.round(Netz.sicht()*1000),...s.flatMap((d,i)=>[Math.round(d*1000),Math.round((sv[i]||0)*1000)])])}
-function melden3(dt){const g=X.g;if(g.mode!=='run'&&g.mode!=='fall'||(g.mz=(g.mz||0)-dt)>0)return;g.mz=Math.max(0,g.mz+.05);
-  const m=['p',...ort3(g.p),(g.p.mv?1:0)|(g.p.fs?2:0)],s=m.join();if(s===g.ms&&++g.mt<10)return;g.ms=s;g.mt=0;Netz.sag(m)}
+function sende(e,s,sv){if(X.haltung(e)!==X.g.mh)melden3(0);Netz.sag(['f',...ort3(e),Math.round(Netz.sicht()*1000),...s.flatMap((d,i)=>[Math.round(d*1000),Math.round((sv[i]||0)*1000)])])}
+function melden3(dt){const g=X.g,h=X.haltung(g.p);if(g.mode!=='run'&&g.mode!=='fall'||(g.mz=(g.mz||0)-dt)>0&&h===g.mh)return;g.mz=Math.max(0,g.mz+.05);g.mh=h;
+  const m=['p',...ort3(g.p),(g.p.mv?1:0)|(g.p.fs?2:0)|h<<2],s=m.join();if(s===g.ms&&++g.mt<10)return;g.ms=s;g.mt=0;Netz.sag(m)}
 function andere3(dt){
   const g=X.g,T=Netz.sicht();
   for(const e of g.men){if(e===g.p||e.dead)continue;const l=e.sp;
@@ -371,15 +372,15 @@ function andere3(dt){
     if(e.down)e.hilfe=e.gehilft?Math.min(1,e.hilfe+dt/X.HILFE):Math.max(0,e.hilfe-dt*.6);
     if(e.air>0){e.air=Math.max(.01,e.air-dt);continue}
     const bo=R.boden(e.x,e.y,e.z);e.gr=e.z<=bo+.06;e.vz=e.gr?0:(e.z-(e.zl??e.z))/Math.max(dt,1e-3);e.zl=e.z;e.wet=e.gr&&X.wet(e.x,e.y)&&e.z<X.H(e.x,e.y)-.1;
-    if(e.mv=e.lauf)e.walk+=dt;if(e.gr&&(e.sd+=Math.hypot(e.x-x,e.y-y))>(e.boss?60:46)){e.sd=0;X.sfx.step(e)}}}
+    e.mv=e.lauf;if(e.gr)X.tritt(e,Math.hypot(e.x-x,e.y-y))}}
 const post3={...X.post,
   t(T,ps,ich){
-    const g=X.g;for(const[id,x,y,z,a,pt,st,...r]of ps){const e=X.wer(id);if(!e||e===g.p||e.dead)continue;Netz.spur(e,[T,x,y,a/1000,z/100,pt/1000]);e.z3=1;e.lauf=!!(st&1);if(st&2)e.hit=.1;e.crown=!!(st&4);if(e.boss)e.q.on=!!(st&8);
+    const g=X.g;for(const[id,x,y,z,a,pt,st,...r]of ps){const e=X.wer(id);if(!e||e===g.p||e.dead)continue;Netz.spur(e,[T,x,y,a/1000,z/100,pt/1000]);e.z3=1;e.lauf=!!(st&1);X.stellt(e,st>>8&7);if(st&2)e.hit=.1;e.crown=!!(st&4);if(e.boss)e.q.on=!!(st&8);
       if(!e.down&&st&32)e.hilfe=0;e.down=!!(st&32);e.gehilft=!!(st&64);if(st&16){e.air=r.shift()/100;e.dauer=r.shift()/100;e.fs=st&128?1:0;e.ab=0}else if(e.air>0){e.air=0;e.fs=0;X.ring(e.x,e.y,60)}
       if(r.length){[e.hp,e.sh]=r;e.i=0;e.w=[r[2]<0?null:{k:X.WK[Math.floor(r[2]/10)],r:r[2]%10,m:1},null,null]}}
     if(ich){[g.p.hp,g.p.sh,g.p.wood]=ich;const f=ich[3]|0,p=g.p;if(!p.down&&f&1)p.hilfe=0;p.down=!!(f&1);p.gehilft=!!(f&2)}},
   f(id,x,y,z,a,pt,k,r,...q){const e=X.wer(id);if(!e)return;if(e.wait){e.x=x;e.y=y;e.z=e.zv=z/100-R.mund(e)}e.a=a/1000;e.pt=pt/1000;const s=[],sv=[];for(let i=0;i+1<q.length;i+=2){s.push(q[i]/1000);sv.push(q[i+1]/1000)}R.salve3(e,x,y,z/100,X.WK[k],r,s,sv,e.mensch?1:.4)},
-  zurueck(x,y,z){const p=X.g.p;p.x=x;p.y=y;p.z=p.zv=z/100;p.vz=0},
+  zurueck(x,y,z){const p=X.g.p;p.x=x;p.y=y;p.z=p.zv=z/100;p.vz=0;p.kl=null},
   ab(x,y){const g=X.g;if(g.mode==='fly'){R.ab3(g.p,x,y);g.p.zv=g.p.z;g.p.a=K.yaw;g.mode='fall';$('fnGo').hidden=true;X.gross(false)}},
   kranz(a){const g=X.g;if(g.boss)R.kranz3(g.boss,a/1000)}};
 function los3(){

@@ -62,7 +62,7 @@ function inputs(){
     if(ST.mode==='pick'&&ST.g.pickKey&&ST.g.pickKey(e.code)){e.preventDefault();return}
     if(e.code==='Escape'||e.code==='KeyP'){if(ST.mode==='play'){e.preventDefault();pause()}else if(ST.mode==='pause'){e.preventDefault();resume()}return}
     if(ST.mode!=='play')return;
-    if(/^(Arrow|Space|Key[WASDQERFC]|Digit|Tab)/.test(e.code)&&e.code!=='Tab'){e.preventDefault();if(!e.repeat){ST.keys.add(e.code);ST.g.key(e.code)}}});
+    if(/^(Arrow|Space|Shift|Key[WASDQERFC]|Digit|Tab)/.test(e.code)&&e.code!=='Tab'){e.preventDefault();if(!e.repeat){ST.keys.add(e.code);ST.g.key(e.code)}}});
   addEventListener('keyup',e=>{ST.keys.delete(e.code);if(ST.mode==='play'&&ST.g.keyup)ST.g.keyup(e.code)});
   addEventListener('pointerdown',e=>ST.touch=e.pointerType==='touch',true);
   addEventListener('blur',()=>{ST.keys.clear();pause()});addEventListener('pagehide',()=>{if(ST.g.quit)ST.g.quit();if(ST.g.leave)ST.g.leave()});

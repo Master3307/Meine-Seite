@@ -1,7 +1,7 @@
 'use strict';
 /* Online spielen: Verbindung zum Spielserver auf Justus' PC. Ist der aus, geht alles andere wie gewohnt weiter. */
 const Netz=(()=>{
-const ADR='https://justus-api.master3307.org',V=2;
+const ADR='https://justus-api.master3307.org',V=3;
 const lokal=/^(127\.0\.0\.1|localhost)$/.test(location.hostname),adr=lokal&&new URLSearchParams(location.search).get('server')||ADR; // zum Testen: ?server=http://127.0.0.1:8787
 const sauber=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

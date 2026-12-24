@@ -166,9 +166,9 @@ function szene(g,K){
   /* Figuren mit Gleiter, das Flugzeug */
   const F=satz('figur',Mo.figur,0,false,true),RAR=x.RAR;
   /* g.men: dazu gehören auch der König und seine Wachen */
-  for(const e of g.men){if(e.dead||e.wait)continue;const v=K.fig(e);if(!v)continue;const[px,py,pz,a,pt,bits,ph,s]=v,o=F.n*24;
+  for(const e of g.men){if(e.dead||e.wait)continue;const v=K.fig(e);if(!v)continue;const[px,py,pz,a,pt,bits,ph,s,ho]=v,o=F.n*24;
     if(o+24>F.d.length){const q=new Float32Array(F.d.length*2);q.set(F.d);F.d=q}const D=F.d,c=e.c||['#ffffff','#888888','#444444'],W0=e.w&&e.w[e.i],p=F3M.farbe(c[0]),d=F3M.farbe(c[1]),hr=F3M.farbe(c[2]),rr=F3M.farbe(W0?RAR[W0.r]:'#9fb0c3');
-    D.set([px,py,pz,a,s,s,s,0,p[0],p[1],p[2],e.hit>0?.75:0,d[0],d[1],d[2],bits,hr[0],hr[1],hr[2],pt,rr[0],rr[1],rr[2],ph],o);F.n++;
+    D.set([px,py,pz,a,s,s,s,ho||0,p[0],p[1],p[2],e.hit>0?.75:0,d[0],d[1],d[2],bits,hr[0],hr[1],hr[2],pt,rr[0],rr[1],rr[2],ph],o);F.n++;
     if(bits&32)put(satz('gleiter',Mo.gleiter),px,py,pz,a,s,s,s,0);
     if(e.boss&&g.boss&&g.boss.q&&g.boss.q.on)L.push([px,py+80,pz,320,2.4,.5,3.2])}
   if(g.plane&&g.mode!=='end'){const P=g.plane;put(satz('flugzeug',Mo.flugzeug),P.x,rg.FLUGZ*ST+60,P.y,P.a,1,1,1,0)}
@@ -179,6 +179,7 @@ function szene(g,K){
     if(f.k==='muz'){const z=((f.z!=null?f.z:x.H(f.x,f.y)+.7))*ST;tafel(K,f.x,z,f.y,26*u+10,[4*u,3.2*u,1.6*u],0,0);L.push([f.x,z,f.y,190,4.5*u,3.4*u,1.6*u])}
     else if(f.k==='ring'){const z=x.H(f.x,f.y)*ST+2,r=f.s*(1-u)+10;liegend(f.x,z,f.y,r+8,hx(f.c||'#ffffff',1.6*u),0,1)}
     else if(f.k==='conf'){const z=x.H(f.x,f.y)*ST+6+40*u*u;tafel(K,f.x,z,f.y,4,hx(f.c||'#ffffff',1.1),Math.min(1,u*2),4)}
+    else if(f.k==='staub'){const z=x.H(f.x,f.y)*ST+6+16*(1-u);tafel(K,f.x,z,f.y,f.s*(3-u),hx(f.c,.7),u*.35,0)}
     else if(f.k==='blitz'){const z=x.H(f.x,f.y)*ST;strahl(K,f.x,z,f.y,900,46,[2.6*u,1.4*u,5*u],0,f.s||0);liegend(f.x,z+3,f.y,90,[1.5*u,.8*u,3*u],0,0);L.push([f.x,z+120,f.y,520,3*u,1.6*u,5*u])}}
   for(const z of g.zone){const u=clamp(1-z.l/z.m,0,1),h=x.H(z.x,z.y)*ST+3,col=z.k==='blitz'?hx('#8d3dff',1.4):hx('#ff2d4d',1.4);liegend(z.x,h,z.y,z.r,col,.8,2,u)}
   /* Lichter: die nächsten zuerst */

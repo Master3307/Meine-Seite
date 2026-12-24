@@ -2,7 +2,7 @@
 /* Räume des Spielservers: Wer ist da, was darf er, was erfahren die anderen? Läuft in server.swift.
    Nachrichten sind JSON-Listen, vorn steht die Art. Alles, was von außen kommt, wird hier geprüft. */
 const dienst=(()=>{
-const V=2,leute=new Map(),UNFUG=new Error('Unfug'),C=100; // C: Orte reisen als ganze Zahlen, 100 = ein Feld
+const V=3,leute=new Map(),UNFUG=new Error('Unfug'),C=100; // C: Orte reisen als ganze Zahlen, 100 = ein Feld
 const uhr=()=>wirt.zeit()/1000,rund=T=>Math.round(T*1000)/1000;
 const sag=(p,...m)=>wirt.sende(p.nr,JSON.stringify(m)),alle=(ps,m,ausser)=>{const s=JSON.stringify(m);for(const p of ps)if(p!==ausser)wirt.sende(p.nr,s)};
 const ganz=(v,a,b)=>{if(!Number.isInteger(v)||v<a||v>b)throw UNFUG;return v};
@@ -12,7 +12,7 @@ const eigen=(n,ps)=>{const da=new Set([...ps].map(p=>p.name.toLowerCase()));let 
 /* Vorrat: erlaubt kurze Schübe, aber auf Dauer nur eine feste Menge pro Sekunde */
 /* Ergebnisse für angemeldete Spieler: der Server zählt selbst, konten.js trägt ein */
 const zaehle=(p,s,r)=>{if(p&&p.konto&&typeof konten!=='undefined')konten.online(p.konto.id,s,r)};
-const vorrat=(max,proS)=>({v:max,t:uhr(),nimm(n=1){const j=uhr();this.v=Math.min(max,this.v+(j-this.t)*proS);this.t=j;if(this.v<n)return false;this.v-=n;return true}});
+const vorrat=(max,proS)=>({v:max,t:uhr(),r:proS,nimm(n=1){const j=uhr();this.v=Math.min(max,this.v+(j-this.t)*this.r);this.t=j;if(this.v<n)return false;this.v-=n;return true}});
 
 /* ---------- Minecraft: zwei gemeinsame, endlose Welten. Sie bleiben auch nach einem Neustart erhalten. ---------- */
 /* Die Landschaft rechnet jeder Browser aus der Saat. Hier liegt nur, was daran geändert wurde, und davon bekommt jeder die Stücke um sich herum. */
@@ -158,6 +158,12 @@ function insel(leute_,lv,M,leer,d3){
     stoss(e,x,y){e.wer.weg.v+=130;e.wer.tst=uhr();an(e,'stoss',G(x),G(y))}};
   const funk=(art,...m)=>melde[art](...m),hinein=()=>{F.g=g;F.funk=funk;if(d3)F3.g=g};
   const ab=e=>{const P=g.plane;e.wait=false;e.a=P.a;e.wer.flug=vorrat(260,660);if(d3){F3.ab3(e,P.x,P.y);e.dauer=F3.LUFTMAX;e.wer.tAb=uhr()}else{e.x=P.x;e.y=P.y;e.air=e.dauer=4.2}};
+  /* Haltung übernehmen (0 aufrecht, 1 Sprint, 2 geduckt, 3 rutscht, 4 zieht sich hoch) und damit das Höchsttempo: das aus der Tabelle und ein Zehntel dazu. Was ungleichmäßig ankommt, gleicht der Vorrat aus.
+     Ohne Ausdauer gibt es keinen Sprint, gerutscht wird nur aus dem Sprint heraus und nicht endlos. Die Ausdauer zählt der Server selbst (takt) */
+  const B=F.GANG,TEMPO=[B.lauf,B.sprint,B.duck,B.rutsch,B.lauf],RMAX=3,stelle=(p,e,h)=>{const T=uhr();
+    if(e.puste<=-1)p.matt=true;else if(e.puste>=0)p.matt=false; // eine Sekunde Spielraum für Verzögerungen, danach erst wieder ab null
+    if(e.down||e.air>0||h===1&&p.matt)h=0;if(h===3){if(e.hal===1)p.tr0=T;else if(e.hal!==3||T-p.tr0>RMAX)h=2}
+    p.weg.nimm(0);p.weg.r=TEMPO[h]*(e.crown?B.krone:1)*1.1;e.hal=h};
   /* Neue Stelle annehmen, wenn sie zu Fuß oder am Schirm erreichbar ist und nicht in einer Wand liegt */
   const gehe=(p,e,x,y,a)=>{
     ganz(x,-6000,6000);ganz(y,-6000,6000);ganz(a,0,6284);const d=Math.hypot(x-e.x,y-e.y),luft=e.air>0,T=uhr(),z={x,y};e.a=a/1000;if(!luft)F.shove(z);
@@ -167,8 +173,10 @@ function insel(leute_,lv,M,leer,d3){
      Am Schirm geht es nur abwärts, und mindestens so schnell wie mit offenem Schirm. Wer unten ankommt, ist gelandet. */
   /* Flugbahn: so hoch über dem Absprung kann man t Sekunden später höchstens sein, danach geht es abwärts bis zum höchsten Falltempo */
   const SPRUNG=F3.JV**2/2/F3.GRAV,bogen=t=>{const u=Math.min(t,(F3.JV+F3.FALL)/F3.GRAV);return t<F3.JV/F3.GRAV?SPRUNG:F3.JV*u-F3.GRAV/2*u*u-F3.FALL*(t-u)};
-  /* Letzter Halt: Höhe zb, Zeit tb, Flugzeit seitdem tl. tr: davon auf einem Dach zur Kante gerutscht */
-  const halt=(p,z,T)=>{p.zb=z;p.tb=T;p.tl=p.tr=0};
+  /* Letzter Halt: Höhe zb, Zeit tb, Flugzeit seitdem tl. tr: davon auf einem Dach zur Kante gerutscht. zh ist der höchste Punkt seitdem, zk die Höhe, in der sie nach einer Kante griff, tk die Zeit daran */
+  const halt=(p,z,T)=>{p.zb=p.zh=z;p.tb=T;p.tl=p.tr=p.tk=0;p.zk=null};
+  /* Ist in Reichweite eine Kante, an der man sich in Höhe h noch hochzieht? */
+  const KANTE=[...Array(8)].map((_,i)=>[Math.cos(i*TAU/8)*20,Math.sin(i*TAU/8)*20]),kante=(p,x,y,h)=>KANTE.some(([u,v])=>{const o=F3.oben(x+u,y+v);return o>h-.08&&o<p.zk+F3.KLETTER+.35});
   /* Höchster Boden auf dem Weg zum neuen Ort (oder etwas zum Draufstehen), höchstens so hoch wie die Füße. Auch dicht daneben: die Orte sind gerundet, und der Weg war nicht genau gerade */
   const DANEBEN=[[0,0],[-2,-2],[2,-2],[-2,2],[2,2]],stufe=(e,x,y,h)=>{const n=Math.max(1,Math.ceil(Math.hypot(x-e.x,y-e.y)/4)),m=Math.max(e.z,h)+.05;let s=-9;
     for(let i=0;i<=n;i++){const u=e.x+(x-e.x)*i/n,v=e.y+(y-e.y)*i/n;for(const[c,d]of DANEBEN){const b=F3.boden(u+c,v+d,m-F3.STEP);if(b>s&&b<=m)s=b}const o=F3.oben(u,v,F3.RS+3);if(o>s&&o<=m)s=o}return s};
@@ -184,6 +192,7 @@ function insel(leute_,lv,M,leer,d3){
       if(F3.drin3(q,u,v,17).some(o=>!schon.includes(o)))return false}return true}; // schon: hat jemand genau auf die Figur gebaut, darf sie aus dieser Wand heraus, auf welcher Seite auch immer. Nur aus Wänden: im Haus kommt niemand einen Schritt weit
   const TIEF=-1.5; // so tief liegt kein Boden auf der Insel (gemessen: -1 in Senken)
   const gehe3=(p,e,x,y,z,a,pt)=>{
+    let sturz=0;const landet=(z,T)=>{sturz=Math.max(sturz,F.fallSchaden(p.zh-z));halt(p,z,T)};
     ganz(x,-6000,6000);ganz(y,-6000,6000);ganz(z,-500,2600);ganz(a,0,6284);if(pt!=null)e.pt=ganz(pt,-1400,1400)/1000;
     const d=Math.hypot(x-e.x,y-e.y),luft=e.air>0,T=uhr();e.a=a/1000;
     /* Nach einer Korrektur zu Fuß kommen bei langsamer Leitung noch Orte an, die der Browser vorher abgeschickt hat. Sie zählen nicht, sonst liefe die Figur weiter, während der Browser zurückspringt, und die nächste Korrektur wäre fällig */
@@ -210,27 +219,28 @@ function insel(leute_,lv,M,leer,d3){
       const steht=auf(.08);
       if(!steht){ // in der Luft
         const lu=Math.max(0,T-(p.pT||T)),s=stufe(e,x,y,h);
-        if(Math.max(0,e.z-s)+Math.max(0,h-s)<=7*clamp(lu,.05,.12)+.15)halt(p,s,T); // zwischen zwei Meldungen aufgesetzt und gleich wieder abgesprungen
+        if(Math.max(0,e.z-s)+Math.max(0,h-s)<=7*clamp(lu,.05,.12)+.15)landet(s,T); // zwischen zwei Meldungen aufgesetzt und gleich wieder abgesprungen
         else if(p.tr<.3&&rutscht(x,y,h))p.tr+=lu;
         else p.tl+=lu>.12&&p.luecke.nimm(lu-.12)?.12:lu; // stockt das Netz, ist das keine Flugzeit. Das gilt aber nur ab und zu
-        const hoch=p.zb+bogen(p.tl-.2)+.02;if(h>hoch){if(h>hoch+.25)neu=true;h=Math.max(b,hoch)}} // knapp darüber: still kappen
+        if(e.hal===4){if(p.zk==null)p.zk=e.z;p.tk+=lu;if(p.tk<B.klettern*F3.KLETTER+.5&&kante(p,x,y,h)){p.zb=Math.max(p.zb,h);p.tl=0}} // lässt sie los, fällt sie von hier aus
+        const hoch=p.zb+bogen(p.tl-.2-B.nachsicht)+.02;p.zh=Math.max(p.zh,Math.min(h,hoch));if(h>hoch){if(h>hoch+.25)neu=true;h=Math.max(b,hoch)}} // knapp darüber: still kappen
       if(!frei3(e,x,y,h))return nein();
-      if(steht)halt(p,h,T);if(F3.tief3({z:h},x,y)<=2)p.frei={x,y,z:h}}
+      if(steht)landet(h,T);if(F3.tief3({z:h},x,y)<=2)p.frei={x,y,z:h}}
     const dt=Math.max(.03,T-(p.pT||0));p.pT=T;if(dt<.5){e.vx=(x-e.x)/dt;e.vy=(y-e.y)/dt}e.x=x;e.y=y;e.z=h;if(!luft){e.gr=auf(.08);e.wet=e.gr&&F.wet(x,y)&&h<F.H(x,y)-.1}
-    if(neu)zurueck();return true};
+    if(neu)zurueck();if(sturz)F.hurt(e,sturz,null);return true};
   const tut3={ // in 3D: Orte mit Höhe und Neigung
-    p(p,e,x,y,z,a,pt,mv){ganz(mv,0,3);if(e.air>0)e.fs=mv&2?1:0;gehe3(p,e,x,y,z,a,pt);e.mv=!!(mv&1)},
+    p(p,e,x,y,z,a,pt,mv){ganz(mv,0,19);if(e.air>0)e.fs=mv&2?1:0;stelle(p,e,mv>>2);gehe3(p,e,x,y,z,a,pt);e.mv=!!(mv&1)},
     f(p,e,x,y,z,a,pt,T,...q){
       const w=e.w[e.i],K=w&&F.WP[w.k];if(!K||e.air>0||e.down)return;if(q.length>16)throw UNFUG;for(const v of q)ganz(v,-2000,2000);ganz(T,0,1e15);
-      const m=Math.ceil(K.spr*1000),s=[],sv=[];if(!gehe3(p,e,x,y,z,a,pt)||q.length!==2*(K.p||1)||q.some(v=>v<-m||v>m)){waffen(e,e.rel||0);return} // abgelehnt, oder der Schuss kam noch mit der alten Waffe: der Browser bekommt den echten Stand
-      for(let i=0;i<q.length;i+=2){s.push(q[i]/1000);sv.push(q[i+1]/1000)}
+      const m=Math.ceil(K.spr*1000),s=[],sv=[];if(!gehe3(p,e,x,y,z,a,pt)||F.voll(e)||q.length!==2*(K.p||1)||q.some(v=>v<-m||v>m)){waffen(e,e.rel||0);return} // abgelehnt, oder der Schuss kam noch mit der alten Waffe: der Browser bekommt den echten Stand
+      if(e.dead||e.down)return;for(let i=0;i<q.length;i+=2){s.push(q[i]/1000);sv.push(q[i+1]/1000)}
       if(e.rel>0&&e.rel<.16){e.rel=0;w.m=K.mag}if(e.rel>0||w.m<=0||e.cd>.09){waffen(e,e.rel);return}const vor=e.cd;F3.feuer3(e,s,sv,clamp(uhr()-T/1000,0,.35));e.cd+=clamp(vor,-.06,.09)},
     w(p,e,x,y,z,a){if(e.air>0||e.down)return;if(gehe3(p,e,x,y,z,a,null))F.wall(e)},
     h(p,e,id){const b=g.I.ob.find(o=>o.id===ganz(id,0,1e9));if(b&&!(e.air>0)&&!e.down&&F.hart(b)&&F.hitBox(b,e.x,e.y,40)&&Math.abs(e.z-F3.mass(b).u)<1.6&&p.axt.nimm())F.hacken(e,b)}};
   const tut={ // was die Spieler melden
-    p(p,e,x,y,a,mv){gehe(p,e,x,y,a);e.mv=!!mv},
+    p(p,e,x,y,a,mv){ganz(mv,0,19);stelle(p,e,mv>>2);gehe(p,e,x,y,a);e.mv=!!(mv&1)},
     f(p,e,x,y,a,T,...s){
-      const w=e.w[e.i],K=w&&F.WP[w.k];if(!K||e.air>0||e.down)return;gehe(p,e,x,y,a);if(s.length!==(K.p||1))throw UNFUG;const m=Math.ceil(K.spr*1000);s=s.map(d=>ganz(d,-m,m)/1000);ganz(T,0,1e15);
+      const w=e.w[e.i],K=w&&F.WP[w.k];if(!K||e.air>0||e.down)return;gehe(p,e,x,y,a);if(s.length!==(K.p||1))throw UNFUG;const m=Math.ceil(K.spr*1000);s=s.map(d=>ganz(d,-m,m)/1000);ganz(T,0,1e15);if(F.voll(e)){waffen(e,e.rel||0);return}
       if(e.rel>0&&e.rel<.16){e.rel=0;w.m=K.mag}if(e.rel>0||w.m<=0||e.cd>.09){waffen(e,e.rel);return}const vor=e.cd;F.feuer(e,s,clamp(uhr()-T/1000,0,.35));e.cd+=clamp(vor,-.06,.09)},
     r(p,e){F.lade(e)},i(p,e,i){e.i=e.iv=ganz(i,0,2);e.rel=0},
     e(p,e){const o=e.offer;if(o&&!o.gone&&g.I.items.includes(o)&&dist(o,e)<60){F.tausch(e,o);waffen(e)}},
@@ -245,13 +255,13 @@ function insel(leute_,lv,M,leer,d3){
       if(art==='j'){if(e.wait&&g.plane&&F.inside(g.plane.x,g.plane.y,1.12))ab(e);return}const T_=d3&&Object.hasOwn(tut3,art)?tut3:tut;if(!Object.hasOwn(T_,art))throw UNFUG;if(!e.dead&&!e.wait&&!aus)T_[art](p,e,...m)},
     raus(p){ps.delete(p);const e=p.e;if(e&&!e.dead&&!aus){hinein();e.weg=1;e.wait=false;F.out(e,e.down?e.kn:null)}if(!ps.size)runden.delete(r);WR[M].plan()},
     takt(dt,T){
-      if(aus)return;hinein();if(d3)F3.schritt3(dt,T);else F.schritt(dt,T);if(aus)return;
+      if(aus)return;hinein();for(const{e}of ps)F.kraft(e,F.haltung(e)%2?dt:dt*1.15);if(d3)F3.schritt3(dt,T);else F.schritt(dt,T);if(aus)return; // etwas schnellere Erholung gleicht Verzögerungen aus
       const P=g.plane,drin=!!P&&F.inside(P.x,P.y,.94);if(war&&!drin)for(const p of ps)if(p.e.wait&&!p.e.dead){if(!g.plane)g.plane={x:0,y:0,a:0};ab(p.e);sag(p,'ab',G(p.e.x),G(p.e.y))}war=drin; // wer schläft, springt am Ende der Insel
       if(++schritte%120===0)melde.st();if(schritte%2)return;
       for(const p of ps){
-        const o=blick(p),oben=p.e.wait||p.e.air>0,l=[],SI=d3?SICHT3:SICHT;if(!o)continue;if(T-(p.pT||0)>.7){const q=p.e;q.mv=false;q.vx=q.vy=0;if(d3&&!q.wait&&!q.dead&&!(q.air>0)){const b=F3.boden(q.x,q.y,q.z);if(q.z>b+.05){q.z=Math.max(b,q.z-.5);if(F3.tief3(q,q.x,q.y)>2)F3.platz3(q,q.x,q.y);q.gr=q.z===F3.boden(q.x,q.y,q.z);halt(p,b,T)}}} // wer in der Luft verstummt, sinkt zu Boden, von einem Dach aus daneben
+        const o=blick(p),oben=p.e.wait||p.e.air>0,l=[],SI=d3?SICHT3:SICHT;if(!o)continue;if(T-(p.pT||0)>.7){const q=p.e;q.mv=false;q.hal=0;q.vx=q.vy=0;if(d3&&!q.wait&&!q.dead&&!(q.air>0)){const b=F3.boden(q.x,q.y,q.z);if(q.z>b+.05){q.z=Math.max(b,q.z-.5);if(F3.tief3(q,q.x,q.y)>2)F3.platz3(q,q.x,q.y);q.gr=q.z===F3.boden(q.x,q.y,q.z);const s=F.fallSchaden(p.zh-b);halt(p,b,T);if(s)F.hurt(q,s,null)}}} // wer in der Luft verstummt, sinkt zu Boden, von einem Dach aus daneben. Fallschaden gibt es trotzdem
         for(const e of g.men){if(e===p.e||e.dead||e.wait)continue;const luft=e.air>0,fr=e.tm===p.e.tm;if(!fr&&(!(oben&&luft)&&Math.abs(e.x-o.x)+Math.abs(e.y-o.y)>SI*1.5||!luft&&dist(e,o)>SI))continue; // das eigene Team sieht man immer
-          const w=e.w[e.i],st=(e.mv?1:0)|(e.hit>0?2:0)|(e.crown?4:0)|(e.boss&&e.q.on?8:0)|(luft?16:0)|(e.down?32:0)|(e.down&&e.halt>0?64:0);let z;
+          const w=e.w[e.i],st=(e.mv?1:0)|(e.hit>0?2:0)|(e.crown?4:0)|(e.boss&&e.q.on?8:0)|(luft?16:0)|(e.down?32:0)|(e.down&&e.halt>0?64:0)|F.haltung(e)<<8;let z;
           if(d3){const u=luft?clamp(1-e.air/(e.dauer||4.2),0,1):0,h=luft&&!e.mensch?lerp(F3.FLUGZ,F3.grund(e.x,e.y),u*(2-u)):e.z||0; // Computer fliegen wie in 2D, die Höhe kommt aus der Flugzeit
             z=[e.id,G(e.x),G(e.y),G(h*100),W(e.a),G(clamp(e.pt||0,-1.4,1.4)*1000),st|(luft&&(e.mensch?e.fs:u>.5)?128:0)]}
           else z=[e.id,G(e.x),G(e.y),W(e.a),st];const s=[Math.max(0,Math.ceil(e.hp)),Math.ceil(e.sh),w?art(w.k)*10+w.r:-1];if(luft)z.push(G(e.air*100),G((e.dauer||4.2)*100));
@@ -259,7 +269,7 @@ function insel(leute_,lv,M,leer,d3){
         const ich=[hp(p.e.hp),hp(p.e.sh),p.e.wood,(p.e.down?1:0)|(p.e.down&&p.e.halt>0?2:0)];if(p.e.dead||p.ich===ich.join())sag(p,'t',rund(T),l);else{p.ich=ich.join();sag(p,'t',rund(T),l,ich)}}},
     pflege(){if(aus&&uhr()-aus>900)for(const p of[...ps])wirt.trenne(p.nr,4001)},sichern(){}}; // wer so lange auf das Ergebnis schaut, ist weg
   const liste=g.all.map(e=>[e.n,e.f,e.mensch?1:0,e.tm]),daten={saat,quer,lv,a,q,tg:M,T0:rund(uhr()+1.5),leute:liste,hp:g.boss.hpM,st:kr()};
-  for(const p of ps){Object.assign(p,{ort:r,auge:null,sah:new Map(),ich:'',pT:0,korr:0,frei:null,weg:vorrat(130,280),kriech:vorrat(60,110),flug:vorrat(260,660),axt:vorrat(2,2.8),luecke:vorrat(1.2,.1)});sag(p,'start',{...daten,ich:p.e.id})}
+  for(const p of ps){Object.assign(p,{ort:r,auge:null,sah:new Map(),ich:'',pT:0,korr:0,frei:null,weg:vorrat(230,200),kriech:vorrat(60,110),flug:vorrat(260,660),axt:vorrat(2,2.8),luecke:vorrat(1.2,.1)});sag(p,'start',{...daten,ich:p.e.id})}
   wirt.log(`Fortnite-${d3?'3D-':''}Runde (${F.TEAM[M-1]}) mit ${ps.size} ${ps.size===1?'Spieler':'Spielern'}, Insel in ${G((uhr()-t0)*1000)} ms`);return r}
 
 /* ---------- Battlefront: Halle, Trupps und gemeinsame Stellungen ----------

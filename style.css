@@ -139,6 +139,8 @@ kbd{font:inherit;font-size:.86em;padding:1px 7px;border:1px solid currentColor;w
 /* Fortnite-Anzeige */
 [data-w=fn] #hud{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:18px}
 .bars{display:grid;gap:5px;width:clamp(136px,24vw,270px)}.bars div{position:relative;height:24px;background:#0a1d57cc;transform:skewX(-11deg);box-shadow:0 0 0 2px #0a1d57}.bars i{position:absolute;inset:0;width:var(--v,0)}.sh i{background:linear-gradient(#6fe0ff,#18a8f5)}.hp i{background:linear-gradient(#a4f25f,#45c728)}.bars b{position:absolute;right:8px;top:2px;font-size:21px;transform:skewX(11deg);text-shadow:0 2px 0 #0a1d57}
+/* Ausdauer: nur zu sehen, wenn sie nicht voll ist, erschöpft wird sie rot */
+.bars .ad{height:9px}.ad i{background:linear-gradient(#fff3a0,#ffc021)}.ad.matt i{background:#ff4d8d}.ad.weg{visibility:hidden}
 /* Mitspieler oben links, am Boden rot, raus grau */
 .team{display:grid;gap:4px;margin-top:8px;width:clamp(120px,18vw,200px)}.team:empty{display:none}.team div{display:grid;gap:2px;background:#0a1d57b8;padding:4px 8px 5px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 .team b{font-size:14px;font-weight:700;color:#7dffc0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.team i{position:relative;height:7px;background:#0a1d57;display:block}
@@ -347,4 +349,9 @@ footer.band{padding-block:26px;font-size:.88em;color:var(--dim)}
 .f3k{position:absolute;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffffd9;color:#0a1d57;box-shadow:0 3px 0 #0a1d57;touch-action:none;-webkit-user-select:none;user-select:none}
 .f3k svg{width:58%;height:58%;fill:currentColor}.f3k:active{background:#ffe500}
 .f3feuer{right:22px;bottom:150px;width:88px;height:88px}.f3spring{right:40px;bottom:256px;width:64px;height:64px}
+.fnk{width:54px;height:54px}.fnk svg{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fnk[aria-pressed=true]{background:#ffe500}
+#fnKd{bottom:150px}#fnKz{bottom:213px}.fnk{right:22px}#fnKe{right:85px;bottom:182px}#stage.d3 .fnk{right:124px}#stage.d3 #fnKe{bottom:276px} /* in 3D steht am Rand schon der Feuer-Knopf */
+@media(max-width:620px){#stage.d3 #fnKe{right:45px;bottom:330px}}
+/* Handy quer im Vollbild: rechts ist die Karte im Weg, also stehen alle Knöpfe links daneben */
+@media(max-height:480px){#stage:fullscreen :is(.f3feuer,.f3spring){right:160px;bottom:106px}#stage:fullscreen .f3spring{right:172px;bottom:204px}#stage:fullscreen .fnk{right:172px;bottom:106px}#stage.d3:fullscreen .fnk{right:262px}#stage:fullscreen #fnKz{bottom:168px}#stage:fullscreen #fnKe{right:235px;bottom:137px}#stage.d3:fullscreen #fnKe{right:262px;bottom:230px}}
 #hud.seh .f3k,[data-w=fn] #hud:has(#fnGo:not([hidden])) .f3k{visibility:hidden}

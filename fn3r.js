@@ -4,13 +4,13 @@
    Läuft im Browser und auf dem Server. Darum beim Laden kein Bild und kein Ton.
    z ist wie in 2D die Höhe der Füße in Stufen, vz die Geschwindigkeit nach oben in Stufen je Sekunde. Eine Stufe ist im Bild STUFE Einheiten hoch. */
 GAMES.fn3=(()=>{
-const X=GAMES.fn.innen,{WP,LV,KRIECH}=X;
-const STUFE=64,GRAV=18,JV=5.37,FALL=14,STEP=.3,KLETTER=3.2,KT=.38,KTL=.12,KOPF=.78,KOPFX=1.5,RS=8; // RS: so weit darf die Mitte neben etwas sein, auf dem man steht
+const X=GAMES.fn.innen,{WP,LV,KRIECH,GANG}=X;
+const STUFE=64,GRAV=18,JV=5.37,FALL=14,STEP=.3,KLETTER=3.2,KOPF=.78,KOPFX=1.5,RS=8; // RS: so weit darf die Mitte neben etwas sein, auf dem man steht
 const FLUGZ=20,FREI=6,SCHIRM=1.5,OFFEN=5,FREIV=260,SCHIRMV=420,LUFTMAX=25; // Flughöhe, freier Fall, Schirm, Schirm geht auf, Tempo waagerecht, längste Zeit in der Luft
 let g=null,sende=null;
 
 /* ---------- Körper und Hindernisse ---------- */
-const hoehe=e=>e.boss?1.9:e.down?.45:e.wache?1.15:1,mund=e=>e.boss?1.35:e.down?.3:e.wache?.8:.7,auge=e=>hoehe(e)*.85;
+const hoehe=e=>e.boss?1.9:e.down?.45:e.hal===3?.6:e.hal===2?.7:e.wache?1.15:1,mund=e=>e.boss?1.35:e.down?.3:e.hal===3?.38:e.hal===2?.48:e.wache?.8:.7,auge=e=>hoehe(e)*.85;
 const HB={heu:.5,kiste:.45,cont:1,holz:.55,zelt:.85,burg:2.2,thron:1.2},STEH={heu:1,cont:1,rock:1,well:1}; // Kisten und Holz bleiben fest: daran hackt man Holz wie in 2D
 const HR={tower:4.5,pfeiler:2.5,mill:3.2,leucht:6,mann:1.1,well:.4,fire:.35,lava:.25};
 /* Unterkante u, Oberkante o, Kugelkante k (Baumkrone und Dach lassen Kugeln durch), steh: man kann oben stehen */
@@ -77,24 +77,26 @@ const neu3=e=>{if(e.vz==null){e.vz=0;e.gr=true;e.pt=e.pt||0}};
 /* Senkrecht: am Boden bleiben (auch Rampen hinab), sonst Schwerkraft bis zur Landung */
 function fall3(e,dt){
   neu3(e);const b=boden(e.x,e.y,e.z);
-  if(e.gr&&e.vz<=0&&b>=e.z-STEP){e.z=b;e.vz=0}
-  else{const v0=e.vz;e.vz=Math.max(-FALL,e.vz-GRAV*dt);e.z+=e.vz*dt;if(e.z<=b){e.z=b;e.gr=true;e.vz=0;if(v0<-3){e.hop=.3;X.sfx.land(e)}}else e.gr=false}
+  if(e.gr&&e.vz<=0&&b>=e.z-STEP){e.z=e.zh=b;e.vz=e.lz=0}
+  else{const v0=e.vz;e.vz=Math.max(-FALL,v0-GRAV*dt);e.z+=(v0+e.vz)/2*dt;e.zh=Math.max(e.zh??e.z,e.z); // zh: der höchste Punkt seit dem letzten Halt, lz: Zeit seitdem
+    if(e.z<=b){const s=g.on?0:X.fallSchaden(e.zh-b);e.z=e.zh=b;e.gr=true;e.vz=e.lz=0;if(v0<-3){e.hop=.3;X.sfx.land(e)}if(s)X.hurt(e,s,null)}else{e.gr=false;e.lz=(e.lz||0)+dt}}
   const n=e.gr&&X.wet(e.x,e.y)&&e.z<X.H(e.x,e.y)-.1;if(n&&!e.wet)X.sfx.splash(e);e.wet=n}
 /* Laufen in Richtung (mx, my) mit Tempo v. Höher als eine kleine Stufe: klettern, wenn es nicht zu hoch und oben Platz ist, sonst an der Kante entlang.
-   spring: abspringen, wenn man steht. Zurück kommt, wogegen man gelaufen ist. */
+   spring: Sprungtaste eben gedrückt. Sie gilt noch kurz weiter, und kurz nach einer Kante darf man auch noch springen. Zurück kommt, wogegen man gelaufen ist. */
 function walk3(e,mx,my,v,dt,spring){
-  neu3(e);const m=Math.hypot(mx,my);e.mv=m>.1;e.slow=false;let bump=null;
-  if(spring&&e.gr&&!e.down){e.vz=JV;e.gr=false;e.hop=0;X.sfx.step(e)}
-  if(e.mv){
-    e.walk+=dt;let ax=e.x,ay=e.y;const px=ax,py=ay,s=v*(e.wet?.62:1)*dt/Math.max(1,m),dx=mx*s,dy=my*s,R=e.boss?26:15,h=oben(px+dx,py+dy,R-1);
+  neu3(e);e.mv=Math.hypot(mx,my)>.1;e.slow=false;let bump=null;if(spring)e.pf=GANG.puffer;else if(e.pf>0)e.pf-=dt;
+  if(e.kl){if(X.kehrt(e,mx,my)){e.kl=null;e.lx=e.ly=0}else if(!(dt=X.zieh(e,dt)))return null;else{e.gr=true;e.vz=e.lz=0;e.zh=e.z}}
+  if(e.pf>0&&!e.down&&(e.gr||e.lz<GANG.nachsicht)){e.vz=JV;e.gr=false;e.hop=e.pf=0;e.lz=9;e.zh=e.z;if(X.haltung(e)>1){e.hal=0;e.duck=false}X.sfx.step(e)}
+  const[dx,dy]=X.schwung(e,mx,my,v,dt),s=Math.hypot(dx,dy);
+  if(s){
+    const px=e.x,py=e.y,R=e.boss?26:15,h=oben(px+dx,py+dy,R-1);
     if(h>e.z+STEP){
-      const ux=mx/m,uy=my/m;let x=px+dx,y=py+dy;for(let k=0;k<5&&boden(x,y,h)<h-.01;k++){x+=ux*R/4;y+=uy*R/4} // ganz hinauf, nicht an der Kante hängen
-      if(h-e.z<=KLETTER&&obenfrei(e,x,y,h)){if(!e.cl)X.sfx.climb(e);if((e.cl+=dt)<(e.gr?KT:KTL)*Math.max(1,h-e.z)){const z0=e.z;fall3(e,dt);schub3(e,z0,dt);return null} // je höher, desto länger
-        e.x=ax=x;e.y=ay=y;e.z=h;e.vz=0;e.gr=true;e.cl=0;e.hop=.3}
-      else{e.cl=0;if(oben(px+dx,py,R-1)<=e.z+STEP)e.x=px+dx;else if(oben(px,py+dy,R-1)<=e.z+STEP)e.y=py+dy}}
-    else{e.cl=0;e.x=px+dx;e.y=py+dy}
-    bump=raus3(e,ax,ay,s*m);const q=Math.hypot(e.x-px,e.y-py);e.slow=q<s*m*.35;if(e.gr&&(e.sd+=q)>(e.boss?60:46)){e.sd=0;X.sfx.step(e)}}
-  else e.cl=0;
+      const ux=dx/s,uy=dy/s;let x=px+dx,y=py+dy;for(let k=0;k<5&&boden(x,y,h)<h-.01;k++){x+=ux*R/4;y+=uy*R/4} // ganz hinauf, nicht an der Kante hängen
+      if(e.vz>0&&e.z+e.vz**2/2/GRAV+STEP>h){} // der Sprung reicht von allein hinüber: kurz steigen, das Tempo bleibt
+      else if(e.mv&&mx*dx+my*dy>0&&h-e.z<=KLETTER&&obenfrei(e,x,y,h)){X.hinauf(e,x,y,h,e.gr?GANG.klettern:GANG.greifen,dt);e.gr=false;e.vz=0;return null} // je höher, desto länger
+      else if(oben(px+dx,py,R-1)<=e.z+STEP)e.x=px+dx;else if(oben(px,py+dy,R-1)<=e.z+STEP)e.y=py+dy}
+    else{e.x=px+dx;e.y=py+dy}
+    bump=raus3(e,px,py,s);const q=Math.hypot(e.x-px,e.y-py);e.slow=q<s*.35;if(e.gr)X.tritt(e,q)}
   const z0=e.z;fall3(e,dt);return schub3(e,z0,dt)||bump}
 /* Nach dem Fallen noch einmal heraus aus den Hindernissen. z0 ist die Höhe davor: wer von oben auf etwas fällt, worauf man nicht stehen kann (Dach, Zelt, Lava),
    rutscht darauf zur nächsten Kante, und zurück kommt dieses Hindernis. Schiebt ein Hindernis die Figur an einen Hang, steht sie gleich oben und nicht für einen Augenblick im Boden */
@@ -109,9 +111,9 @@ function schub3(e,z0,dt){
     const t=tief3(e,x,y);if(tief3(e,e.x,e.y)>Math.max(ENG,t)||quer3(e,x,y,e.x,e.y)){e.x=x;e.y=y;if(t>ENG)platz3(e,x,y)}} // geschoben, aber nur tiefer hinein oder hindurch: lieber stehen bleiben
   const b=boden(e.x,e.y,e.z);if(b>e.z){e.z=b;e.vz=Math.max(0,e.vz||0);e.gr=true}return null}
 /* Rückstoß: nur so weit, wie der Boden es zulässt, und in kleinen Schritten, damit er auch bei wenig Bildern je Sekunde nicht durch Wände schiebt */
-const stoss3=(e,dt)=>{if(!e.kx&&!e.ky)return;const n=Math.ceil(Math.hypot(e.kx,e.ky)*dt/10);
-  for(let i=0;i<n;i++){const px=e.x,py=e.y;e.x+=e.kx*dt/n;e.y+=e.ky*dt/n;if(oben(e.x,e.y)>e.z+STEP){e.x=px;e.y=py;e.kx=e.ky=0;return}raus3(e,px,py,10)}
-  const f=Math.max(0,1-dt*7);e.kx*=f;e.ky*=f;if(Math.hypot(e.kx,e.ky)<25)e.kx=e.ky=0};
+const stoss3=(e,dt)=>{if(!e.kx&&!e.ky)return;const f=X.nach(7,dt),n=Math.ceil(Math.hypot(e.kx,e.ky)*f/70);e.kl=null;
+  for(let i=0;i<n;i++){const px=e.x,py=e.y;e.x+=e.kx*f/7/n;e.y+=e.ky*f/7/n;if(oben(e.x,e.y)>e.z+STEP){e.x=px;e.y=py;e.kx=e.ky=0;return}raus3(e,px,py,10)}
+  e.kx*=1-f;e.ky*=1-f;if(Math.hypot(e.kx,e.ky)<25)e.kx=e.ky=0};
 const takt3=(e,dt)=>{e.cd-=dt;e.bcd-=dt;e.hit-=dt;e.hop-=dt;if(e.rel>0&&(e.rel-=dt)<=0&&e.w[e.i])e.w[e.i].m=WP[e.w[e.i].k].mag;stoss3(e,dt)};
 
 /* ---------- Sicht und Schüsse ---------- */
@@ -129,7 +131,7 @@ function zielen3(e,tg,v,err,k,dt){
   const p=Math.atan2((tg.z+hoehe(tg)*.62+(tg.vz||0)*l*.4-e.z-mund(e))*STUFE,Math.max(1,d))+err*.5;e.pt=(e.pt||0)+clamp(p-(e.pt||0),-dt*k,dt*k)}
 /* Abdrücken: s sind die Abweichungen nach links und rechts, sv nach oben und unten */
 function shoot3(e){
-  const W=e.w[e.i];if(!W||e.down||e.cd>0||e.rel>0)return;const K=WP[W.k];if(W.m<=0){X.lade(e);return}
+  const W=e.w[e.i];if(!W||e.down||e.dead||X.voll(e)||e.cd>0||e.rel>0)return;const K=WP[W.k];if(W.m<=0){X.lade(e);return}
   const s=[],sv=[],q=e.mensch&&!e.mv?.6:1;for(let i=0;i<(K.p||1);i++){s.push(rnd(-1,1)*K.spr*q);sv.push(rnd(-1,1)*K.spr*q*.6)}if(g.on&&sende)sende(e,s,sv);feuer3(e,s,sv)}
 /* Steht man direkt an einem Hindernis, läge die Mündung schon dahinter. Dann beginnt die Kugel kurz davor und trifft es */
 function vorne3(e,x,y,z){const n=Math.ceil(Math.hypot(x-e.x,y-e.y)/6);let u=e.x,v=e.y;
@@ -236,7 +238,7 @@ function gleiten3(p,m,dt){
   const v=p.fs?SCHIRMV:FREIV;p.x+=m.x*v*dt;p.y+=m.y*v*dt;if(!X.inside(p.x,p.y)){const a=Math.atan2(p.y,p.x),[x,y]=X.polar(a,g.I.cr(a)*.975);p.x=lerp(p.x,x,dt*4);p.y=lerp(p.y,y,dt*4)}
   p.vz=lerp(p.vz||-FREI,p.fs?-SCHIRM:-FREI,Math.min(1,dt*4));const z0=p.z,vz=p.vz;p.z+=vz*dt;schub3(p,z0,dt);p.vz=vz;const b=boden(p.x,p.y,p.z); // auch am Schirm geht es nicht durch Dächer und Mauern
   if(!p.fs&&p.z-b<OFFEN){p.fs=1;X.sfx.jump()}return p.z<=b}
-function landen3(e){e.air=0;e.fs=0;platz3(e,e.x,e.y);e.z=boden(e.x,e.y,Math.max(e.z,X.H(e.x,e.y)));e.vz=0;e.gr=true;e.wet=X.wet(e.x,e.y)&&e.z<X.H(e.x,e.y)-.1;e.hop=.3;X.ring(e.x,e.y,60);e.wet?X.sfx.splash(e):X.sfx.land(e)}
+function landen3(e){e.air=0;e.fs=0;platz3(e,e.x,e.y);e.z=boden(e.x,e.y,Math.max(e.z,X.H(e.x,e.y)));e.vz=0;e.gr=true;e.wet=X.wet(e.x,e.y)&&e.z<X.H(e.x,e.y)-.1;e.zh=e.z;e.lx=e.ly=e.lz=0;e.kl=null;e.hop=.3;X.ring(e.x,e.y,60);e.wet?X.sfx.splash(e):X.sfx.land(e)}
 
 /* ---------- Beute und Truhen: wie in 2D, aber nur auf etwa gleicher Höhe ---------- */
 const hz=o=>o.z3??(o.z3=oben(o.x,o.y)); // Höhe einer Truhe oder eines Gegenstands, fest für die Runde
@@ -263,6 +265,6 @@ function schritt3(dt,T){
   truhen3(ps.filter(e=>X.lebt(e)&&!e.down),dt);feinde3(dt);umwelt3(dt);g.fx.length=g.txt.length=0;
   for(const e of g.men)if(X.lebt(e)){const l=e.sp||(e.sp=[]);l.push([T,e.x,e.y,e.z]);if(l.length>20)l.shift()}}
 
-return{regeln:{STUFE,GRAV,JV,FALL,STEP,KLETTER,KT,KTL,RS,KOPF,KOPFX,FLUGZ,FREI,SCHIRM,OFFEN,FREIV,SCHIRMV,LUFTMAX,
+return{regeln:{STUFE,GRAV,JV,FALL,STEP,KLETTER,RS,KOPF,KOPFX,FLUGZ,FREI,SCHIRM,OFFEN,FREIV,SCHIRMV,LUFTMAX,
   STEG,SEE,steg,grund,hz,pickup3,truhen3,hoehe,mund,auge,mass,oben,boden,fest,shove3,tief3,drin3,quer3,platz3,dach3,fall3,walk3,stoss3,takt3,clear3,damals3,zielen3,shoot3,feuer3,salve3,kranz3,kugeln3,bot3,king3,knall3,feinde3,retten3,umwelt3,ab3,gleiten3,landen3,schritt3,
   get g(){return g},set g(v){g=v;X.g=v},set sende(f){sende=f}}}})();

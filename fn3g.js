@@ -101,18 +101,21 @@ void main(){
   vec3 p=aP,n=aN,c=aC;float ex=aE.y;
 #ifdef FIGUR
   float teil=floor(ex/8.+.01),fach=ex-teil*8.;int F=int(iD.a+.5);
-  if((teil==8.&&(F&1)==0)||(teil==9.&&(F&2)==0)||(teil==10.&&(F&4)==0)||(teil==7.&&(F&16)==0)){gl_Position=vec4(0.,0.,2.,1.);vW=vec3(0.);
+  if((teil==8.&&(F&1)==0)||(teil==9.&&(F&2)==0)||(teil==10.&&(F&4)==0)||(teil==7.&&(F&272)!=16)){gl_Position=vec4(0.,0.,2.,1.);vW=vec3(0.);
 #ifndef SCHATTEN
     vN=vec3(0.,1.,0.);vC=vec3(0.);vE=vec2(0.);
 #endif
     return;}
-  float sw=sin(iF.a),pt=iE.a;bool waf=(F&16)!=0,luft=(F&32)!=0,hops=(F&64)!=0,frei=(F&128)!=0,unten=(F&8)!=0;
-  if(teil==2.||teil==3.){float a=(teil==2.?sw:-sw)*.75;if(hops)a=teil==2.?.6:-.25;if(frei)a=teil==2.?-.35:-.5;if(luft&&!frei)a=teil==2.?.25:-.1;
-    p.xy=dreh(a)*(p.xy-vec2(1.,26.))+vec2(1.,26.);n.xy=dreh(a)*n.xy;}
+  float sw=sin(iF.a),pt=iE.a;bool waf=(F&16)!=0,luft=(F&32)!=0,hops=(F&64)!=0,frei=(F&128)!=0,unten=(F&8)!=0,zieht=(F&256)!=0;
+  /* Haltung: re Sprint, du geduckt, ru rutscht (0 bis 1). tief: so weit sinken die Beine ein, L: so weit neigt sich der Oberkörper nach hinten */
+  float ho=iB.w,re=max(-ho,0.),du=clamp(ho,0.,1.),ru=clamp(ho-1.,0.,1.),tief=10.*du+8.*ru,L=-.2*re-.32*du+.8*ru;
+  if(teil==2.||teil==3.){float a=(teil==2.?sw:-sw)*(.75+.3*re),k=mix(1.-10.*du/26.,1.,ru);if(zieht)a=teil==2.?.7:.1;if(hops)a=teil==2.?.6:-.25;if(frei)a=teil==2.?-.35:-.5;if(luft&&!frei)a=teil==2.?.25:-.1;a=mix(a,teil==2.?1.4:1.15,ru);
+    p.y*=k;p.xy=dreh(a)*(p.xy-vec2(1.,26.*k))+vec2(1.,26.-tief);n.xy=dreh(a)*n.xy;}
   else if(teil==4.||teil==5.||teil==7.){vec2 o=teil==7.?vec2(2.,37.):vec2(1.,41.);float a;
-    if(frei)a=teil==7.?0.:2.3;else if(luft)a=teil==7.?0.:2.95;else if(waf)a=(teil==7.?0.:1.57)+pt;else a=(teil==4.?-sw:sw)*.6;
+    if(frei)a=teil==7.?0.:2.3;else if(luft||zieht)a=teil==7.?0.:2.95;else if(waf)a=(teil==7.?0.:1.57)+pt-L;else a=(teil==4.?-sw:sw)*(.6+.4*re);
     p.xy=dreh(a)*(p.xy-o)+o;n.xy=dreh(a)*n.xy;}
   else if(teil==1.){float a=clamp(pt*.5,-.5,.5);p.xy=dreh(a)*(p.xy-vec2(0.,47.))+vec2(0.,47.);n.xy=dreh(a)*n.xy;}
+  if(teil!=2.&&teil!=3.){p.xy=dreh(L)*(p.xy-vec2(0.,26.))+vec2(0.,26.-tief);n.xy=dreh(L)*n.xy;}
   if(unten){p.xy=dreh(-1.35)*(p.xy-vec2(0.,4.))+vec2(0.,7.);n.xy=dreh(-1.35)*n.xy;}
   if(frei){p.xy=dreh(-1.3)*(p.xy-vec2(0.,32.))+vec2(0.,32.);n.xy=dreh(-1.3)*n.xy;}
   c=fach<.5?c:fach<1.5?iC.rgb:fach<2.5?iD.rgb:fach<3.5?iE.rgb:iF.rgb;

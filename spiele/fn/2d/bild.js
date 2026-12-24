@@ -5,7 +5,7 @@ FN.bild = (() => {
   const { off } = FN.gelaende;
   const { auge, freund } = FN.leute;
   const { shade, spr, rect, disc, poly, frac, blades } = FN.zeichnen;
-  const { glow, terrain, lake, fluss, bruecke, stueck } = FN.boden;
+  const { wege, glow, terrain, lake, fluss, bruecke, stueck } = FN.boden;
   const { house } = FN.bauten;
   const { man, glider } = FN.figuren;
   const { thing, DEC, chest, item } = FN.dinge;
@@ -287,29 +287,7 @@ FN.bild = (() => {
         c.fill(q.p);
       });
     c.restore();
-    if (!I.wegP) {
-      I.wegP = new Path2D();
-      I.roads.forEach(r => r.forEach((p, i) => (i ? I.wegP.lineTo(...p) : I.wegP.moveTo(...p))));
-    }
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-    for (const [b, k] of [[50, '#0000001f'], [45, '#cdb077'], [39, '#eed9a6']]) {
-      c.strokeStyle = k;
-      c.lineWidth = b;
-      c.stroke(I.wegP);
-    }
-    if (B) {
-      c.strokeStyle = B[6];
-      c.lineWidth = 39;
-      c.stroke(I.wegP);
-      c.setLineDash([22, 34]);
-      c.strokeStyle = '#dcc18a';
-      c.lineWidth = 3;
-      c.stroke(I.wegP);
-      c.setLineDash([]);
-    }
-    c.lineJoin = 'miter';
-    c.lineCap = 'butt';
+    wege(c, I, B);
     I.pads.forEach(p => {
       if (!vis(p.x, p.y, 200)) return;
       c.fillStyle = '#e3c98d';

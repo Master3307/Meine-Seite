@@ -5,9 +5,9 @@
    Dazu das Wasser und das Licht der Tageszeit. */
 FN.welt = (() => {
   const { BI, STUFE } = FN.werte;
-  const { inPoly, off, edge, wet, H, at } = FN.gelaende;
+  const { path, inPoly, off, edge, wet, H, at } = FN.gelaende;
   const { spr } = FN.zeichnen;
-  const { stueck } = FN.boden;
+  const { wege, rinne, stueck } = FN.boden;
   const { alle, bau } = FN.modelle;
   const { haus, kasten, rund, planken } = FN.bauten3;
   const R = FN.hoehe;
@@ -16,13 +16,6 @@ FN.welt = (() => {
     FERN = 5200;
   let M = null, W = null;
   const modelle = () => M || (M = alle());
-  const pfad = P => {
-    const q = new Path2D();
-    P.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y)));
-    q.closePath();
-    return q;
-  };
-  /* Wie viele Anhöhen umschließen diesen Hügel: darauf steht er */
   /* Auf wie vielen Hügeln steht dieser? Gezählt wird ein Hügel, der die meisten Randpunkte enthält (bei Bergen liegen
      die Ringe ineinander) */
   const basis = (I, q) =>
@@ -75,28 +68,7 @@ FN.welt = (() => {
     I.tri.forEach(q => fill(q.p, q.c));
     I.sect.forEach(q => muster(q.p, q.b));
     c.restore();
-    const weg = new Path2D();
-    I.roads.forEach(r => r.forEach((p, i) => (i ? weg.lineTo(...p) : weg.moveTo(...p))));
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-    for (const [b, col] of [[50, '#0000001f'], [45, '#cdb077'], [39, '#eed9a6']]) {
-      c.strokeStyle = col;
-      c.lineWidth = b;
-      c.stroke(weg);
-    }
-    if (B && B[6])
-      try {
-        c.strokeStyle = B[6];
-        c.lineWidth = 39;
-        c.stroke(weg);
-      } catch (e) {}
-    c.setLineDash([22, 34]);
-    c.strokeStyle = '#dcc18a';
-    c.lineWidth = 3;
-    c.stroke(weg);
-    c.setLineDash([]);
-    c.lineJoin = 'miter';
-    c.lineCap = 'butt';
+    wege(c, I, B);
     I.pads.forEach(p => {
       fill(p.p, '#e3c98d');
       muster(p.p, 6);
@@ -167,16 +139,7 @@ FN.welt = (() => {
     for (const r of I.rivers) {
       fill(r.ufer, '#e9d7a0');
       fill(r.path, '#2f948e');
-      const mp = new Path2D();
-      r.pts.forEach(([a, b], i) => (i ? mp.lineTo(a, b) : mp.moveTo(a, b)));
-      c.lineCap = 'round';
-      c.lineJoin = 'round';
-      c.strokeStyle = '#288690';
-      c.lineWidth = 32;
-      c.stroke(mp);
-      c.strokeStyle = '#217784';
-      c.lineWidth = 14;
-      c.stroke(mp);
+      rinne(c, r, '#288690', '#217784');
       c.lineCap = 'butt';
       c.lineJoin = 'miter';
     }
@@ -197,7 +160,7 @@ FN.welt = (() => {
     for (const q of I.hills)
       if (q.lv < 0)
         c.fill(
-          pfad(
+          path(
             q.pts.map(([a, b]) => {
               const u = a - q.x, v = b - q.y, l = Math.hypot(u, v) || 1, f = Math.max(0, 1 - d / l);
               return [q.x + u * f, q.y + v * f];

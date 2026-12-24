@@ -493,25 +493,57 @@ FN.boden = (() => {
       c.stroke(q.wood);
     }
   }
+  /* Linie durch die Punkte, offen */
+  const linie = (l, P = new Path2D()) => {
+    l.forEach((p, i) => (i ? P.lineTo(...p) : P.moveTo(...p)));
+    return P;
+  };
+  /* Die Wege der Insel. B: die Muster, von weit oben gibt es keine und auch keine gestrichelte Mitte */
+  function wege(c, I, B) {
+    if (!I.wegP) {
+      I.wegP = new Path2D();
+      I.roads.forEach(r => linie(r, I.wegP));
+    }
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    for (const [b, k] of [[50, '#0000001f'], [45, '#cdb077'], [39, '#eed9a6']]) {
+      c.strokeStyle = k;
+      c.lineWidth = b;
+      c.stroke(I.wegP);
+    }
+    if (B) {
+      c.strokeStyle = B[6];
+      c.lineWidth = 39;
+      c.stroke(I.wegP);
+      c.setLineDash([22, 34]);
+      c.strokeStyle = '#dcc18a';
+      c.lineWidth = 3;
+      c.stroke(I.wegP);
+      c.setLineDash([]);
+    }
+    c.lineJoin = 'miter';
+    c.lineCap = 'butt';
+  }
+  /* Das tiefere Wasser in der Mitte eines Flusses, außen und innen */
+  function rinne(c, r, aussen, innen) {
+    if (!r.mp) r.mp = linie(r.pts);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.strokeStyle = aussen;
+    c.lineWidth = 32;
+    c.stroke(r.mp);
+    c.strokeStyle = innen;
+    c.lineWidth = 14;
+    c.stroke(r.mp);
+  }
   /* Fluss mit Ufer, tieferer Mitte, Schaumkante und fließenden Wellen; Brücken darüber */
   function fluss(c, r) {
     const { t } = FN;
-    if (!r.mp) {
-      r.mp = new Path2D();
-      r.pts.forEach(([x, y], i) => (i ? r.mp.lineTo(x, y) : r.mp.moveTo(x, y)));
-    }
     c.fillStyle = '#e9d7a0';
     c.fill(r.ufer);
     c.fillStyle = '#2f9df5';
     c.fill(r.path);
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.strokeStyle = '#2892ef';
-    c.lineWidth = 32;
-    c.stroke(r.mp);
-    c.strokeStyle = '#2183e2';
-    c.lineWidth = 14;
-    c.stroke(r.mp);
+    rinne(c, r, '#2892ef', '#2183e2');
     c.strokeStyle = '#d6f4ffb0';
     c.lineWidth = 3.5;
     c.stroke(r.path);
@@ -603,5 +635,5 @@ FN.boden = (() => {
     },
   };
   const stueck = (c, q) => STUECK[q.art](c, q);
-  return { KA, BODEN, glow, terrain, lake, fluss, bruecke, stueck };
+  return { KA, BODEN, glow, terrain, lake, wege, rinne, fluss, bruecke, stueck };
 })();

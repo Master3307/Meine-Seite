@@ -2106,6 +2106,7 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
 }
 #pk .pkk svg { width: 16px; height: 16px; fill: currentColor; }
 #pk .pkz { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+#pk .pkf { grid-column: 1 / -1; }
 #pk .pkz .btn { margin: 0; display: grid; place-items: center; text-align: center; }
 #origP { margin: 8px 0 0; min-height: 1.2em; }
 @media (max-width: 620px) {

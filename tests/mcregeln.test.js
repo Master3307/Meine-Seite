@@ -217,3 +217,21 @@ test('Minecraft: Hinter dem Menü rückt das Land bei jeder Bildrate gleichmäß
     assert.ok(Math.abs(abstand - Math.round(abstand)) < 0.05, `${hz}: jeder Schritt gleich lang, war ${abstand}`);
   }
 });
+
+test('Minecraft: Das eigene Texturpaket ist ein gültiges zip', async () => {
+  const r = seite({ welt: 'mc', saat: 5 }), roh = [];
+  r.js('globalThis').TextEncoder = TextEncoder;
+  r.js('globalThis').Blob = class {
+    constructor(l) {
+      roh.push(...l);
+    }
+  };
+  r.js('MCP').packe([['a.txt', Buffer.from('123456789')], ['b/ü.txt', Buffer.from('')]]);
+  const z = Buffer.concat(roh.map(b => (b.buffer ? Buffer.from(b.buffer, b.byteOffset, b.byteLength) : Buffer.from(b))));
+  assert.equal(z.readUInt32LE(14), 0xcbf43926, 'die bekannte Prüfsumme von 123456789');
+  const ende = z.length - 22, inhalt = z.readUInt32LE(ende + 16);
+  assert.equal(z.readUInt32LE(ende), 0x06054b50);
+  assert.equal(z.readUInt16LE(ende + 10), 2);
+  assert.equal(z.readUInt32LE(inhalt), 0x02014b50);
+  assert.equal(inhalt + z.readUInt32LE(ende + 12), ende);
+});

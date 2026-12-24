@@ -1576,6 +1576,10 @@ const SPRACHE = (() => {
     'Ordner „assets“ wählen': 'Choose “assets” folder',
     'Texturen': 'Textures',
     'Klänge': 'Sounds',
+    'Unsere Texturen als Paket': 'Our textures as a pack',
+    'Die Texturen aus Meine Kraft': 'The textures from Justus’ mini game',
+    'Gespeichert. Leg die Datei in den Ordner „resourcepacks“ von Minecraft.':
+      'Saved. Put the file into Minecraft’s “resourcepacks” folder.',
     'Texturpakete: {n} an': 'Texture packs: {} on',
     'Minecraft-Dateien entfernen': 'Remove Minecraft files',
     'Meine Kraft': 'Minecraft',

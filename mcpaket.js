@@ -826,7 +826,43 @@ const MCP = (() => {
       d.close();
     }
   };
+  /* Packt Dateien (Name → Bytes) in ein zip, ungepresst: PNG wird davon nicht kleiner. Mit festem Datum, damit
+     dieselben Bilder dieselbe Datei ergeben */
+  const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xedb88320 : n >>> 1;
+    return n;
+  });
+  function packe(dateien) {
+    const teile = [], inhalt = [];
+    let ort = 0;
+    for (const [n, b] of dateien) {
+      const name = new TextEncoder().encode(n);
+      let q = ~0;
+      for (const v of b) q = CRC[(q ^ v) & 255] ^ (q >>> 8);
+      // Fassung 2.0, Namen in UTF-8, nicht gepresst, 1.1.1980
+      const kopf = [20, 0, 0, 8, 0, 0, 0, 0, 33, 0],
+        w = [~q, b.length, b.length].flatMap(v => [0, 8, 16, 24].map(k => (v >>> k) & 255)),
+        zahl4 = v => [0, 8, 16, 24].map(k => (v >>> k) & 255);
+      teile.push(Uint8Array.from([80, 75, 3, 4, ...kopf, ...w, name.length, 0, 0, 0]), name, b);
+      inhalt.push(
+        Uint8Array.from([80, 75, 1, 2, 20, 0, ...kopf, ...w, name.length, ...Array(13).fill(0), ...zahl4(ort)]),
+        name
+      );
+      ort += 30 + name.length + b.length;
+    }
+    const n = inhalt.length / 2,
+      gross = inhalt.reduce((a, b) => a + b.length, 0),
+      ende = new DataView(new ArrayBuffer(22));
+    ende.setUint32(0, 0x504b0506);
+    ende.setUint16(8, n, true);
+    ende.setUint16(10, n, true);
+    ende.setUint32(12, gross, true);
+    ende.setUint32(16, ort, true);
+    return new Blob([...teile, ...inhalt, ende], { type: 'application/zip' });
+  }
   return {
+    packe,
+    png,
     ausOrdner,
     ausDateien,
     ausPaket,

@@ -784,6 +784,56 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       preventScroll: true,
     });
   }
+  /* Unsere eigenen Texturen als Paket für das echte Minecraft, ab 1.21. Gemalt wird immer mit unserem tex, nie mit
+     geladenen Bildern. Manche malen wir als Form, wo Minecraft eine ganze Seite braucht, die bleiben draußen */
+  const FORM = [
+      'repeater', 'daylight_detector_side', 'composter_side', 'lectern_front', 'cauldron_side', 'pale_moss_carpet',
+      'chorus_plant', 'chorus_flower', 'dragon_egg', 'bamboo_stalk',
+    ],
+    // färbt Minecraft selbst ein, also grau
+    GRAU =
+      /^block\/((oak|spruce|birch|jungle|acacia|dark_oak|mangrove)_leaves|vine|fern|(short|tall)_grass.*|lily_pad|water_still)$/;
+  async function eigenesPaket() {
+    const alles = new Map(),
+      text = t => new TextEncoder().encode(t),
+      lege = async (n, c) => alles.set(n, new Uint8Array(await MCP.png(c)));
+    alles.set('pack.mcmeta', text(JSON.stringify({
+      pack: {
+        description: SPRACHE.t('Die Texturen aus Meine Kraft'), pack_format: 34, supported_formats: [34, 9999],
+        min_format: 34, max_format: 9999,
+      },
+    })));
+    const gross = neu(64), gx = gross.getContext('2d');
+    gx.imageSmoothingEnabled = false;
+    gx.drawImage(tex(1), 0, 0, 64, 64);
+    await lege('pack.png', gross);
+    for (const [i, n] of Object.entries(BILD)) {
+      const ort = `assets/minecraft/textures/${n}.png`;
+      if (alles.has(ort) || FORM.includes(n.slice(6))) continue;
+      const c = neu(), x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(tex(+i), 0, 0);
+      if (GRAU.test(n)) {
+        const d = pix(c), o = d.data, hell = p => Math.max(o[p], o[p + 1], o[p + 2]);
+        let max = 1;
+        for (let p = 0; p < o.length; p += 4) if (o[p + 3]) max = Math.max(max, hell(p));
+        for (let p = 0; p < o.length; p += 4) o[p] = o[p + 1] = o[p + 2] = (hell(p) / max) * 215;
+        x.putImageData(d, 0, 0);
+      }
+      await lege(ort, c);
+    }
+    // sonst läge der grüne Rand aus dem Original über unserem Gras
+    await lege('assets/minecraft/textures/block/grass_block_side_overlay.png', neu());
+    return MCP.packe(alles);
+  }
+  O.eigenesPaket = eigenesPaket;
+  async function speichere() {
+    const u = URL.createObjectURL(await eigenesPaket()), a = document.createElement('a');
+    a.href = u;
+    a.download = 'Meine-Kraft.zip';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    psag('Gespeichert. Leg die Datei in den Ordner „resourcepacks“ von Minecraft.');
+  }
   function browser() {
     const m = document.getElementById('menu'),
       alt = [...m.children],
@@ -798,6 +848,7 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       '<div class="pkz pkm"><label class="btn file">Spieldatei (.jar) wählen<input type="file" accept=".jar"></label>' +
       '<label class="btn file">Ordner „assets“ wählen<input type="file" webkitdirectory></label></div>' +
       '<div class="pkz"><label class="btn file">Paket hinzufügen<input type="file" id="origZ" accept=".zip" multiple></label>' +
+      '<button class="btn" id="origS">Unsere Texturen als Paket</button>' +
       '<button class="btn big pkf">Fertig</button></div>';
     alt.forEach(e => (e.hidden = true));
     m.append(d);
@@ -809,6 +860,7 @@ ${w} .einst .tog b { flex: none; padding-inline: 4px; }
       if (k) k.focus({ preventScroll: true });
     };
     d.querySelector('.pkf').onclick = zu;
+    d.querySelector('#origS').onclick = speichere;
     d.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       e.stopPropagation();

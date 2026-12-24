@@ -1624,13 +1624,6 @@
       if (l[0][0] > T && e.wait) continue;
       const neu = e.wait, x = e.x, y = e.y;
       Netz.folge(e, T);
-      let i = l.length - 1;
-      while (i > 0 && l[i][0] > T) i--;
-      const a = l[i], b = l[i + 1], u = b ? clamp((T - a[0]) / (b[0] - a[0] || 1), 0, 1) : 0;
-      if (a.length > 5) {
-        e.z = b ? lerp(a[4], b[4], u) : a[4];
-        e.pt = b ? lerp(a[5], b[5], u) : a[5];
-      }
       e.hit -= dt;
       e.hop -= dt;
       e.chop = Math.max(0, e.chop - dt);
@@ -1741,7 +1734,7 @@
       raum: (...a) => {
         X.g = null;
         R.g = null;
-        Netz.raum(...a);
+        X.raum(...a);
       },
       start: d => {
         D3 = true;

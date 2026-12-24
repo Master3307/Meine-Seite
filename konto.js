@@ -8,11 +8,7 @@ const Konto = (() => {
     KEY = 'was-justus-zockt-konto',
     LKEY = 'was-justus-zockt-rangliste',
     PKEY = 'was-justus-zockt-nachreichen',
-    ADR = 'https://justus-api.master3307.org',
     FUENF = 300000;
-  // zum Testen: ?server=http://127.0.0.1:8787
-  const lokal = /^(127\.0\.0\.1|localhost)$/.test(location.hostname),
-    adr = (lokal && new URLSearchParams(location.search).get('server')) || ADR;
   const zahl = n => Number(n || 0).toLocaleString('de-DE');
   const heute = () => {
       const d = new Date();
@@ -56,7 +52,7 @@ const Konto = (() => {
     const c = new AbortController(),
       z = setTimeout(() => c.abort(), ms);
     try {
-      const r = await fetch(adr + '/konto', {
+      const r = await fetch(Netz.adr + '/konto', {
         method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(o), signal: c.signal,
         cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: o.a === 'lauf',
       });
@@ -79,7 +75,7 @@ const Konto = (() => {
     try {
       const c = new AbortController(),
         z = setTimeout(() => c.abort(), 9000),
-        r = await fetch(adr + '/rangliste', {
+        r = await fetch(Netz.adr + '/rangliste', {
           cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: c.signal,
         });
       clearTimeout(z);

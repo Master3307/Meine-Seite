@@ -4903,9 +4903,8 @@ GAMES.fn = (() => {
   const damals = (e, T) => {
     const l = e.sp;
     if (!l || !l.length) return [e.x, e.y];
-    let i = l.length - 1;
-    while (i > 0 && l[i][0] > T) i--;
-    return [l[i][1], l[i][2]];
+    const [a] = zwischen(l, T);
+    return [a[1], a[2]];
   };
   function funken(dt) {
     const q = 1 - nach(1.8, dt);
@@ -6165,11 +6164,37 @@ GAMES.fn = (() => {
     e.hidden = !an;
     if (an) put('fnSeh', `Du siehst ${g.auge === g.p ? 'die Insel' : g.auge.n}` + (ST.touch ? '' : ' [Leertaste]'));
   }
+  /* Warteraum. leute: [Nummer, Name, Farbe, bereit, Team], rest: Sekunden bis zum Start oder null, lv: Schwierigkeit,
+     drin: wie viele noch in einer Runde sind, m: Teamgröße, fu: je Team, ob Computer die freien Plätze füllen. Gezeigt
+     werden die belegten Teams und ein freies zum Beitreten. */
+  function raum(leute, ich, rest, lv, drin, m = 1, fu = []) {
+    const b = leute.find(l => l[0] === ich),
+      mt = b ? b[4] : 0,
+      li = l => Netz.platz({ farbe: Netz.FARBE[l[2]], name: l[1], du: l[0] === ich, ok: l[3] });
+    let liste = `<ul>${leute.map(li).join('')}</ul>`;
+    if (m > 1) {
+      const T = fu.map((_, t) => leute.filter(l => l[4] === t)),
+        frei = T.findIndex(l => !l.length);
+      liste = `<div class="teams">${T.map((l, t) => (l.length || t === frei ? `<section class="${t === mt ? 'mein' : ''}"><h3>Team ${t + 1} <small>${l.length}/${m}</small></h3><ul>${l.map(li).join('')}</ul>${t === mt ? `<button class="tog" data-act="nz-fuell" aria-pressed="${!!fu[t]}">Mit Computern auffüllen <b>${fu[t] ? 'Ja' : 'Nein'}</b></button>` : l.length < m ? `<button class="btn alt" data-act="nz-team" data-t="${t}">Beitreten</button>` : ''}</section>` : '')).join('')}</div>`;
+    }
+    Netz.raum({
+      titel: `Warteraum ${TEAM[m - 1] || ''}`,
+      oben:
+        liste +
+        (drin ? `<p class="nzh">${drin === 1 ? 'Einer ist' : drin + ' sind'} noch in einer Runde.</p>` : ''),
+      unten: `<p class="nzh">Computer füllen auf ${ALLE} Spieler auf${m > 1 ? ', Gegnerteams sind immer voll' : ''}. Schwierigkeit: ${LV[lv].n}.</p>`,
+      an: b && b[3],
+      rest,
+      los: 'nz-bereit',
+      raus: ['menu', 'Zurück'],
+      ruhe: 'Drück auf Bereit, dann geht es los.',
+    });
+  }
   function los() {
     const h = {
       raum: (...a) => {
         g = null;
-        Netz.raum(...a);
+        raum(...a);
       },
       start: d => play(d),
       weg: c => Netz.getrennt('fn', c),
@@ -6566,6 +6591,7 @@ GAMES.fn = (() => {
       beitritt,
       andere,
       melden,
+      raum,
       post,
       spr,
       get t() {

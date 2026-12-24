@@ -438,9 +438,8 @@ GAMES.fn3 = (() => {
   const damals3 = (e, T) => {
     const l = e.sp;
     if (!l || !l.length) return [e.x, e.y, e.z];
-    let i = l.length - 1;
-    while (i > 0 && l[i][0] > T) i--;
-    return [l[i][1], l[i][2], l[i][3]];
+    const [a] = zwischen(l, T);
+    return [a[1], a[2], a[3]];
   };
   /* Zielen mit Vorhalt, waagerecht wie 2D, dazu die Neigung zur Brust des Ziels */
   function zielen3(e, tg, v, err, k, dt) {

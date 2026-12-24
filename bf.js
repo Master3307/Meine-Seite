@@ -4514,26 +4514,29 @@ GAMES.bf = (() => {
     hMeld = '';
     Netz.sag(['beitreten', v]);
   }
-  let zaehlT = 0;
   function truppZeigen() {
     const d = truppD;
     if (!d || !Array.isArray(d.ps)) {
       halleZeigen();
       return;
     }
-    if (ST.mode !== 'menu') setMode('menu');
-    const ich = d.ps.find(p => p[0] === d.du),
-      an = !!(ich && ich[3]),
-      chef = d.lf === d.du,
-      a = document.activeElement,
-      fokus = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]` : null;
-    d.bis = typeof d.s === 'number' ? performance.now() / 1000 + d.s : null;
-    menu(`<div class="box small nz raum bft"><h2>Trupp <span class="code">${String(d.c).replace(CODE, '')}</span></h2><p class="nzh">${d.of ? 'Der Trupp steht in der Liste der Halle. Jeder kann beitreten.' : 'Nur wer den Code kennt, kann beitreten. Gib ihn deinen Freunden.'}</p>
+    const ich = d.ps.find(p => p[0] === d.du), chef = d.lf === d.du;
+    Netz.raum({
+      art: ' bft',
+      titel: `Trupp <span class="code">${String(d.c).replace(CODE, '')}</span>`,
+      oben: `<p class="nzh">${d.of ? 'Der Trupp steht in der Liste der Halle. Jeder kann beitreten.' : 'Nur wer den Code kennt, kann beitreten. Gib ihn deinen Freunden.'}</p>
   <ul>${[0, 1, 2]
     .map(s => {
       const p = d.ps.find(x => x[0] === s);
       return p
-        ? `<li class="${p[3] ? 'ok' : ''}"><i style="background:${FARBE[s]}"></i><b translate="no">${esc(p[1])}</b>${p[2] ? '<small>Gast</small>' : ''}${s === d.du ? ' (du)' : ''}<span>${SITZ[s]}, ${p[3] ? 'bereit' : 'wartet'}</span>${chef && s !== d.du ? `<button class="btn alt" data-act="kx" data-s="${s}" aria-label="${esc(p[1])} entfernen">×</button>` : ''}</li>`
+        ? Netz.platz({
+            farbe: FARBE[s], name: p[1], du: s === d.du, ok: p[3], art: p[2] ? '<small>Gast</small>' : '',
+            vor: SITZ[s] + ', ',
+            nach:
+              chef && s !== d.du
+                ? `<button class="btn alt" data-act="kx" data-s="${s}" aria-label="${esc(p[1])} entfernen">×</button>`
+                : '',
+          })
         : `<li class="frei"><i style="background:${FARBE[s]}"></i><span>${SITZ[s]}: frei</span></li>`;
     })
     .join('')}</ul>
@@ -4542,32 +4545,25 @@ GAMES.bf = (() => {
     LV.map(l => l.n),
     S.lvl.bf
   )}${kartenWahl()}${faehWahl()}${chef ? `<button class="tog" data-act="ko" aria-pressed="${!!d.of}">In der Halle zeigen <b>${d.of ? 'Ja' : 'Nein'}</b></button>` : ''}
-  ${hMeld ? `<p class="nzm" role="alert">${esc(hMeld)}</p>` : ''}<p id="nzT" class="nzm" role="status"></p><p class="nzh">Wer bereit ist, schickt seine Wünsche mit. Bei der Schwierigkeit gilt der Durchschnitt, die Karte wird aus euren Wünschen ausgelost.</p>
-  <div class="stack row"><button class="btn" data-act="kr" data-an="${an ? 0 : 1}">${an ? 'Moment noch' : 'Bereit'}</button><button class="btn alt" data-act="kv">Verlassen</button></div></div>`);
-    const f = fokus && $('menu').querySelector(fokus);
-    if (f) f.focus({ preventScroll: true });
-    bilderLaden();
-    zaehle();
-  }
-  function zaehle() {
-    clearTimeout(zaehlT);
-    const d = truppD;
-    if (!d || !$('nzT') || on) return;
-    put(
-      'nzT',
-      d.bis === null
-        ? d.ps.length < 2
+  ${hMeld ? `<p class="nzm" role="alert">${esc(hMeld)}</p>` : ''}`,
+      unten: `<p class="nzh">Wer bereit ist, schickt seine Wünsche mit. Bei der Schwierigkeit gilt der Durchschnitt, die Karte wird aus euren Wünschen ausgelost.</p>
+  `,
+      an: ich && ich[3],
+      rest: typeof d.s === 'number' ? d.s : null,
+      los: 'kr',
+      raus: ['kv', 'Verlassen'],
+      ruhe:
+        d.ps.length < 2
           ? 'Allein geht es auch. Drück auf Bereit, dann geht es los.'
-          : 'Drück auf Bereit, dann geht es los.'
-        : `Start in ${Math.max(0, Math.ceil(d.bis - performance.now() / 1000))} s`
-    );
-    zaehlT = setTimeout(zaehle, 200);
+          : 'Drück auf Bereit, dann geht es los.',
+    });
+    bilderLaden();
   }
 
   /* ---------- Spiel im Koop: der Server rechnet, der Browser zeigt und sagt voraus ---------- */
   function koopStart(d) {
     if (!d || !Array.isArray(d.ps)) return;
-    clearTimeout(zaehlT);
+    Netz.raumZu();
     truppD = null;
     hMeld = '';
     const G = neuG({
@@ -4612,12 +4608,8 @@ GAMES.bf = (() => {
     if (!d.zurueck) msg(`${KARTEN[G.karte].n}: ${KARTEN[G.karte].k}`, 2600, 1);
   }
   const tauBei = T => {
-    const l = on.taus;
-    let i = l.length - 1;
-    while (i > 0 && l[i][0] > T) i--;
-    const a = l[i], b = l[i + 1];
-    if (!b) return a[1] + (T - a[0]) * (on.g.zl > 0 ? 0.4 : 1);
-    return lerp(a[1], b[1], clamp((T - a[0]) / (b[0] - a[0] || 1), 0, 1));
+    const [a, b, u] = zwischen(on.taus, T);
+    return b ? lerp(a[1], b[1], u) : a[1] + (T - a[0]) * (on.g.zl > 0 ? 0.4 : 1);
   };
   function neuFeind(a, T) {
     const [id, ti, x, y, z, hp, hm, mini, tX, xx, cm, ass, u] = a, type = ARTEN[ti];
@@ -5102,7 +5094,6 @@ GAMES.bf = (() => {
     fx = [];
     tx = [];
     msgLeer();
-    clearTimeout(zaehlT);
     g = neuG({
       demo: true, karte: kGew() < 0 ? irnd(0, KARTEN.length - 1) : kGew(), seed: neueSaat(), Rh: zufall(neueSaat()),
     });

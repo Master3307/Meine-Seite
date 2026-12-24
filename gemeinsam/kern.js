@@ -15,6 +15,14 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
   num = n => Math.round(n).toLocaleString('de-DE');
 
+/* Wo steht T in einer Liste [[Zeit, …], …]? Der Eintrag davor, der danach (fehlt am Ende) und der Anteil dazwischen */
+const zwischen = (l, T) => {
+  let i = l.length - 1;
+  while (i > 0 && l[i][0] > T) i--;
+  const a = l[i], b = l[i + 1];
+  return [a, b, b ? clamp((T - a[0]) / (b[0] - a[0] || 1), 0, 1) : 0];
+};
+
 /* ---------- Zufall ---------- */
 const rnd = (a, b) => a + Math.random() * (b - a),
   irnd = (a, b) => Math.floor(rnd(a, b + 1)),

@@ -8,20 +8,31 @@ const { server, abdruck, vergleiche } = require('./werkzeug.js');
 function frag(s, was, von = 'a') {
   s.TEST.rechnet = null;
   s.dienst.konto(1, JSON.stringify(was), von);
-  while (s.TEST.rechnet) { const [id, h] = s.TEST.rechnet; s.TEST.rechnet = null; s.dienst.kontoFertig(id, h); }
+  while (s.TEST.rechnet) {
+    const [id, h] = s.TEST.rechnet;
+    s.TEST.rechnet = null;
+    s.dienst.kontoFertig(id, h);
+  }
   const [, code, text] = s.TEST.antworten.pop();
   return { code, ...JSON.parse(text) };
 }
 const wort = name => 'nur-im-test-' + name;
 const RUNDEN = {
-  bf: { zeit: 200, lv: 1, welle: 7, punkte: 5200, abschuesse: 60, schuesse: 400, treffer: 210, karte: 2, fa: 1, faN: 4, traeger: 1 },
+  bf: {
+    zeit: 200, lv: 1, welle: 7, punkte: 5200, abschuesse: 60, schuesse: 400, treffer: 210, karte: 2, fa: 1, faN: 4,
+    traeger: 1,
+  },
   fn: { zeit: 240, m: 2, von: 48, platz: 1, lv: 1, k: 6, dmg: 900, truhen: 5, hilfen: 1, boss: 1 },
-  mc: { zeit: 280, abgebaut: 120, gebaut: 40, holz: 20, kohle: 6, eisen: 3, besiegt: 2, truhen: 1, tiefe: 30, weg: 500, bio: 7, ziele: 4 },
+  mc: {
+    zeit: 280, abgebaut: 120, gebaut: 40, holz: 20, kohle: 6, eisen: 3, besiegt: 2, truhen: 1, tiefe: 30, weg: 500,
+    bio: 7, ziele: 4,
+  },
 };
 
 test('Konto anlegen, Runden zählen, Server neu starten, wieder anmelden', () => {
   const s = server({ saat: 61 }), zeilen = [];
-  const anna = frag(s, { a: 'neu', n: 'Anna', p: wort('Anna') }, 'a'), ben = frag(s, { a: 'neu', n: 'Ben', p: wort('Ben') }, 'b');
+  const anna = frag(s, { a: 'neu', n: 'Anna', p: wort('Anna') }, 'a'),
+    ben = frag(s, { a: 'neu', n: 'Ben', p: wort('Ben') }, 'b');
   assert.deepEqual([anna.code, ben.code], [201, 201]);
   assert.equal(frag(s, { a: 'neu', n: 'anna', p: wort('Anna') }, 'c').code, 409, 'derselbe Name geht nur einmal');
   assert.equal(frag(s, { a: 'an', n: 'Anna', p: 'falsch-falsch' }).code, 401);

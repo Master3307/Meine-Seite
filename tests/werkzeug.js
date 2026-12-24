@@ -1,11 +1,15 @@
 'use strict';
-/* Wofür: gemeinsames Werkzeug aller Tests. Lädt die Seite oder den Server in einen eigenen Raum und vergleicht Fingerabdrücke.
+/* Wofür: gemeinsames Werkzeug aller Tests. Lädt die Seite oder den Server in einen eigenen Raum und vergleicht
+   Fingerabdrücke.
    Bietet: seite(), server(), verbinde(), abdruck(), vergleiche(), dazu die Dateilisten und lies().
    Braucht: nur Node. Die Räume selbst stehen in tests/raum/.
 
    Ändert der Umbau einen Namen oder einen Ort im Spielstand, wird nur hier und in den Tests nachgezogen.
    Die Werte in tests/werte/ bleiben dabei stehen: Daran sieht man, dass sich nichts anders verhält. */
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert');
+const fs = require('node:fs'),
+  path = require('node:path'),
+  vm = require('node:vm'),
+  assert = require('node:assert');
 
 const WURZEL = path.join(__dirname, '..');
 const lies = datei => fs.readFileSync(path.join(WURZEL, datei), 'utf8');
@@ -15,11 +19,12 @@ const SEITE = [...lies('index.html').matchAll(/<script src="([^"?]+)/g)].map(m =
 const LISTE = /for name in \[([^\]]+)\]/.exec(lies('server/server.swift'))[1];
 const SERVER = [...LISTE.matchAll(/"([^"]+)"/g)].map(m => m[1]);
 /* umgebung, raeume und konten liegen in server/, alles andere teilt sich der Server mit der Seite */
-const ort = name => fs.existsSync(path.join(WURZEL, 'server', name)) ? 'server/' + name : name;
+const ort = name => (fs.existsSync(path.join(WURZEL, 'server', name)) ? 'server/' + name : name);
 
 /* ---------- Räume ---------- */
-/* Ein gewöhnlicher Raum rechnet in Node ab 22.8 viel schneller als ein überwachter. Ältere kennen ihn nicht, dort dauert es nur länger */
-const neuerRaum = () => vm.createContext(vm.constants && vm.constants.DONT_CONTEXTIFY || {});
+/* Ein gewöhnlicher Raum rechnet in Node ab 22.8 viel schneller als ein überwachter. Ältere kennen ihn nicht, dort
+   dauert es nur länger */
+const neuerRaum = () => vm.createContext((vm.constants && vm.constants.DONT_CONTEXTIFY) || {});
 class Raum {
   constructor(dateien, davor) {
     this.ctx = neuerRaum();
@@ -27,14 +32,21 @@ class Raum {
     this.TEST = this.js('TEST');
     this.dateien = dateien;
   }
-  lade(datei) { vm.runInContext(lies(datei), this.ctx, { filename: datei }); }
+  lade(datei) {
+    vm.runInContext(lies(datei), this.ctx, { filename: datei });
+  }
   /* Ausdruck im Raum auswerten. So kommt man auch an die Namen, die nicht an window hängen */
-  js(text) { return vm.runInContext(text, this.ctx); }
-  weiter(ms) { this.TEST.weiter(ms); }
+  js(text) {
+    return vm.runInContext(text, this.ctx);
+  }
+  weiter(ms) {
+    this.TEST.weiter(ms);
+  }
 }
 
 /* Die ganze Seite. hash wählt die Welt wie in der Adresse, speicher ist der localStorage von früher,
-   stand die Einstellungen daraus, ton schaltet das Mischpult dazu, malt hält schon beim Laden jeden Zeichenbefehl fest */
+   stand die Einstellungen daraus, ton schaltet das Mischpult dazu, malt hält schon beim Laden jeden Zeichenbefehl fest
+   */
 function seite({ welt = 'bf', saat = 1, speicher = {}, stand = {}, ton = false, malt = false } = {}) {
   const r = new Raum(SEITE, ['tests/raum/browser.js']);
   r.TEST.saeen(saat);
@@ -67,7 +79,7 @@ function hoere(r) {
       };
     }
   };
-  const zahlen = a => a.map(v => typeof v === 'number' ? v.toFixed(2) : typeof v === 'string' ? v : '').join();
+  const zahlen = a => a.map(v => (typeof v === 'number' ? v.toFixed(2) : typeof v === 'string' ? v : '')).join();
   mit(r.js('Snd'), ['tone', 'noise']);
   mit(r.js('BFK'), ['spiel']);
   mit(r.js('MCK'), ['ton', 'tier', 'block']);
@@ -85,17 +97,26 @@ function server({ saat = 1, dateien = {} } = {}) {
 }
 
 /* Seiten an einen Server hängen: Was die einen senden, kommt sofort beim anderen an.
-   weiter(ms) dreht alle Uhren zusammen, letzte[seite][art] ist die jeweils letzte Nachricht, netz() die Prüfsumme über alles Gesendete */
+   weiter(ms) dreht alle Uhren zusammen, letzte[seite][art] ist die jeweils letzte Nachricht, netz() die Prüfsumme über
+   alles Gesendete */
 function verbinde(s, seiten) {
-  const wer = new Map(), letzte = seiten.map(() => ({}));
+  const wer = new Map(),
+    letzte = seiten.map(() => ({}));
   let nr = 0, summe = 0, anzahl = 0;
-  const merke = t => { summe = Math.imul(summe ^ parseInt(abdruck(t), 16), 16777619); anzahl++; };
+  const merke = t => {
+    summe = Math.imul(summe ^ parseInt(abdruck(t), 16), 16777619);
+    anzahl++;
+  };
   const verteile = () => {
     while (s.TEST.post.length) {
       const [an, was] = s.TEST.post.shift(), ziel = wer.get(an);
       if (!ziel) continue;
       merke(was);
-      if (typeof was === 'number') { wer.delete(an); ziel.l.close(was); continue; }
+      if (typeof was === 'number') {
+        wer.delete(an);
+        ziel.l.close(was);
+        continue;
+      }
       const m = JSON.parse(was);
       letzte[ziel.wem][m[0]] = m;
       if (ziel.l.onmessage) ziel.l.onmessage({ data: was });
@@ -105,10 +126,19 @@ function verbinde(s, seiten) {
     q.TEST.leitungen.push = l => {
       const ich = ++nr, zu = l.close.bind(l);
       wer.set(ich, { l, wem });
-      l.hin = t => { merke(t); s.dienst.text(ich, t); };
-      l.close = code => { if (wer.delete(ich)) s.dienst.raus(ich); zu(code); };
+      l.hin = t => {
+        merke(t);
+        s.dienst.text(ich, t);
+      };
+      l.close = code => {
+        if (wer.delete(ich)) s.dienst.raus(ich);
+        zu(code);
+      };
       s.dienst.rein(ich, 'test' + wem);
-      q.js('setTimeout')(() => { l.readyState = 1; l.onopen(); }, 5);
+      q.js('setTimeout')(() => {
+        l.readyState = 1;
+        l.onopen();
+      }, 5);
       return ich;
     };
   });
@@ -122,18 +152,19 @@ function verbinde(s, seiten) {
 }
 
 /* ---------- Fingerabdrücke ---------- */
-const rund = v => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v;
+const rund = v => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v);
 /* Kurze Prüfsumme über Zahlen, Texte, Listen und einfache Objekte. Gerundet, damit a+b+c und a+(b+c) gleich gelten */
 function abdruck(v) {
-  const t = JSON.stringify(v, (k, x) => x === undefined ? null : rund(x));
+  const t = JSON.stringify(v, (k, x) => (x === undefined ? null : rund(x)));
   let h = 2166136261;
   for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 /* Nur diese Felder, der Reihe nach. So stört es nicht, wenn eine Figur später ein Feld dazubekommt */
-const nimm = (o, felder) => o ? felder.map(f => o[f]) : null;
+const nimm = (o, felder) => (o ? felder.map(f => o[f]) : null);
 
-/* Eine Zeile im Protokoll einer Runde: lesbarer Kurzstand, dann je eine Prüfsumme für Spielstand, Klang, Anzeige und Bild */
+/* Eine Zeile im Protokoll einer Runde: lesbarer Kurzstand, dann je eine Prüfsumme für Spielstand, Klang, Anzeige und
+   Bild */
 function zeile(r, kurz, stand, malen) {
   const s = r.TEST.spur;
   let bild = '';
@@ -148,15 +179,21 @@ function zeile(r, kurz, stand, malen) {
 }
 const hex = n => (n >>> 0).toString(16).padStart(8, '0');
 
-/* Vergleicht mit dem Protokoll in tests/werte/. PRUEFWERTE=neu schreibt es neu: nur, wenn sich etwas mit Absicht ändert */
+/* Vergleicht mit dem Protokoll in tests/werte/. PRUEFWERTE=neu schreibt es neu: nur, wenn sich etwas mit Absicht ändert
+   */
 function vergleiche(name, zeilen) {
   const datei = path.join(__dirname, 'werte', name + '.txt'), ist = zeilen.join('\n') + '\n';
-  if (process.env.PRUEFWERTE === 'neu') { fs.writeFileSync(datei, ist); return; }
+  if (process.env.PRUEFWERTE === 'neu') {
+    fs.writeFileSync(datei, ist);
+    return;
+  }
   assert.ok(fs.existsSync(datei), `${name}: noch keine Prüfwerte. Anlegen mit PRUEFWERTE=neu node --test`);
   const soll = fs.readFileSync(datei, 'utf8').split('\n');
   const i = soll.findIndex((z, n) => z !== ist.split('\n')[n]);
-  assert.ok(i < 0 && soll.length === ist.split('\n').length,
-    `${name}: ab Zeile ${i + 1} anders.\n  vorher ${soll[i]}\n  jetzt  ${ist.split('\n')[i]}`);
+  assert.ok(
+    i < 0 && soll.length === ist.split('\n').length,
+    `${name}: ab Zeile ${i + 1} anders.\n  vorher ${soll[i]}\n  jetzt  ${ist.split('\n')[i]}`
+  );
 }
 
 module.exports = { WURZEL, SEITE, SERVER, ort, lies, seite, server, verbinde, abdruck, nimm, zeile, vergleiche };

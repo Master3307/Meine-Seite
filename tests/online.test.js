@@ -11,7 +11,9 @@ const DT = 1 / 30;
 /* Zwei Seiten melden sich über das Menü an. welt: Knopf im Minecraft-Menü (Überleben oder Kreativ) */
 function treffen(spiel, stand, { saat = 1, dateien = {}, welt = {} } = {}) {
   const s = server({ saat, dateien });
-  const seiten = ['Anna', 'Ben'].map((name, i) => seite({ welt: spiel, saat: saat * 10 + i, stand: { ...stand, name } }));
+  const seiten = ['Anna', 'Ben'].map((name, i) =>
+    seite({ welt: spiel, saat: saat * 10 + i, stand: { ...stand, name } })
+  );
   const leitung = verbinde(s, seiten);
   for (const q of seiten) {
     knopf(q, 'online');
@@ -21,9 +23,12 @@ function treffen(spiel, stand, { saat = 1, dateien = {}, welt = {} } = {}) {
   for (let i = 0; i < 5; i++) leitung.weiter(30);
   return { s, seiten, leitung };
 }
-function pruefe({ s, seiten }) { for (const r of [s, ...seiten]) assert.deepEqual(r.TEST.fehler, []); }
+function pruefe({ s, seiten }) {
+  for (const r of [s, ...seiten]) assert.deepEqual(r.TEST.fehler, []);
+}
 
-/* Bis eine halbe Minute vor Schluss bekommen die Menschen auf dem Server immer wieder Leben, sonst wäre die Runde zu früh vorbei */
+/* Bis eine halbe Minute vor Schluss bekommen die Menschen auf dem Server immer wieder Leben, sonst wäre die Runde zu
+   früh vorbei */
 function insel({ saat, d3, team, sekunden }) {
   const t = treffen('fn', { fn3: d3, f3q: 1, fnM: team }, { saat }), { s, seiten, leitung } = t, zeilen = [];
   for (const q of seiten) knopf(q, 'nz-bereit', { an: 1 });
@@ -31,14 +36,22 @@ function insel({ saat, d3, team, sekunden }) {
   assert.ok(leitung.letzte[0].start && leitung.letzte[1].start, 'die Runde startet');
   const tue = seiten.map((q, i) => fn.steuere(q, saat + i, d3, true));
   for (let i = 0; i <= sekunden * 30; i++) {
-    const g = s.js('GAMES.fn.regeln.g'), aus = seiten.every(q => q.ST.mode === 'over');
+    const g = s.js('GAMES.fn.regeln.g'),
+      aus = seiten.every(q => q.ST.mode === 'over');
     if (i % 300 === 0 || aus) {
       const blick = seiten.map(q => `${fn.kurz(q.spiel.regeln.g)} ${abdruck(fn.stand(q.spiel.regeln.g))}`).join(' / ');
-      zeilen.push(`${String(i / 30 | 0).padStart(3)} s Server ${abdruck(fn.stand(g))} | ${blick} | Nachrichten ${leitung.netz()}`);
+      zeilen.push(
+        `${String((i / 30) | 0).padStart(3)} s Server ${abdruck(fn.stand(g))} | ${blick} | Nachrichten ${leitung.netz()}`
+      );
     }
     if (aus) break;
     if (i < (sekunden - 30) * 30) for (const e of g.all) if (e.mensch && !e.dead) e.hp = Math.max(e.hp, 80);
-    seiten.forEach((q, n) => { if (q.ST.mode === 'play') { tue[n](q.spiel.regeln.g, i); q.spiel.update(DT); } });
+    seiten.forEach((q, n) => {
+      if (q.ST.mode === 'play') {
+        tue[n](q.spiel.regeln.g, i);
+        q.spiel.update(DT);
+      }
+    });
     leitung.weiter(1000 * DT);
   }
   pruefe(t);
@@ -52,7 +65,10 @@ test('Online: Letzte Insel in 3D im Duo', () =>
   vergleiche('online-fn-3d', insel({ saat: 32, d3: true, team: 2, sekunden: 90 })));
 
 test('Online: Battlefront im Trupp', () => {
-  const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }), { s, seiten, leitung } = t, [anna, ben] = seiten, zeilen = [];
+  const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }),
+    { s, seiten, leitung } = t,
+    [anna, ben] = seiten,
+    zeilen = [];
   knopf(anna, 'kg');
   leitung.weiter(30);
   knopf(ben, 'kb', { c: leitung.letzte[0].trupp[1].c });
@@ -61,18 +77,23 @@ test('Online: Battlefront im Trupp', () => {
   for (let i = 0; i < 30 * 30 && !leitung.letzte[1].start; i++) leitung.weiter(1000 * DT);
   assert.ok(leitung.letzte[0].start && leitung.letzte[1].start, 'die Runde startet');
   for (let i = 0; i <= 210 * 30; i++) {
-    const g = s.js('GAMES.bf.regeln.g'), aus = seiten.every(q => q.ST.mode === 'over');
+    const g = s.js('GAMES.bf.regeln.g'),
+      aus = seiten.every(q => q.ST.mode === 'over');
     if (i % 300 === 0 || aus) {
       const blick = seiten.map(q => abdruck(bf.stand(q.spiel.regeln.g))).join(' ');
-      zeilen.push(`${String(i / 30 | 0).padStart(3)} s ${bf.kurz(g)} ${abdruck(bf.stand(g))} | Seiten ${blick}`
-        + ` | Nachrichten ${leitung.netz()}`);
+      zeilen.push(
+        `${String((i / 30) | 0).padStart(3)} s ${bf.kurz(g)} ${abdruck(bf.stand(g))} | Seiten ${blick}` +
+          ` | Nachrichten ${leitung.netz()}`
+      );
     }
     if (aus) break;
     if (g.hp < 60 && i < 150 * 30) g.hp = 60;
     for (const q of seiten) {
-      if (q.ST.mode === 'pick') { if (i % 20 === 0) q.spiel.pickKey('Digit' + (1 + i / 20 % 3)); }
-      else if (q.ST.mode === 'play') bf.schuetze(q, q.spiel.regeln.g, i);
-      if (q.ST.mode === 'play') q.spiel.update(DT); else q.spiel.idle(DT);
+      if (q.ST.mode === 'pick') {
+        if (i % 20 === 0) q.spiel.pickKey('Digit' + (1 + ((i / 20) % 3)));
+      } else if (q.ST.mode === 'play') bf.schuetze(q, q.spiel.regeln.g, i);
+      if (q.ST.mode === 'play') q.spiel.update(DT);
+      else q.spiel.idle(DT);
     }
     leitung.weiter(1000 * DT);
   }
@@ -86,15 +107,25 @@ function tiefbau(k, saat, sekunden) {
   const tue = seiten.map((q, i) => mc.steuere(q, saat + i));
   for (let i = 0; i <= sekunden * 30; i++) {
     if (i % 300 === 0) {
-      const gebaut = abdruck(Object.keys(s.TEST.dateien).sort().map(n => [n, s.TEST.dateien[n]]));
-      zeilen.push(`${String(i / 30).padStart(3)} s ${seiten.map(q => `${mc.kurz(q.js('MCW.g'))} ${abdruck(mc.stand(q))}`).join(' / ')}`
-        + ` | gespeichert ${gebaut} | Nachrichten ${leitung.netz()}`);
+      const gebaut = abdruck(
+        Object.keys(s.TEST.dateien)
+          .sort()
+          .map(n => [n, s.TEST.dateien[n]])
+      );
+      zeilen.push(
+        `${String(i / 30).padStart(3)} s ${seiten.map(q => `${mc.kurz(q.js('MCW.g'))} ${abdruck(mc.stand(q))}`).join(' / ')}` +
+          ` | gespeichert ${gebaut} | Nachrichten ${leitung.netz()}`
+      );
     }
     seiten.forEach((q, n) => {
       const g = q.js('MCW.g');
       assert.ok(g.on, 'die Verbindung hält');
       tue[n](g, i);
-      if (g.p.y < 0) { q.ST.keys.delete('Space'); q.ST.keys.add('KeyS'); } // oben hinaus: der Server nimmt nur Höhen bis -40 an
+      // oben hinaus: der Server nimmt nur Höhen bis -40 an
+      if (g.p.y < 0) {
+        q.ST.keys.delete('Space');
+        q.ST.keys.add('KeyS');
+      }
       if (q.ST.mode !== 'play') q.js('setMode')('play');
       q.spiel.update(DT);
     });
@@ -103,7 +134,12 @@ function tiefbau(k, saat, sekunden) {
   }
   s.dienst.ende();
   pruefe(t);
-  zeilen.push(`Dateien: ${Object.keys(s.TEST.dateien).sort().map(n => n + ' ' + abdruck(s.TEST.dateien[n])).join(', ')}`);
+  zeilen.push(
+    `Dateien: ${Object.keys(s.TEST.dateien)
+      .sort()
+      .map(n => n + ' ' + abdruck(s.TEST.dateien[n]))
+      .join(', ')}`
+  );
   return zeilen;
 }
 test('Online: Minecraft-Überlebenswelt zu zweit', () => vergleiche('online-mc-ueberleben', tiefbau('u', 51, 60)));

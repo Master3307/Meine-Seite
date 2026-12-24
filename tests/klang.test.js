@@ -12,13 +12,19 @@ function welle(a) {
   for (let i = 0; i < a.length; i += 5) h = Math.imul(h ^ Math.round(a[i] * 1e4), 16777619);
   return a.length + '/' + hex(h);
 }
-const zahlen = o => abdruck(Object.keys(o).sort().map(k => typeof o[k] === 'function' ? k : [k, o[k]]));
+const zahlen = o =>
+  abdruck(
+    Object.keys(o)
+      .sort()
+      .map(k => (typeof o[k] === 'function' ? k : [k, o[k]]))
+  );
 
 test('Klangrezepte von Battlefront', () => {
   const P = seite().js('BFK').probe, zeilen = [];
   for (const [n, D] of Object.entries(P.TON))
-    zeilen.push(`${n}: ${zahlen(D)} `
-      + Array.from({ length: D.n }, (_, i) => welle(P.rechne(D.d, D.f, P.SR, i))).join(' '));
+    zeilen.push(
+      `${n}: ${zahlen(D)} ` + Array.from({ length: D.n }, (_, i) => welle(P.rechne(D.d, D.f, P.SR, i))).join(' ')
+    );
   for (const [n, D] of Object.entries(P.BETT))
     zeilen.push(`Umgebung ${n}: ${zahlen(D)} ${welle(P.rechne(1, D.f, 22050))}`);
   for (const [n, [d, f, endlos]] of Object.entries(P.INSTR))
@@ -39,7 +45,8 @@ test('Klangrezepte von Minecraft', () => {
     zeilen.push(`Stimme ${n}: ${laut} ${P.kreisTier(n)} ${w.join(' ')}`);
   }
   for (const [n, [laut, d, f]] of Object.entries(P.SCHUSS)) zeilen.push(`Geschoss ${n}: ${laut} ${welle(R(d, f))}`);
-  for (const [n, f] of Object.entries(P.STOFF)) zeilen.push(`Stoff ${n}: ${welle(R(.2, f(1)))} ${welle(R(.42, f(2)))}`);
+  for (const [n, f] of Object.entries(P.STOFF))
+    zeilen.push(`Stoff ${n}: ${welle(R(0.2, f(1)))} ${welle(R(0.42, f(2)))}`);
   for (const [n, D] of Object.entries(P.BETT)) zeilen.push(`Umgebung ${n}: ${zahlen(D)} ${welle(R(1, D.f, 22050))}`);
   for (const [n, [d, f]] of Object.entries(P.INSTR))
     zeilen.push(`Instrument ${n}: ${d} ${welle(R(Math.min(d, 1), f(220)))}`);
@@ -51,17 +58,20 @@ test('Klangrezepte von Minecraft', () => {
 
 test('Noten der Musik', () => {
   const r = seite(), B = r.js('BFK').probe, M = r.js('MCK').probe, zeilen = [];
-  for (let ka = 0; ka < B.STUECK.length; ka++) for (const ak of [0, 1, 2]) {
-    const noten = [], aus = { note: (...a) => noten.push(a), schlag: (...a) => noten.push(a) };
-    for (const st of [0, 1, 2, 3, 4]) for (let n = 0; n < 256; n++) B.schritt({ n, st, ka, ak, d: .1 }, aus);
-    zeilen.push(`Battlefront, Karte ${ka + 1}, Akt ${ak + 1}: ${noten.length} Noten ${abdruck(noten)}`);
-  }
-  for (const art of ['', 'ende', 'kampf', 'platte']) M.STUECK.forEach((p, i) => {
-    const noten = [], a = { art, p, n: 0 };
-    r.TEST.saeen(i + 1);
-    for (let n = 0; n < 400; n++) M.schritt(a, (...q) => noten.push(q));
-    zeilen.push(`Minecraft ${art || 'ruhig'} ${i + 1}: ${noten.length} Noten ${abdruck(noten)}`);
-  });
+  for (let ka = 0; ka < B.STUECK.length; ka++)
+    for (const ak of [0, 1, 2]) {
+      const noten = [],
+        aus = { note: (...a) => noten.push(a), schlag: (...a) => noten.push(a) };
+      for (const st of [0, 1, 2, 3, 4]) for (let n = 0; n < 256; n++) B.schritt({ n, st, ka, ak, d: 0.1 }, aus);
+      zeilen.push(`Battlefront, Karte ${ka + 1}, Akt ${ak + 1}: ${noten.length} Noten ${abdruck(noten)}`);
+    }
+  for (const art of ['', 'ende', 'kampf', 'platte'])
+    M.STUECK.forEach((p, i) => {
+      const noten = [], a = { art, p, n: 0 };
+      r.TEST.saeen(i + 1);
+      for (let n = 0; n < 400; n++) M.schritt(a, (...q) => noten.push(q));
+      zeilen.push(`Minecraft ${art || 'ruhig'} ${i + 1}: ${noten.length} Noten ${abdruck(noten)}`);
+    });
   vergleiche('klang-noten', zeilen);
 });
 
@@ -90,7 +100,10 @@ test('Letzte Insel: jeder Klang am Mischpult', () => {
       }
       continue;
     }
-    if (k === 'step') { for (const hal of [0, 1, 2]) hoere(`step ${hal}`, () => sfx.step({ ...da, hal })); continue; }
+    if (k === 'step') {
+      for (const hal of [0, 1, 2]) hoere(`step ${hal}`, () => sfx.step({ ...da, hal }));
+      continue;
+    }
     /* Die meisten Klänge wollen einen Ort, diese fünf eine Zahl */
     const ohneOrt = !sfx[k].length || /^(mark|chest|take|click|load)$/.test(k);
     for (const zahl of [1, 4]) hoere(`${k} ${zahl}`, () => sfx[k](ohneOrt ? zahl : da, zahl));
@@ -101,11 +114,12 @@ test('Letzte Insel: jeder Klang am Mischpult', () => {
 
 test('Battlefront: jeder Klang am Mischpult, dazu Musik und Umgebung', () => {
   const { r, zeilen, hoere } = mitTon('bf'), B = r.js('BFK');
-  for (const n of Object.keys(B.probe.TON)) hoere(n, () => {
-    const q = B.spiel(n, .4, { v: .8, r: 1.1 });
-    r.weiter(50);
-    if (q) q.stopp();
-  });
+  for (const n of Object.keys(B.probe.TON))
+    hoere(n, () => {
+      const q = B.spiel(n, 0.4, { v: 0.8, r: 1.1 });
+      r.weiter(50);
+      if (q) q.stopp();
+    });
   r.js('S').mus = true;
   r.js('ST').mode = 'play';
   for (const [name, l] of Object.entries({
@@ -113,7 +127,11 @@ test('Battlefront: jeder Klang am Mischpult, dazu Musik und Umgebung', () => {
     Boss: { ka: 3, ak: 2, w: 10, ph: 'kampf', boss: 1, hp: 60, en: 2, zl: 0 },
     Sturm: { ka: 4, ak: 1, w: 8, ph: 'kampf', hp: 15, en: 20, zl: 2, ev: 'blitz' },
     Pause: { ka: 1, ak: 0, w: 5, ph: 'wahl', hp: 80, en: 0, zl: 0 },
-  })) hoere('Musik ' + name, () => { B.start(() => l); r.weiter(4000); });
+  }))
+    hoere('Musik ' + name, () => {
+      B.start(() => l);
+      r.weiter(4000);
+    });
   assert.deepEqual(r.TEST.fehler, []);
   vergleiche('klang-pult-bf', zeilen);
 });
@@ -133,7 +151,7 @@ test('Minecraft: jeder Klang am Mischpult, dazu die Lautstärkeregler', () => {
   });
   hoere('Umgebung am Meer', () => {
     for (let i = 0; i < 90; i++) {
-      K.takt(1 / 30, { b: 0, tief: 0, meer: .6, nacht: 0, bach: 0, lava: 0 });
+      K.takt(1 / 30, { b: 0, tief: 0, meer: 0.6, nacht: 0, bach: 0, lava: 0 });
       r.weiter(33);
     }
   });

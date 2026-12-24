@@ -19,23 +19,23 @@ import Network
 // MARK: - Einstellungen
 
 enum Grenzen {
-    static let leitungen = 80           // gleichzeitig offene Verbindungen
-    static let jeAnschluss = 12         // davon höchstens so viele von einem Internetanschluss
-    static let nachricht = 2048         // Bytes je Nachricht
-    static let proSekunde = 70.0        // Nachrichten pro Sekunde auf Dauer
-    static let vorrat = 140.0           // kurzzeitig erlaubter Schwung
-    static let stau = 600 * 1024        // so viel darf auf eine langsame Leitung warten
-    static let kopf = 16 * 1024         // Größe einer HTTP-Anfrage
-    static let stille = 40.0            // Sekunden ohne Lebenszeichen
-    static let datei = 4 << 20          // Größe eines Spielstands
-    static let zeilen = 200             // Meldungen der Regeln pro Stunde, damit das Protokoll klein bleibt
-    static let protokoll = 2 << 20      // ab dieser Größe fängt das Protokoll beim Start von vorn an
-    static let haengt = 20.0            // Sekunden ohne Antwort, dann startet der Server neu
-    static let koerper = 4096           // Größe einer Anfrage an /konto
-    static let konten = 8 << 20         // Größe der Kontendatei
-    static let rechner = 2              // so viele Passwörter gleichzeitig
-    static let rechenStau = 8           // so viele dürfen warten, sonst heißt es: später nochmal
-    static let antwortZeit = 15.0       // so lange darf eine Kontoanfrage dauern
+    static let leitungen = 80  // gleichzeitig offene Verbindungen
+    static let jeAnschluss = 12  // davon höchstens so viele von einem Internetanschluss
+    static let nachricht = 2048  // Bytes je Nachricht
+    static let proSekunde = 70.0  // Nachrichten pro Sekunde auf Dauer
+    static let vorrat = 140.0  // kurzzeitig erlaubter Schwung
+    static let stau = 600 * 1024  // so viel darf auf eine langsame Leitung warten
+    static let kopf = 16 * 1024  // Größe einer HTTP-Anfrage
+    static let stille = 40.0  // Sekunden ohne Lebenszeichen
+    static let datei = 4 << 20  // Größe eines Spielstands
+    static let zeilen = 200  // Meldungen der Regeln pro Stunde, damit das Protokoll klein bleibt
+    static let protokoll = 2 << 20  // ab dieser Größe fängt das Protokoll beim Start von vorn an
+    static let haengt = 20.0  // Sekunden ohne Antwort, dann startet der Server neu
+    static let koerper = 4096  // Größe einer Anfrage an /konto
+    static let konten = 8 << 20  // Größe der Kontendatei
+    static let rechner = 2  // so viele Passwörter gleichzeitig
+    static let rechenStau = 8  // so viele dürfen warten, sonst heißt es: später nochmal
+    static let antwortZeit = 15.0  // so lange darf eine Kontoanfrage dauern
 }
 
 /// PBKDF2-HMAC-SHA256, 32 Bytes. Läuft nicht auf der Spielreihe.
@@ -45,7 +45,9 @@ func pbkdf2(_ pw: String, _ salt: [UInt8], _ runden: Int) -> [UInt8]? {
     guard !p.isEmpty, p.count <= 512 else { return nil }
     let r = p.withUnsafeBufferPointer { pp in
         pp.baseAddress!.withMemoryRebound(to: CChar.self, capacity: p.count) { cp in
-            CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), cp, p.count, salt, salt.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(runden), &aus, aus.count)
+            CCKeyDerivationPBKDF(
+                CCPBKDFAlgorithm(kCCPBKDF2), cp, p.count, salt, salt.count,
+                CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(runden), &aus, aus.count)
         }
     }
     return r == kCCSuccess ? aus : nil
@@ -53,7 +55,8 @@ func pbkdf2(_ pw: String, _ salt: [UInt8], _ runden: Int) -> [UInt8]? {
 
 /// Base64 ohne + / =, passt in JSON und Adressen
 func b64url(_ d: [UInt8]) -> String {
-    Data(d).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    Data(d).base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+        .replacingOccurrences(of: "=", with: "")
 }
 
 /// Vergleich in immer gleicher Zeit, damit die Dauer nichts verrät
@@ -65,7 +68,12 @@ func gleich(_ a: String, _ b: String) -> Bool {
     return d == 0
 }
 
-let statusText = [200: "200 OK", 201: "201 Created", 204: "204 No Content", 400: "400 Bad Request", 401: "401 Unauthorized", 403: "403 Forbidden", 404: "404 Not Found", 409: "409 Conflict", 410: "410 Gone", 413: "413 Content Too Large", 415: "415 Unsupported Media Type", 422: "422 Unprocessable Content", 429: "429 Too Many Requests", 500: "500 Internal Server Error", 503: "503 Service Unavailable"]
+let statusText = [
+    200: "200 OK", 201: "201 Created", 204: "204 No Content", 400: "400 Bad Request", 401: "401 Unauthorized",
+    403: "403 Forbidden", 404: "404 Not Found", 409: "409 Conflict", 410: "410 Gone", 413: "413 Content Too Large",
+    415: "415 Unsupported Media Type", 422: "422 Unprocessable Content", 429: "429 Too Many Requests",
+    500: "500 Internal Server Error", 503: "503 Service Unavailable",
+]
 
 struct Optionen {
     var port: UInt16 = 8787
@@ -111,11 +119,11 @@ final class Leitung {
     let nr: Int
     let draht: NWConnection
     var puffer: [UInt8] = []
-    var teil: [UInt8]?                  // angefangene Nachricht, die in Stücken kommt
-    var anschluss = ""                  // nur im Arbeitsspeicher, für das Limit je Anschluss
-    var spielt = false                  // WebSocket-Handschlag fertig
-    var wartet = false                  // Kontoanfrage: die Antwort kommt gleich
-    var fuer: String?                   // erlaubte Herkunft für die Antwort
+    var teil: [UInt8]?  // angefangene Nachricht, die in Stücken kommt
+    var anschluss = ""  // nur im Arbeitsspeicher, für das Limit je Anschluss
+    var spielt = false  // WebSocket-Handschlag fertig
+    var wartet = false  // Kontoanfrage: die Antwort kommt gleich
+    var fuer: String?  // erlaubte Herkunft für die Antwort
     var zu = false
     var stau = 0
     var vorrat = Grenzen.vorrat
@@ -132,7 +140,7 @@ final class Leitung {
 
 final class Server {
     let o: Optionen
-    let reihe = DispatchQueue(label: "spiel", qos: .userInteractive)   // alles läuft nacheinander auf dieser Reihe
+    let reihe = DispatchQueue(label: "spiel", qos: .userInteractive)  // alles läuft nacheinander auf dieser Reihe
     var leitungen: [Int: Leitung] = [:]
     var naechste = 1
     var horcher: NWListener?
@@ -145,7 +153,7 @@ final class Server {
     var stunde = 0.0
     var js: JSContext!
     var dienst: JSValue!
-    var rechnend = 0                    // Passwörter in Arbeit oder wartend, nur auf der Reihe benutzt
+    var rechnend = 0  // Passwörter in Arbeit oder wartend, nur auf der Reihe benutzt
     let rechner: OperationQueue = {
         let q = OperationQueue()
         q.maxConcurrentOperationCount = Grenzen.rechner
@@ -171,17 +179,25 @@ final class Server {
         }
         let schreibe: @convention(block) (String) -> Void = { [weak self] in self?.melde($0) }
         let lade: @convention(block) (String) -> String? = { [weak self] name in self?.lade(name) }
-        let speichere: @convention(block) (String, String) -> Bool = { [weak self] name, text in self?.speichere(name, text) ?? false }
+        let speichere: @convention(block) (String, String) -> Bool = { [weak self] name, text in
+            self?.speichere(name, text) ?? false
+        }
         let takt: @convention(block) (Int) -> Void = { [weak self] ms in self?.takt(ms) }
         let zeit: @convention(block) () -> Double = { sekunden() * 1000 }
-        let antwort: @convention(block) (Int, Int, String) -> Void = { [weak self] nr, code, text in self?.kontoAntwort(nr, code, text) }
-        let hash: @convention(block) (String, String, Int, Int) -> Bool = { [weak self] pw, salz, runden, id in self?.rechne(pw, salz, runden, id) ?? false }
+        let antwort: @convention(block) (Int, Int, String) -> Void = { [weak self] nr, code, text in
+            self?.kontoAntwort(nr, code, text)
+        }
+        let hash: @convention(block) (String, String, Int, Int) -> Bool = { [weak self] pw, salz, runden, id in
+            self?.rechne(pw, salz, runden, id) ?? false
+        }
         let zufall: @convention(block) (Int) -> String = { n in
             var b = [UInt8](repeating: 0, count: min(64, max(8, n)))
             arc4random_buf(&b, b.count)
             return b64url(b)
         }
-        let sha: @convention(block) (String) -> String = { Data(SHA256.hash(data: Data($0.utf8))).base64EncodedString() }
+        let sha: @convention(block) (String) -> String = {
+            Data(SHA256.hash(data: Data($0.utf8))).base64EncodedString()
+        }
         let vergleich: @convention(block) (String, String) -> Bool = { gleich($0, $1) }
         wirt.setObject(sende, forKeyedSubscript: "sende" as NSString)
         wirt.setObject(trenne, forKeyedSubscript: "trenne" as NSString)
@@ -197,21 +213,32 @@ final class Server {
         wirt.setObject(vergleich, forKeyedSubscript: "gleich" as NSString)
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
-        for name in ["umgebung.js", "core.js", "fn.js", "fn3r.js", "mcwelt.js", "bf.js", "erfolge.js", "raeume.js", "konten.js"] {
+        for name in [
+            "umgebung.js", "core.js", "fn.js", "fn3r.js", "mcwelt.js", "bf.js", "erfolge.js", "raeume.js", "konten.js",
+        ] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {
                 log("\(name) fehlt im Programmordner")
                 exit(1)
             }
             js.evaluateScript(code, withSourceURL: datei)
-            if fehler > 0 { log("Abbruch: \(name) ließ sich nicht laden"); exit(1) }
+            if fehler > 0 {
+                log("Abbruch: \(name) ließ sich nicht laden")
+                exit(1)
+            }
         }
         dienst = js.evaluateScript("dienst")
-        guard dienst.isObject else { log("raeume.js meldet keinen Dienst an"); exit(1) }
+        guard dienst.isObject else {
+            log("raeume.js meldet keinen Dienst an")
+            exit(1)
+        }
     }
 
     func melde(_ text: String) {
-        if sekunden() - stunde > 3600 { stunde = sekunden(); zeilen = 0 }
+        if sekunden() - stunde > 3600 {
+            stunde = sekunden()
+            zeilen = 0
+        }
         zeilen += 1
         if zeilen <= Grenzen.zeilen { log(String(text.prefix(600))) }
     }
@@ -222,7 +249,9 @@ final class Server {
     // MARK: Spielstände (nur einfache Namen, nur im Datenordner)
 
     func pfad(_ name: String) -> URL? {
-        guard (1...40).contains(name.count), name.allSatisfy({ $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") }) else { return nil }
+        guard (1...40).contains(name.count),
+            name.allSatisfy({ $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "-") })
+        else { return nil }
         return o.daten.appendingPathComponent(name + ".json")
     }
 
@@ -238,8 +267,8 @@ final class Server {
         let neu = p.appendingPathExtension("neu")
         do {
             try Data(text.utf8).write(to: neu)
-            chmod(neu.path, 0o600)                            // nur dieser Benutzer darf lesen
-            return rename(neu.path, p.path) == 0            // erst ganz schreiben, dann austauschen
+            chmod(neu.path, 0o600)  // nur dieser Benutzer darf lesen
+            return rename(neu.path, p.path) == 0  // erst ganz schreiben, dann austauschen
         } catch {
             log("Speichern von \(name) ging nicht: \(error.localizedDescription)")
             return false
@@ -249,7 +278,11 @@ final class Server {
     // MARK: Passwörter auf eigener Reihe, Antworten auf Kontoanfragen
 
     func rechne(_ pw: String, _ salz: String, _ runden: Int, _ id: Int) -> Bool {
-        guard rechnend < Grenzen.rechner + Grenzen.rechenStau, let s = Data(base64Encoded: salz.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/") + String(repeating: "=", count: (4 - salz.count % 4) % 4)), s.count == 16 else { return false }
+        guard rechnend < Grenzen.rechner + Grenzen.rechenStau,
+            let s = Data(
+                base64Encoded: salz.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+                    + String(repeating: "=", count: (4 - salz.count % 4) % 4)), s.count == 16
+        else { return false }
         let n = min(2_000_000, max(100_000, runden)), salt = [UInt8](s)
         rechnend += 1
         rechner.addOperation { [weak self] in
@@ -275,11 +308,15 @@ final class Server {
         uhr?.cancel()
         uhr = nil
         if ms <= 0 {
-            if let w = wach { ProcessInfo.processInfo.endActivity(w); wach = nil }
+            if let w = wach {
+                ProcessInfo.processInfo.endActivity(w)
+                wach = nil
+            }
             return
         }
         if wach == nil {
-            wach = ProcessInfo.processInfo.beginActivity(options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Online-Runde")
+            wach = ProcessInfo.processInfo.beginActivity(
+                options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical], reason: "Online-Runde")
         }
         letzterTakt = sekunden()
         let u = DispatchSource.makeTimerSource(flags: .strict, queue: reihe)
@@ -309,7 +346,10 @@ final class Server {
         }
         horcher!.stateUpdateHandler = { [weak self] z in
             if case .ready = z { log("Spielserver bereit auf 127.0.0.1:\(self?.o.port ?? 0)") }
-            if case .failed(let e) = z { log("Server gestoppt: \(e)"); exit(1) }
+            if case .failed(let e) = z {
+                log("Server gestoppt: \(e)")
+                exit(1)
+            }
         }
         horcher!.newConnectionHandler = { [weak self] c in self?.neu(c) }
         horcher!.start(queue: reihe)
@@ -322,20 +362,27 @@ final class Server {
         waechter()
     }
 
-    /// Fragt alle fünf Sekunden nach, ob die Reihe noch arbeitet. Bleibt die Antwort aus, beendet sich das Programm und macOS startet es neu.
+    /// Fragt alle fünf Sekunden nach, ob die Reihe noch arbeitet. Bleibt die Antwort aus, beendet sich das Programm
+    /// und macOS startet es neu.
     func waechter() {
         Thread.detachNewThread { [self] in
             while true {
                 let da = DispatchSemaphore(value: 0)
                 reihe.async { da.signal() }
-                if da.wait(timeout: .now() + Grenzen.haengt) == .timedOut { log("Server hängt, Neustart"); exit(2) }
+                if da.wait(timeout: .now() + Grenzen.haengt) == .timedOut {
+                    log("Server hängt, Neustart")
+                    exit(2)
+                }
                 Thread.sleep(forTimeInterval: 5)
             }
         }
     }
 
     func neu(_ c: NWConnection) {
-        guard leitungen.count < Grenzen.leitungen else { c.cancel(); return }
+        guard leitungen.count < Grenzen.leitungen else {
+            c.cancel()
+            return
+        }
         let l = Leitung(naechste, c)
         naechste += 1
         leitungen[l.nr] = l
@@ -348,13 +395,14 @@ final class Server {
         }
         c.start(queue: reihe)
         hoere(l)
-        reihe.asyncAfter(deadline: .now() + 8) { [weak self, weak l] in   // wer nur verbindet und nichts sagt, fliegt raus
+        reihe.asyncAfter(deadline: .now() + 8) { [weak self, weak l] in  // wer nur verbindet und nichts sagt, fliegt raus
             if let l = l, !l.spielt, !l.wartet { self?.weg(l) }
         }
     }
 
     func hoere(_ l: Leitung) {
-        l.draht.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self, weak l] daten, _, fertig, f in
+        l.draht.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) {
+            [weak self, weak l] daten, _, fertig, f in
             guard let s = self, let l = l, !l.zu else { return }
             if let d = daten, !d.isEmpty {
                 l.puffer.append(contentsOf: d)
@@ -384,11 +432,17 @@ final class Server {
     func stuecke(_ b: ArraySlice<UInt8>) -> (inhalt: [UInt8]?, kaputt: Bool) {
         var i = b.startIndex, aus: [UInt8] = []
         while true {
-            guard let z = b[i...].indices.dropLast().first(where: { b[$0] == 13 && b[$0 + 1] == 10 }) else { return (nil, b.count > Grenzen.koerper * 2) }
+            guard let z = b[i...].indices.dropLast().first(where: { b[$0] == 13 && b[$0 + 1] == 10 }) else {
+                return (nil, b.count > Grenzen.koerper * 2)
+            }
             let zeile = String(decoding: b[i..<z], as: UTF8.self).split(separator: ";").first.map(String.init) ?? ""
-            guard let n = Int(zeile.trimmingCharacters(in: .whitespaces), radix: 16), n >= 0, aus.count + n <= Grenzen.koerper else { return ([], true) }
+            guard let n = Int(zeile.trimmingCharacters(in: .whitespaces), radix: 16), n >= 0,
+                aus.count + n <= Grenzen.koerper
+            else { return ([], true) }
             i = z + 2
-            if n == 0 { return b.endIndex - i >= 2 ? (b[i] == 13 && b[i + 1] == 10 ? (aus, false) : ([], true)) : (nil, false) }
+            if n == 0 {
+                return b.endIndex - i >= 2 ? (b[i] == 13 && b[i + 1] == 10 ? (aus, false) : ([], true)) : (nil, false)
+            }
             guard b.endIndex - i >= n + 2 else { return (nil, false) }
             aus += b[i..<(i + n)]
             guard b[i + n] == 13, b[i + n + 1] == 10 else { return ([], true) }
@@ -398,7 +452,11 @@ final class Server {
 
     func anfrage(_ l: Leitung) {
         guard !l.wartet else { return }
-        guard let ende = l.puffer.indices.dropLast(3).first(where: { l.puffer[$0] == 13 && l.puffer[$0 + 1] == 10 && l.puffer[$0 + 2] == 13 && l.puffer[$0 + 3] == 10 }) else {
+        guard
+            let ende = l.puffer.indices.dropLast(3).first(where: {
+                l.puffer[$0] == 13 && l.puffer[$0 + 1] == 10 && l.puffer[$0 + 2] == 13 && l.puffer[$0 + 3] == 10
+            })
+        else {
             if l.puffer.count > Grenzen.kopf { weg(l) }
             return
         }
@@ -410,84 +468,147 @@ final class Server {
             guard let i = z.firstIndex(of: ":") else { continue }
             kopf[z[..<i].lowercased()] = z[z.index(after: i)...].trimmingCharacters(in: .whitespaces)
         }
-        guard erste.count == 3, ["GET", "POST", "OPTIONS"].contains(erste[0]) else { l.puffer.removeAll(); antworte(l, "405 Method Not Allowed", "Nur GET und POST"); return }
+        guard erste.count == 3, ["GET", "POST", "OPTIONS"].contains(erste[0]) else {
+            l.puffer.removeAll()
+            antworte(l, "405 Method Not Allowed", "Nur GET und POST")
+            return
+        }
         let art = String(erste[0])
         let weg = erste[1].split(separator: "?", maxSplits: 1).first.map(String.init) ?? "/"
         let von = kopf["origin"] ?? "", erlaubt = o.herkunft.contains(von)
         l.anschluss = kopf["cf-connecting-ip"].map(anschluss) ?? "lokal"
 
         // POST und OPTIONS gibt es nur für /konto
-        if art != "GET" && weg != "/konto" { l.puffer.removeAll(); antworte(l, "405 Method Not Allowed", "Nur GET"); return }
+        if art != "GET" && weg != "/konto" {
+            l.puffer.removeAll()
+            antworte(l, "405 Method Not Allowed", "Nur GET")
+            return
+        }
         // Körper einer POST-Anfrage: nur klein
         var koerper: [UInt8] = []
         if art == "POST" {
             let rest = l.puffer[(ende + 4)...]
             if kopf["transfer-encoding"]?.lowercased() == "chunked" {
                 let (inhalt, kaputt) = stuecke(rest)
-                if kaputt { l.puffer.removeAll(); antworte(l, "400 Bad Request", "Unlesbar"); return }
-                guard let i = inhalt else { return }                  // auf den Rest warten
+                if kaputt {
+                    l.puffer.removeAll()
+                    antworte(l, "400 Bad Request", "Unlesbar")
+                    return
+                }
+                guard let i = inhalt else { return }  // auf den Rest warten
                 koerper = i
             } else {
-                guard let n = kopf["content-length"].flatMap({ Int($0) }), n >= 0 else { l.puffer.removeAll(); antworte(l, "411 Length Required", "Länge fehlt"); return }
-                guard n <= Grenzen.koerper else { l.puffer.removeAll(); antworte(l, "413 Content Too Large", "Zu groß"); return }
-                guard rest.count >= n else { return }                  // auf den Rest warten
+                guard let n = kopf["content-length"].flatMap({ Int($0) }), n >= 0 else {
+                    l.puffer.removeAll()
+                    antworte(l, "411 Length Required", "Länge fehlt")
+                    return
+                }
+                guard n <= Grenzen.koerper else {
+                    l.puffer.removeAll()
+                    antworte(l, "413 Content Too Large", "Zu groß")
+                    return
+                }
+                guard rest.count >= n else { return }  // auf den Rest warten
                 koerper = Array(rest.prefix(n))
             }
         }
         l.puffer.removeAll()
 
         if weg == "/konto" {
-            guard erlaubt else { antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen"); return }
-            if art == "OPTIONS" {
-                antworte(l, "204 No Content", "", fuer: von, extra: "Access-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 600\r\n")
+            guard erlaubt else {
+                antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen")
                 return
             }
-            guard art == "POST" else { antworte(l, "405 Method Not Allowed", "Nur POST", fuer: von); return }
-            guard (kopf["content-type"] ?? "").lowercased().hasPrefix("text/plain") else { antworte(l, "415 Unsupported Media Type", "Nur text/plain", fuer: von); return }
-            guard let body = String(bytes: koerper, encoding: .utf8) else { antworte(l, "400 Bad Request", "Unlesbar", fuer: von); return }
+            if art == "OPTIONS" {
+                antworte(
+                    l, "204 No Content", "", fuer: von,
+                    extra:
+                        "Access-Control-Allow-Methods: POST\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 600\r\n"
+                )
+                return
+            }
+            guard art == "POST" else {
+                antworte(l, "405 Method Not Allowed", "Nur POST", fuer: von)
+                return
+            }
+            guard (kopf["content-type"] ?? "").lowercased().hasPrefix("text/plain") else {
+                antworte(l, "415 Unsupported Media Type", "Nur text/plain", fuer: von)
+                return
+            }
+            guard let body = String(bytes: koerper, encoding: .utf8) else {
+                antworte(l, "400 Bad Request", "Unlesbar", fuer: von)
+                return
+            }
             l.wartet = true
             l.fuer = von
             reihe.asyncAfter(deadline: .now() + Grenzen.antwortZeit) { [weak self, weak l] in
-                if let l = l, l.wartet { self?.kontoAntwort(l.nr, 503, "{\"f\":\"Der Server braucht gerade zu lange. Versuch es gleich nochmal.\"}") }
+                if let l = l, l.wartet {
+                    self?.kontoAntwort(
+                        l.nr, 503, "{\"f\":\"Der Server braucht gerade zu lange. Versuch es gleich nochmal.\"}")
+                }
             }
             ruf("konto", [l.nr, body, l.anschluss])
             return
         }
-        guard art == "GET" else { antworte(l, "405 Method Not Allowed", "Nur GET"); return }
+        guard art == "GET" else {
+            antworte(l, "405 Method Not Allowed", "Nur GET")
+            return
+        }
 
         if weg == "/spiel", kopf["upgrade"]?.lowercased() == "websocket" {
-            guard erlaubt else { antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen"); return }
-            guard let schluessel = kopf["sec-websocket-key"], schluessel.count == 24, kopf["sec-websocket-version"] == "13" else {
+            guard erlaubt else {
+                antworte(l, "403 Forbidden", "Diese Seite darf den Server nicht benutzen")
+                return
+            }
+            guard let schluessel = kopf["sec-websocket-key"], schluessel.count == 24,
+                kopf["sec-websocket-version"] == "13"
+            else {
                 antworte(l, "400 Bad Request", "Kein gültiger WebSocket")
                 return
             }
-            guard leitungen.values.filter({ $0.spielt && $0.anschluss == l.anschluss }).count < Grenzen.jeAnschluss else {
+            guard leitungen.values.filter({ $0.spielt && $0.anschluss == l.anschluss }).count < Grenzen.jeAnschluss
+            else {
                 antworte(l, "429 Too Many Requests", "Zu viele Verbindungen von diesem Anschluss")
                 return
             }
-            let summe = Data(Insecure.SHA1.hash(data: Data((schluessel + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8))).base64EncodedString()
+            let summe = Data(Insecure.SHA1.hash(data: Data((schluessel + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").utf8)))
+                .base64EncodedString()
             l.spielt = true
             l.zuletzt = sekunden()
-            l.draht.send(content: Data("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(summe)\r\n\r\n".utf8), completion: .contentProcessed { _ in })
+            l.draht.send(
+                content: Data(
+                    "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(summe)\r\n\r\n"
+                        .utf8), completion: .contentProcessed { _ in })
             ruf("rein", [l.nr, l.anschluss])
             if !l.puffer.isEmpty { rahmen(l) }
         } else if weg == "/status" {
             antworte(l, "200 OK", ruf("status")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)
         } else if weg == "/rangliste" {
-            antworte(l, "200 OK", ruf("rangliste")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)
+            antworte(
+                l, "200 OK", ruf("rangliste")?.toString() ?? "{}", art: "application/json", fuer: erlaubt ? von : nil)
         } else if weg == "/" {
-            antworte(l, "200 OK", "Hier läuft der Spielserver von „Was Justus zockt“. Gespielt wird auf https://justusswf-glitch.github.io/Meine-Seite/")
+            antworte(
+                l, "200 OK",
+                "Hier läuft der Spielserver von „Was Justus zockt“. Gespielt wird auf https://justusswf-glitch.github.io/Meine-Seite/"
+            )
         } else {
             antworte(l, "404 Not Found", "Gibt es hier nicht")
         }
     }
 
-    func antworte(_ l: Leitung, _ status: String, _ text: String, art: String = "text/plain", fuer: String? = nil, extra: String = "") {
-        var k = "HTTP/1.1 \(status)\r\nContent-Type: \(art); charset=utf-8\r\nContent-Length: \(text.utf8.count)\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n" + extra
+    func antworte(
+        _ l: Leitung, _ status: String, _ text: String, art: String = "text/plain", fuer: String? = nil,
+        extra: String = ""
+    ) {
+        var k =
+            "HTTP/1.1 \(status)\r\nContent-Type: \(art); charset=utf-8\r\nContent-Length: \(text.utf8.count)\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n"
+            + extra
         if let f = fuer { k += "Access-Control-Allow-Origin: \(f)\r\nVary: Origin\r\n" }
-        l.draht.send(content: Data((k + "\r\n" + text).utf8), contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { [weak self, weak l] _ in
-            self?.reihe.asyncAfter(deadline: .now() + 0.2) { if let l = l { self?.weg(l) } }
-        })
+        l.draht.send(
+            content: Data((k + "\r\n" + text).utf8), contentContext: .finalMessage, isComplete: true,
+            completion: .contentProcessed { [weak self, weak l] _ in
+                self?.reihe.asyncAfter(deadline: .now() + 0.2) { if let l = l { self?.weg(l) } }
+            })
     }
 
     // MARK: WebSocket-Rahmen
@@ -499,15 +620,24 @@ final class Server {
             let da = l.puffer.count - ab
             guard da >= 2 else { return }
             let a = l.puffer[ab], b = l.puffer[ab + 1]
-            guard a & 0x70 == 0, b & 0x80 != 0 else { trenne(l, 1002); return }
+            guard a & 0x70 == 0, b & 0x80 != 0 else {
+                trenne(l, 1002)
+                return
+            }
             var laenge = Int(b & 0x7f), vor = 2
-            if laenge == 127 { trenne(l, 1009); return }
+            if laenge == 127 {
+                trenne(l, 1009)
+                return
+            }
             if laenge == 126 {
                 guard da >= 4 else { return }
                 laenge = Int(l.puffer[ab + 2]) << 8 | Int(l.puffer[ab + 3])
                 vor = 4
             }
-            guard laenge <= Grenzen.nachricht else { trenne(l, 1009); return }
+            guard laenge <= Grenzen.nachricht else {
+                trenne(l, 1009)
+                return
+            }
             guard da >= vor + 4 + laenge else { return }
             let m = ab + vor
             var inhalt = [UInt8](repeating: 0, count: laenge)
@@ -522,15 +652,26 @@ final class Server {
         l.zuletzt = jetzt
         l.vorrat = min(Grenzen.vorrat, l.vorrat + (jetzt - l.gefuellt) * Grenzen.proSekunde) - 1
         l.gefuellt = jetzt
-        guard l.vorrat > 0 else { trenne(l, 1008); return }
+        guard l.vorrat > 0 else {
+            trenne(l, 1008)
+            return
+        }
         switch art {
         case 8: trenne(l, 1000)
         case 9: if fertig, inhalt.count < 126 { schreibe(l, 0x8a, inhalt) }
         case 10: break
         case 1 where l.teil == nil, 0 where l.teil != nil:
             let alles = (l.teil ?? []) + inhalt
-            guard alles.count <= Grenzen.nachricht else { trenne(l, 1009); return }
-            if fertig { l.teil = nil; ruf("text", [l.nr, String(decoding: alles, as: UTF8.self)]) } else { l.teil = alles }
+            guard alles.count <= Grenzen.nachricht else {
+                trenne(l, 1009)
+                return
+            }
+            if fertig {
+                l.teil = nil
+                ruf("text", [l.nr, String(decoding: alles, as: UTF8.self)])
+            } else {
+                l.teil = alles
+            }
         default: trenne(l, 1003)
         }
     }
@@ -538,22 +679,31 @@ final class Server {
     func schreibe(_ l: Leitung, _ art: UInt8, _ inhalt: [UInt8], danach: (() -> Void)? = nil) {
         var r: [UInt8] = [art]
         let n = inhalt.count
-        if n < 126 { r.append(UInt8(n)) } else if n < 65536 { r += [126, UInt8(n >> 8), UInt8(n & 255)] } else {
+        if n < 126 {
+            r.append(UInt8(n))
+        } else if n < 65536 {
+            r += [126, UInt8(n >> 8), UInt8(n & 255)]
+        } else {
             r.append(127)
             for i in (0..<8).reversed() { r.append(UInt8((n >> (i * 8)) & 255)) }
         }
         r += inhalt
         l.stau += r.count
         let menge = r.count
-        l.draht.send(content: Data(r), completion: .contentProcessed { [weak l] _ in
-            l?.stau -= menge
-            danach?()
-        })
+        l.draht.send(
+            content: Data(r),
+            completion: .contentProcessed { [weak l] _ in
+                l?.stau -= menge
+                danach?()
+            })
     }
 
     func sende(_ nr: Int, _ text: String) {
         guard let l = leitungen[nr], l.spielt, !l.zu else { return }
-        guard l.stau < Grenzen.stau else { weg(l); return }                // Leitung kommt nicht hinterher
+        guard l.stau < Grenzen.stau else {
+            weg(l)
+            return
+        }  // Leitung kommt nicht hinterher
         schreibe(l, 0x81, Array(text.utf8))
     }
 
@@ -571,16 +721,19 @@ final class Server {
 // MARK: - Start
 
 var ausgabe = stat()
-if fstat(STDOUT_FILENO, &ausgabe) == 0, ausgabe.st_mode & S_IFMT == S_IFREG, ausgabe.st_size > Grenzen.protokoll { ftruncate(STDOUT_FILENO, 0) }
+if fstat(STDOUT_FILENO, &ausgabe) == 0, ausgabe.st_mode & S_IFMT == S_IFREG, ausgabe.st_size > Grenzen.protokoll {
+    ftruncate(STDOUT_FILENO, 0)
+}
 
 let server = Server(Optionen(CommandLine.arguments))
-try? FileManager.default.createDirectory(at: server.o.daten, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+try? FileManager.default.createDirectory(
+    at: server.o.daten, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
 signal(SIGPIPE, SIG_IGN)
 var signale: [DispatchSourceSignal] = []
 for s in [SIGTERM, SIGINT] {
     signal(s, SIG_IGN)
     let q = DispatchSource.makeSignalSource(signal: s, queue: server.reihe)
-    q.setEventHandler {                                                     // vor dem Ausschalten die Welten sichern
+    q.setEventHandler {  // vor dem Ausschalten die Welten sichern
         server.ruf("ende")
         log("Spielserver beendet")
         exit(0)

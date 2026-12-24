@@ -1,153 +1,370 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de" data-w="bf">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://justus-api.master3307.org wss://justus-api.master3307.org http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Was Justus zockt</title>
-<meta name="claude:search" content="Interaktive Gaming-Seite auf Deutsch zu Battlefront 2, Fortnite und Minecraft. Jede Welt hat ihr eigenes Spielmenü und ein spielbares Mini-Spiel: Geschützstellung gegen Drohnenwellen, kleines Battle Royale in 2D und 3D, Blockwelt zum Graben und Bauen. Dazu die Fortnite-Statistik von RxttenKoenig, ein Link zum NameMC-Profil, ein Rechner, wann die Runde vorbei ist, und ein Quiz, welches Spiel passt. Arcade, Gamer-Profil.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&family=Jersey+25&family=Titillium+Web:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-bf" viewBox="-50 -32 100 64"><path d="M-34 8-44 25h16zM34 8 44 25H28z" fill="#ffc58f"/><path d="M-46 2-21-16h42L46 2 17 18h-34z" fill="#6d8a93"/><path d="M-46 2h92L17 18h-34z" fill="#34505a"/><path d="M-21-16h42l6 5h-54z" fill="#e3f4f4"/><path d="M-18-7h36v8h-36z" fill="#ff6a2d"/><path d="M-12-5.500h14v3h-14z" fill="#ffe6d6"/><path d="M-1-28h2v13h-2z" fill="#8fb3b5"/></symbol>
-  <symbol id="i-fn" viewBox="-58 -54 116 116"><path d="M-46-14 0 22 46-14M-18-14 0 22 18-14" fill="none" stroke="#fff" stroke-width="2"/><path d="M-54-10-40-34-32-18z" fill="#ffe500"/><path d="M-40-34-16-50-11-22-32-18z" fill="#fff"/><path d="M-16-50H16L11-22h-22z" fill="#ff4d8d"/><path d="M16-50 40-34 32-18 11-22z" fill="#e3ebff"/><path d="M40-34 54-10 32-18z" fill="#e0b800"/><path d="M-8 16H8l2 14-4 12H-6L-9 30z" fill="#ff8a1f"/><path d="M-7 42h6l-2 16-6-2zM1 42h6l3 13-6 3z" fill="#fff"/><path d="M-8 8-6-1 0-3l7 3 1 8-4 7h-8z" fill="#ffc79c"/></symbol>
-  <symbol id="i-mc" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M0 0h16v16H0z" fill="#8a5a36"/><path d="M2 9h3v2H2zM9 7h4v2H9zM6 12h3v2H6zM12 12h2v2h-2z" fill="#6b4226"/><path d="M0 0h16v4h-2v1h-2V4h-2v2H8V4H6v1H3V4H1v1H0z" fill="#e8702a"/><path d="M2 1h3v1H2zM9 1h4v1H9z" fill="#ffac4d"/></symbol>
-  <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 5h6v3H8v8h8v-3h3v6H5zM13 4h7v7h-3V9.200l-5.900 5.900-2.100-2.100L14.800 7H13z" fill="currentColor"/></symbol>
-</svg>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self' https://justus-api.master3307.org wss://justus-api.master3307.org http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Was Justus zockt</title>
+    <meta
+      name="claude:search"
+      content="Interaktive Gaming-Seite auf Deutsch zu Battlefront 2, Fortnite und Minecraft. Jede Welt hat ihr eigenes Spielmenü und ein spielbares Mini-Spiel: Geschützstellung gegen Drohnenwellen, kleines Battle Royale in 2D und 3D, Blockwelt zum Graben und Bauen. Dazu die Fortnite-Statistik von RxttenKoenig, ein Link zum NameMC-Profil, ein Rechner, wann die Runde vorbei ist, und ein Quiz, welches Spiel passt. Arcade, Gamer-Profil."
+    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+10&family=Jersey+25&family=Titillium+Web:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css?v=13" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-bf" viewBox="-50 -32 100 64">
+        <path d="M-34 8-44 25h16zM34 8 44 25H28z" fill="#ffc58f" />
+        <path d="M-46 2-21-16h42L46 2 17 18h-34z" fill="#6d8a93" />
+        <path d="M-46 2h92L17 18h-34z" fill="#34505a" />
+        <path d="M-21-16h42l6 5h-54z" fill="#e3f4f4" />
+        <path d="M-18-7h36v8h-36z" fill="#ff6a2d" />
+        <path d="M-12-5.500h14v3h-14z" fill="#ffe6d6" />
+        <path d="M-1-28h2v13h-2z" fill="#8fb3b5" />
+      </symbol>
+      <symbol id="i-fn" viewBox="-58 -54 116 116">
+        <path d="M-46-14 0 22 46-14M-18-14 0 22 18-14" fill="none" stroke="#fff" stroke-width="2" />
+        <path d="M-54-10-40-34-32-18z" fill="#ffe500" />
+        <path d="M-40-34-16-50-11-22-32-18z" fill="#fff" />
+        <path d="M-16-50H16L11-22h-22z" fill="#ff4d8d" />
+        <path d="M16-50 40-34 32-18 11-22z" fill="#e3ebff" />
+        <path d="M40-34 54-10 32-18z" fill="#e0b800" />
+        <path d="M-8 16H8l2 14-4 12H-6L-9 30z" fill="#ff8a1f" />
+        <path d="M-7 42h6l-2 16-6-2zM1 42h6l3 13-6 3z" fill="#fff" />
+        <path d="M-8 8-6-1 0-3l7 3 1 8-4 7h-8z" fill="#ffc79c" />
+      </symbol>
+      <symbol id="i-mc" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path d="M0 0h16v16H0z" fill="#8a5a36" />
+        <path d="M2 9h3v2H2zM9 7h4v2H9zM6 12h3v2H6zM12 12h2v2h-2z" fill="#6b4226" />
+        <path d="M0 0h16v4h-2v1h-2V4h-2v2H8V4H6v1H3V4H1v1H0z" fill="#e8702a" />
+        <path d="M2 1h3v1H2zM9 1h4v1H9z" fill="#ffac4d" />
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 24 24">
+        <path
+          d="M5 5h6v3H8v8h8v-3h3v6H5zM13 4h7v7h-3V9.200l-5.900 5.900-2.100-2.100L14.800 7H13z"
+          fill="currentColor"
+        />
+      </symbol>
+    </svg>
 
-<header id="top">
-  <h1>Was Justus zockt</h1>
-  <nav id="worlds" aria-label="Spiel wählen">
-    <button id="t-bf" data-go="bf" aria-pressed="true"><svg aria-hidden="true"><use href="#i-bf"/></svg><span>Battlefront&nbsp;2</span></button>
-    <button id="t-fn" data-go="fn" aria-pressed="false"><svg aria-hidden="true"><use href="#i-fn"/></svg><span>Fortnite</span></button>
-    <button id="t-mc" data-go="mc" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mc"/></svg><span>Minecraft</span></button>
-  </nav>
-  <div id="sprache" role="group" aria-label="Sprache"><button lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button lang="en" aria-pressed="false" aria-label="English">EN</button></div>
-</header>
+    <header id="top">
+      <h1>Was Justus zockt</h1>
+      <nav id="worlds" aria-label="Spiel wählen">
+        <button id="t-bf" data-go="bf" aria-pressed="true">
+          <svg aria-hidden="true"><use href="#i-bf" /></svg><span>Battlefront&nbsp;2</span>
+        </button>
+        <button id="t-fn" data-go="fn" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-fn" /></svg><span>Fortnite</span>
+        </button>
+        <button id="t-mc" data-go="mc" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-mc" /></svg><span>Minecraft</span>
+        </button>
+      </nav>
+      <div id="sprache" role="group" aria-label="Sprache">
+        <button lang="de" aria-pressed="true" aria-label="Deutsch">DE</button
+        ><button lang="en" aria-pressed="false" aria-label="English">EN</button>
+      </div>
+    </header>
 
-<main>
-<section id="stage" data-mode="menu" aria-label="Mini-Spiel">
-  <canvas id="cv" tabindex="0" aria-label="Spielfeld"></canvas>
-  <div id="hud"></div>
-  <div id="menu"></div>
-  <div id="sys">
-    <button id="b-pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="b-snd" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on" d="M16 8c2 2 2 6 0 8M18.500 5c4 4 4 10 0 14" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.400"/></svg></button>
-    <button id="b-mus" aria-label="Musik" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 4l12-2v14.500a3.500 3 0 1 1-2-2.700V7l-8 1.400v10.100a3.500 3 0 1 1-2-2.700z"/><path class="off" d="M2 2l20 20" fill="none" stroke="currentColor" stroke-width="2.400"/></svg></button>
-    <button id="b-full" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
-  </div>
-  <div id="erfolg" class="erfolg" role="status" aria-live="polite"></div>
-</section>
+    <main>
+      <section id="stage" data-mode="menu" aria-label="Mini-Spiel">
+        <canvas id="cv" tabindex="0" aria-label="Spielfeld"></canvas>
+        <div id="hud"></div>
+        <div id="menu"></div>
+        <div id="sys">
+          <button id="b-pause" aria-label="Pause" hidden>
+            <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+          </button>
+          <button id="b-snd" aria-label="Ton" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l6-5v16l-6-5H3z" />
+              <path
+                class="on"
+                d="M16 8c2 2 2 6 0 8M18.500 5c4 4 4 10 0 14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path class="off" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.400" />
+            </svg>
+          </button>
+          <button id="b-mus" aria-label="Musik" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 4l12-2v14.500a3.500 3 0 1 1-2-2.700V7l-8 1.400v10.100a3.500 3 0 1 1-2-2.700z" />
+              <path class="off" d="M2 2l20 20" fill="none" stroke="currentColor" stroke-width="2.400" />
+            </svg>
+          </button>
+          <button id="b-full" aria-label="Vollbild" hidden>
+            <svg viewBox="0 0 24 24">
+              <path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z" />
+            </svg>
+          </button>
+        </div>
+        <div id="erfolg" class="erfolg" role="status" aria-live="polite"></div>
+      </section>
 
-<section id="info" class="band">
-  <article data-for="bf" class="panel facts">
-    <h2>Battlefront 2</h2>
-    <p>Große Online-Schlachten im Star-Wars-Universum. Zwei Teams kämpfen um ein Ziel: zu Fuß, in Fahrzeugen oder im Raumschiff. Wer getroffen wird, steigt kurz darauf wieder ein.</p>
-    <dl><div><dt>Eine große Schlacht dauert</dt><dd>etwa 20 Minuten</dd></div><div><dt>Gleichzeitig auf der Karte</dt><dd>bis zu 40 Spieler</dd></div><div><dt>Mal kurz pausieren?</dt><dd>Geht online nicht</dd></div></dl>
-  </article>
-  <article data-for="fn" class="panel facts">
-    <h2>Fortnite</h2>
-    <p>Bis zu 100 Leute landen auf einer Insel und sammeln Ausrüstung. Ein Sturm treibt alle immer enger zusammen, und wer zuletzt übrig ist, gewinnt.</p>
-    <dl><div><dt>Eine volle Runde dauert</dt><dd>etwa 20 Minuten</dd></div><div><dt>Gleichzeitig auf der Insel</dt><dd>bis zu 100 Spieler</dd></div><div><dt>Mal kurz pausieren?</dt><dd>Geht nicht</dd></div></dl>
-  </article>
-  <article data-for="mc" class="panel facts">
-    <h2>Minecraft</h2>
-    <p>Eine Welt aus Blöcken, in der man abbaut, baut und überlebt. Was man daraus macht, entscheidet jeder selbst. Ich habe dafür einen eigenen Server.</p>
-    <dl><div><dt>Eine Runde dauert</dt><dd>so lange man will</dd></div><div><dt>Gleichzeitig in der Welt</dt><dd>einer oder viele</dd></div><div><dt>Mal kurz pausieren?</dt><dd>Allein ja, auf dem Server nein</dd></div></dl>
-  </article>
+      <section id="info" class="band">
+        <article data-for="bf" class="panel facts">
+          <h2>Battlefront 2</h2>
+          <p>
+            Große Online-Schlachten im Star-Wars-Universum. Zwei Teams kämpfen um ein Ziel: zu Fuß, in Fahrzeugen oder
+            im Raumschiff. Wer getroffen wird, steigt kurz darauf wieder ein.
+          </p>
+          <dl>
+            <div>
+              <dt>Eine große Schlacht dauert</dt>
+              <dd>etwa 20 Minuten</dd>
+            </div>
+            <div>
+              <dt>Gleichzeitig auf der Karte</dt>
+              <dd>bis zu 40 Spieler</dd>
+            </div>
+            <div>
+              <dt>Mal kurz pausieren?</dt>
+              <dd>Geht online nicht</dd>
+            </div>
+          </dl>
+        </article>
+        <article data-for="fn" class="panel facts">
+          <h2>Fortnite</h2>
+          <p>
+            Bis zu 100 Leute landen auf einer Insel und sammeln Ausrüstung. Ein Sturm treibt alle immer enger zusammen,
+            und wer zuletzt übrig ist, gewinnt.
+          </p>
+          <dl>
+            <div>
+              <dt>Eine volle Runde dauert</dt>
+              <dd>etwa 20 Minuten</dd>
+            </div>
+            <div>
+              <dt>Gleichzeitig auf der Insel</dt>
+              <dd>bis zu 100 Spieler</dd>
+            </div>
+            <div>
+              <dt>Mal kurz pausieren?</dt>
+              <dd>Geht nicht</dd>
+            </div>
+          </dl>
+        </article>
+        <article data-for="mc" class="panel facts">
+          <h2>Minecraft</h2>
+          <p>
+            Eine Welt aus Blöcken, in der man abbaut, baut und überlebt. Was man daraus macht, entscheidet jeder selbst.
+            Ich habe dafür einen eigenen Server.
+          </p>
+          <dl>
+            <div>
+              <dt>Eine Runde dauert</dt>
+              <dd>so lange man will</dd>
+            </div>
+            <div>
+              <dt>Gleichzeitig in der Welt</dt>
+              <dd>einer oder viele</dd>
+            </div>
+            <div>
+              <dt>Mal kurz pausieren?</dt>
+              <dd>Allein ja, auf dem Server nein</dd>
+            </div>
+          </dl>
+        </article>
 
-  <aside data-for="bf" class="panel report">
-    <h2>Dein Einsatzbericht</h2>
-    <p>Alle deine Runden „Stellung halten“ zusammen. Die Werte bleiben in deinem Browser.</p>
-    <dl class="grid"><div><dt>Beste Punktzahl</dt><dd id="bfr-s">0</dd></div><div><dt>Weiteste Welle</dt><dd id="bfr-w">0</dd></div><div><dt>Abschüsse</dt><dd id="bfr-k">0</dd></div><div><dt>Trefferquote</dt><dd id="bfr-h">0 %</dd></div><div><dt>Tages-Serie</dt><dd id="bfr-t">0 Tage</dd></div><div><dt>Bestes heute</dt><dd id="bfr-b">–</dd></div></dl>
-  </aside>
+        <aside data-for="bf" class="panel report">
+          <h2>Dein Einsatzbericht</h2>
+          <p>Alle deine Runden „Stellung halten“ zusammen. Die Werte bleiben in deinem Browser.</p>
+          <dl class="grid">
+            <div>
+              <dt>Beste Punktzahl</dt>
+              <dd id="bfr-s">0</dd>
+            </div>
+            <div>
+              <dt>Weiteste Welle</dt>
+              <dd id="bfr-w">0</dd>
+            </div>
+            <div>
+              <dt>Abschüsse</dt>
+              <dd id="bfr-k">0</dd>
+            </div>
+            <div>
+              <dt>Trefferquote</dt>
+              <dd id="bfr-h">0 %</dd>
+            </div>
+            <div>
+              <dt>Tages-Serie</dt>
+              <dd id="bfr-t">0 Tage</dd>
+            </div>
+            <div>
+              <dt>Bestes heute</dt>
+              <dd id="bfr-b">–</dd>
+            </div>
+          </dl>
+        </aside>
 
-  <aside data-for="fn" class="career" aria-label="Meine Fortnite-Statistik">
-    <div class="who"><div><h2 id="c-name">RxttenKoenig</h2><p id="c-season">Infinite Season 1</p></div><div class="lvl"><span>Level</span><b id="c-level">34</b></div></div>
-    <div class="wins"><b id="c-wins">6</b><div><strong id="c-of">Siege in 105 Matches</strong><div id="c-ticks" aria-hidden="true"></div><span id="c-rate">5,7 % Siegquote</span></div></div>
-    <dl class="tiles"><div><dt>K/D</dt><dd id="c-kd">2,78</dd></div><div><dt>Kills</dt><dd id="c-kills">275</dd></div><div><dt>Kills pro Match</dt><dd id="c-kpm">2,62</dd></div><div><dt>Spielzeit</dt><dd id="c-time">14 Std.</dd></div><div><dt>Ø Matchdauer</dt><dd id="c-avg">8 Min.</dd></div></dl>
-    <div class="end"><a class="btn" id="c-link" href="https://fortnite.gg/stats?player=RxttenKoenig" target="_blank" rel="noopener">Live auf fortnite.gg <svg aria-hidden="true"><use href="#i-out"/></svg></a><span id="c-date">Stand: 20. Dezember 2026, Quelle: fortnite.gg</span></div>
-  </aside>
+        <aside data-for="fn" class="career" aria-label="Meine Fortnite-Statistik">
+          <div class="who">
+            <div>
+              <h2 id="c-name">RxttenKoenig</h2>
+              <p id="c-season">Infinite Season 1</p>
+            </div>
+            <div class="lvl"><span>Level</span><b id="c-level">34</b></div>
+          </div>
+          <div class="wins">
+            <b id="c-wins">6</b>
+            <div>
+              <strong id="c-of">Siege in 105 Matches</strong>
+              <div id="c-ticks" aria-hidden="true"></div>
+              <span id="c-rate">5,7 % Siegquote</span>
+            </div>
+          </div>
+          <dl class="tiles">
+            <div>
+              <dt>K/D</dt>
+              <dd id="c-kd">2,78</dd>
+            </div>
+            <div>
+              <dt>Kills</dt>
+              <dd id="c-kills">275</dd>
+            </div>
+            <div>
+              <dt>Kills pro Match</dt>
+              <dd id="c-kpm">2,62</dd>
+            </div>
+            <div>
+              <dt>Spielzeit</dt>
+              <dd id="c-time">14 Std.</dd>
+            </div>
+            <div>
+              <dt>Ø Matchdauer</dt>
+              <dd id="c-avg">8 Min.</dd>
+            </div>
+          </dl>
+          <div class="end">
+            <a
+              class="btn"
+              id="c-link"
+              href="https://fortnite.gg/stats?player=RxttenKoenig"
+              target="_blank"
+              rel="noopener"
+              >Live auf fortnite.gg <svg aria-hidden="true"><use href="#i-out" /></svg></a
+            ><span id="c-date">Stand: 20. Dezember 2026, Quelle: fortnite.gg</span>
+          </div>
+        </aside>
 
-  <aside data-for="mc" class="panel profile">
-    <canvas id="skin" role="img" aria-label="Blockige Spielfigur"></canvas>
-    <div>
-      <h2>RxttenKoenig</h2>
-      <p>So heiße ich in Minecraft. Meinen Skin siehst du bei NameMC.</p>
-      <a class="btn big" href="https://namemc.com/profile/RxttenKoenig.1" target="_blank" rel="noopener">NameMC-Profil öffnen <svg aria-hidden="true"><use href="#i-out"/></svg></a>
-      <label class="btn file">Skin fürs Mini-Spiel laden<input type="file" id="skinFile" accept="image/png"></label>
-      <p id="skinMsg" aria-live="polite">Jede Skin-Datei von NameMC passt. Sie bleibt in deinem Browser.</p>
-    </div>
-  </aside>
-</section>
+        <aside data-for="mc" class="panel profile">
+          <canvas id="skin" role="img" aria-label="Blockige Spielfigur"></canvas>
+          <div>
+            <h2>RxttenKoenig</h2>
+            <p>So heiße ich in Minecraft. Meinen Skin siehst du bei NameMC.</p>
+            <a class="btn big" href="https://namemc.com/profile/RxttenKoenig.1" target="_blank" rel="noopener"
+              >NameMC-Profil öffnen <svg aria-hidden="true"><use href="#i-out" /></svg
+            ></a>
+            <label class="btn file"
+              >Skin fürs Mini-Spiel laden<input type="file" id="skinFile" accept="image/png"
+            /></label>
+            <p id="skinMsg" aria-live="polite">Jede Skin-Datei von NameMC passt. Sie bleibt in deinem Browser.</p>
+          </div>
+        </aside>
+      </section>
 
-<section id="liga" class="band" aria-labelledby="lTitel">
-  <div class="liga">
-    <article class="panel rangliste">
-      <h2 id="lTitel">Bestenliste <span id="lSpiel">Battlefront 2</span></h2>
-      <div class="seg" id="lWer" role="group" aria-label="Wen zeigen" hidden><button type="button" data-w="a" aria-pressed="true">Alle</button><button type="button" data-w="f" aria-pressed="false">Freunde</button></div>
-      <div class="seg" id="lWahl" role="group" aria-label="Sortieren nach"></div>
-      <ol id="lListe" class="rang" aria-live="polite"></ol>
-      <p class="klein"><span id="lStand"></span><span id="lHinweis"></span></p>
-    </article>
-    <aside class="panel konto" id="konto" aria-label="Dein Konto"></aside>
-  </div>
-  <article class="panel konto freunde" id="freunde" aria-labelledby="fTitel"></article>
-  <article class="panel erfolge">
-    <div class="ekopf"><h2>Erfolge <span id="eSpiel">Battlefront 2</span></h2><b id="eZahl"></b></div>
-    <p id="eHinweis" class="klein"></p>
-    <ul id="eListe"></ul>
-  </article>
-</section>
+      <section id="liga" class="band" aria-labelledby="lTitel">
+        <div class="liga">
+          <article class="panel rangliste">
+            <h2 id="lTitel">Bestenliste <span id="lSpiel">Battlefront 2</span></h2>
+            <div class="seg" id="lWer" role="group" aria-label="Wen zeigen" hidden>
+              <button type="button" data-w="a" aria-pressed="true">Alle</button
+              ><button type="button" data-w="f" aria-pressed="false">Freunde</button>
+            </div>
+            <div class="seg" id="lWahl" role="group" aria-label="Sortieren nach"></div>
+            <ol id="lListe" class="rang" aria-live="polite"></ol>
+            <p class="klein"><span id="lStand"></span><span id="lHinweis"></span></p>
+          </article>
+          <aside class="panel konto" id="konto" aria-label="Dein Konto"></aside>
+        </div>
+        <article class="panel konto freunde" id="freunde" aria-labelledby="fTitel"></article>
+        <article class="panel erfolge">
+          <div class="ekopf">
+            <h2>Erfolge <span id="eSpiel">Battlefront 2</span></h2>
+            <b id="eZahl"></b>
+          </div>
+          <p id="eHinweis" class="klein"></p>
+          <ul id="eListe"></ul>
+        </article>
+      </section>
 
-<section id="eat" class="band">
-  <div class="two">
-    <div>
-      <h2>Essen ist fertig! Wann bin ich da?</h2>
-      <div class="seg" role="group" aria-label="Was läuft gerade?"><button id="e-bf" data-go="bf">Battlefront 2</button><button id="e-fn" data-go="fn">Fortnite</button><button id="e-mc" data-go="mc">Minecraft</button></div>
-      <div class="seg" data-for="mc" role="group" aria-label="Wo spiele ich?"><button id="solo">Allein</button><button id="server">Auf dem Server</button></div>
-      <div id="slide"><label for="range" id="rl"></label><input type="range" id="range"><div class="ends"><span id="r0"></span><span id="r1"></span></div></div>
-    </div>
-    <div class="panel answer" aria-live="polite">
-      <p id="lead"></p><p class="huge" id="out"></p>
-      <div class="meter" id="bar"><i></i></div>
-      <p id="why"></p><p id="pasta"></p>
-      <button class="btn" id="copy">Nachricht an Justus kopieren</button>
-    </div>
-  </div>
-</section>
+      <section id="eat" class="band">
+        <div class="two">
+          <div>
+            <h2>Essen ist fertig! Wann bin ich da?</h2>
+            <div class="seg" role="group" aria-label="Was läuft gerade?">
+              <button id="e-bf" data-go="bf">Battlefront 2</button><button id="e-fn" data-go="fn">Fortnite</button
+              ><button id="e-mc" data-go="mc">Minecraft</button>
+            </div>
+            <div class="seg" data-for="mc" role="group" aria-label="Wo spiele ich?">
+              <button id="solo">Allein</button><button id="server">Auf dem Server</button>
+            </div>
+            <div id="slide">
+              <label for="range" id="rl"></label><input type="range" id="range" />
+              <div class="ends"><span id="r0"></span><span id="r1"></span></div>
+            </div>
+          </div>
+          <div class="panel answer" aria-live="polite">
+            <p id="lead"></p>
+            <p class="huge" id="out"></p>
+            <div class="meter" id="bar"><i></i></div>
+            <p id="why"></p>
+            <p id="pasta"></p>
+            <button class="btn" id="copy">Nachricht an Justus kopieren</button>
+          </div>
+        </div>
+      </section>
 
-<section id="quiz" class="band">
-  <h2>Welches Spiel passt zu dir?</h2>
-  <div id="qs"></div>
-  <div id="res" class="panel"><div aria-live="polite"><h3 id="rh">Vier Fragen, ein Spiel</h3><p id="rp">Beantworte alle vier, dann steht hier dein Ergebnis.</p><button class="btn" id="try" hidden>Mini-Spiel starten</button> <button class="btn alt" id="again" hidden>Nochmal von vorn</button></div><div id="bars"></div></div>
-</section>
-</main>
-<footer class="band"><p>Private Fanseite von Justus, ohne Verbindung zu den Herstellern der Spiele. Rundenzeiten sind grobe Richtwerte.</p></footer>
+      <section id="quiz" class="band">
+        <h2>Welches Spiel passt zu dir?</h2>
+        <div id="qs"></div>
+        <div id="res" class="panel">
+          <div aria-live="polite">
+            <h3 id="rh">Vier Fragen, ein Spiel</h3>
+            <p id="rp">Beantworte alle vier, dann steht hier dein Ergebnis.</p>
+            <button class="btn" id="try" hidden>Mini-Spiel starten</button>
+            <button class="btn alt" id="again" hidden>Nochmal von vorn</button>
+          </div>
+          <div id="bars"></div>
+        </div>
+      </section>
+    </main>
+    <footer class="band">
+      <p>
+        Private Fanseite von Justus, ohne Verbindung zu den Herstellern der Spiele. Rundenzeiten sind grobe Richtwerte.
+      </p>
+    </footer>
 
-<script src="sprache.js?v=8"></script>
-<script src="core.js?v=9"></script>
-<script src="netz.js?v=6"></script>
-<script src="erfolge.js?v=8"></script>
-<script src="konto.js?v=6"></script>
-<script src="bfbild.js?v=1"></script>
-<script src="bfklang.js?v=2"></script>
-<script src="bf.js?v=6"></script>
-<script src="fn.js?v=5"></script>
-<script src="fn3r.js?v=2"></script>
-<script src="fn3m.js?v=1"></script>
-<script src="fn3g.js?v=2"></script>
-<script src="fn3w.js?v=2"></script>
-<script src="fn3d.js?v=3"></script>
-<script src="mcwelt.js?v=3"></script>
-<script src="mcbild.js?v=2"></script>
-<script src="mcklang.js?v=3"></script>
-<script src="mc.js?v=9"></script>
-<script src="app.js?v=7"></script>
-<script src="altbrowser.js?v=1"></script>
-</body>
+    <script src="sprache.js?v=8"></script>
+    <script src="core.js?v=9"></script>
+    <script src="netz.js?v=6"></script>
+    <script src="erfolge.js?v=8"></script>
+    <script src="konto.js?v=6"></script>
+    <script src="bfbild.js?v=1"></script>
+    <script src="bfklang.js?v=2"></script>
+    <script src="bf.js?v=6"></script>
+    <script src="fn.js?v=5"></script>
+    <script src="fn3r.js?v=2"></script>
+    <script src="fn3m.js?v=1"></script>
+    <script src="fn3g.js?v=2"></script>
+    <script src="fn3w.js?v=2"></script>
+    <script src="fn3d.js?v=3"></script>
+    <script src="mcwelt.js?v=3"></script>
+    <script src="mcbild.js?v=2"></script>
+    <script src="mcklang.js?v=3"></script>
+    <script src="mc.js?v=9"></script>
+    <script src="app.js?v=7"></script>
+    <script src="altbrowser.js?v=1"></script>
+  </body>
 </html>

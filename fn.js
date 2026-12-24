@@ -3084,12 +3084,14 @@ GAMES.fn = (() => {
     sfx.take(1);
     if (e === g.p || by === g.p || freund(e, g.p)) feed(`<b class="me">${nm(by)}</b><i>✚</i><span>${nm(e)}</span>`);
   }
+  // Aufhelfen geht nur auf etwa gleicher Höhe, höchstens über eine einzelne Kante hinweg
+  const helfbar = (e, o) => Math.abs(o.z - e.z) < 1.3;
   /* Aufhelfen dauert HILFE Sekunden. Wer am Boden liegt und keine Hilfe bekommt, verliert langsam Leben. */
   function bluten(dt) {
     for (const e of g.all) {
       const o = e.hilft;
       if (!o) continue;
-      if (e.dead || e.down || e.air > 0 || o.dead || !o.down || !freund(e, o) || dist(e, o) > 80) {
+      if (e.dead || e.down || e.air > 0 || o.dead || !o.down || !freund(e, o) || dist(e, o) > 80 || !helfbar(e, o)) {
         e.hilft = null;
         continue;
       }
@@ -3962,7 +3964,7 @@ GAMES.fn = (() => {
     let dx = b.go ? b.go.x - e.x : 0, dy = b.go ? b.go.y - e.y : 0;
     const m = Math.hypot(dx, dy);
     // aufhelfen: stehen bleiben, nicht schießen
-    if (b.goT === 'hilfe' && b.go.down && !b.go.dead && m < 52) {
+    if (b.goT === 'hilfe' && b.go.down && !b.go.dead && m < 52 && helfbar(e, b.go)) {
       walk(e, 0, 0, 0, dt);
       e.hilft = b.go;
       e.a = turn(e.a, Math.atan2(dy, dx), dt * 5);
@@ -4274,13 +4276,18 @@ GAMES.fn = (() => {
       }
     return b;
   };
+  /* Höhe, in der eine Truhe oder ein Gegenstand liegt. Sie bleibt für die ganze Runde gleich */
+  const liegt = o => o.z3 ?? (o.z3 = H(o.x, o.y)),
+    // Beute und Truhen erreicht man nur auf etwa gleicher Höhe, nicht über eine Kante hinweg
+    greifbar = (p, o) => Math.abs(liegt(o) - p.z) < 0.9;
   /* Sachen am Boden einsammeln. Zurück kommt die Waffe, gegen die man tauschen könnte. Online sucht der Browser nur
      danach. */
   function pickup(p) {
     const I = g.I;
     let offer = null, weg = false;
     for (const o of I.items) {
-      if (o.z > 0 || dist(o, p) > (o.big || o.k === 'kr' ? 42 : 34) || (g.on && o.k !== 'w')) continue;
+      if (o.z > 0 || dist(o, p) > (o.big || o.k === 'kr' ? 42 : 34) || !greifbar(p, o) || (g.on && o.k !== 'w'))
+        continue;
       if (o.k === 'w') {
         const f = p.w.indexOf(null),
           same = p.w.findIndex(x => x && x.k === o.w.k && x.r < o.w.r);
@@ -4388,7 +4395,7 @@ GAMES.fn = (() => {
   function truhen(ps, dt) {
     for (const c of g.I.chests) {
       if (c.open) continue;
-      const p = ps.find(p => dist(c, p) < (c.king ? 60 : 46));
+      const p = ps.find(p => dist(c, p) < (c.king ? 60 : 46) && greifbar(p, c));
       if (!p) {
         if (c.p > 0) c.p = Math.max(0, c.p - dt);
       } else if (c.lock) {
@@ -4729,7 +4736,7 @@ GAMES.fn = (() => {
             o = e;
           }
         }
-    return o;
+    return o && helfbar(p, o) ? o : null;
   };
   function hilfe(o, an) {
     const p = g.p, z = an ? o : null;

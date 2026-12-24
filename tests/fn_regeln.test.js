@@ -1,0 +1,79 @@
+'use strict';
+/* „Letzte Insel“: einzelne Regeln, jede in 2D und in 3D. Die Figuren stehen auf einer echten Insel an einer passenden
+   Stelle, ringsum ist alles leergeräumt. */
+const test = require('node:test');
+const assert = require('node:assert');
+const { seite } = require('./werkzeug.js');
+
+const FPS = 30;
+
+/* Eine laufende Runde mit nur zwei Figuren: a ist ein Mensch, b ein Computer aus einem anderen Team */
+function feld(d3) {
+  const r = seite({ welt: 'fn', saat: 5, stand: { fn3: d3, f3q: 1, fnM: 2 } });
+  r.spiel.act('start', r.js('document').getElementById('menu'));
+  const F = r.spiel.regeln, F3 = r.js('GAMES.fn3.regeln'), g = F.g, I = g.I, a = g.p;
+  const b = g.all.find(e => !e.mensch && e.tm !== a.tm);
+  g.mode = 'run';
+  g.plane = null;
+  I.ob = [];
+  I.items = [];
+  I.chests = [];
+  I.cell = new Map();
+  g.all = g.men = [a, b];
+  g.npc = [];
+  /* Eine Figur hinstellen, gesund, unbewaffnet und ohne Schwung */
+  const stelle = (e, x, y, mehr) =>
+    Object.assign(e, { x, y, z: F.H(x, y), a: 0, pt: 0, hp: 100, sh: 0, wood: 0, air: 0, vz: 0, gr: true }, mehr, {
+      wait: false, ziel: null, folgt: null, kl: null, lx: 0, ly: 0, rdy: 1e9, w: (mehr && mehr.w) || [null, null, null],
+    });
+  let T = 0;
+  /* Ein Stück Runde, so rechnet sie der Server */
+  const spiele = (sekunden, tue = () => {}) => {
+    for (let i = 0; i < sekunden * FPS; i++) {
+      tue();
+      (d3 ? F3.schritt3 : F.schritt)(1 / FPS, (T += 1 / FPS));
+    }
+  };
+  /* Erste Stelle auf einer Spirale um die Mitte, für die passt gilt */
+  const suche = passt => {
+    for (let k = 0; k < 3e5; k++) {
+      const q = 8 * Math.sqrt(k), x = Math.cos(k * 2.399) * q, y = Math.sin(k * 2.399) * q;
+      if (F.inside(x, y, 0.8) && passt(x, y)) return { x, y };
+    }
+    throw new Error('keine passende Stelle auf der Insel');
+  };
+  // links unten, rechts eine Stufe höher, sonst eben und trocken
+  const kante = () =>
+    suche((x, y) => {
+      const u = F.H(x - 12, y), o = F.H(x + 12, y);
+      if (Math.abs(o - u - 1) > 0.01) return false;
+      for (let s = 24; s <= 120; s += 12)
+        if (F.H(x - s, y) !== u || F.H(x + s, y) !== o || F.wet(x - s, y) || F.wet(x + s, y)) return false;
+      return true;
+    });
+  const da = suche(() => true); // die beiden warten hier, bis ein Test sie braucht
+  stelle(a, da.x, da.y);
+  stelle(b, da.x + 900, da.y);
+  return { r, F, F3, g, I, a, b, stelle, spiele, suche, kante };
+}
+/* Derselbe Test in 2D und in 3D */
+const beide = (name, tue) => {
+  for (const d3 of [false, true]) test(`${name} (${d3 ? '3D' : '2D'})`, () => tue(feld(d3)));
+};
+
+beide('Beute und Truhen nur auf gleicher Höhe', ({ I, a, stelle, spiele, kante }) => {
+  const k = kante();
+  const versuch = (figur, ding) => {
+    stelle(a, k.x + figur, k.y);
+    const o = { id: 1e6, x: k.x + ding, y: k.y, k: 'wd', z: 0 },
+      c = { id: 1e6 + 1, x: k.x + ding, y: k.y, p: 0, open: false };
+    I.items = [o];
+    I.chests = [c];
+    spiele(1);
+    return [!!o.gone, !!c.open];
+  };
+  assert.deepEqual(versuch(-12, -30), [true, true], 'unten neben unten');
+  assert.deepEqual(versuch(-12, 12), [false, false], 'von unten nach oben');
+  assert.deepEqual(versuch(12, -12), [false, false], 'von oben nach unten');
+  assert.deepEqual(versuch(12, 30), [true, true], 'oben neben oben');
+});

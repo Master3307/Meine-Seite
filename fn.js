@@ -3513,6 +3513,9 @@ GAMES.fn = (() => {
      dieser Fassung, fn3r.js tauscht sie gegen die mit Höhe aus. z ist immer eine Höhe in Stufen. */
   const flach = {
     oben: H, // so hoch liegt etwas, das bei (x, y) auf dem Boden landet
+    /* ---------- Bewegung ---------- */
+    geh: (...a) => walk(...a), // ein Schritt zu Fuß, der letzte Wert heißt springen. Liefert das Hindernis im Weg
+    springt: () => false, // soll der Computer e jetzt springen?
     /* ---------- Schüsse ---------- */
     sicht: sicht2, // freie Schusslinie von a nach b?
     muendung: e => e.z, // Höhe, in der die Kugel startet
@@ -4013,14 +4016,16 @@ GAMES.fn = (() => {
       }
     }
     let dx = b.go ? b.go.x - e.x : 0, dy = b.go ? b.go.y - e.y : 0;
-    const m = Math.hypot(dx, dy);
+    const m = Math.hypot(dx, dy), tg = b.tg;
     // aufhelfen: stehen bleiben, nicht schießen
     if (b.goT === 'hilfe' && b.go.down && !b.go.dead && m < 52 && helfbar(e, b.go)) {
-      walk(e, 0, 0, 0, dt);
       e.hilft = b.go;
       e.a = turn(e.a, Math.atan2(dy, dx), dt * 5);
+      g.raum.geh(e, 0, 0, 0, dt);
       return;
     }
+    const hopp = g.raum.springt(e, dt);
+    e.klemm = null; // das Hindernis, das ihn gerade aufhält
     if (m > 14) {
       dx /= m;
       dy /= m;
@@ -4028,15 +4033,17 @@ GAMES.fn = (() => {
         const c = Math.cos(b.sa), q = Math.sin(b.sa);
         [dx, dy] = [dx * c - dy * q, dx * q + dy * c];
       }
-      const o = walk(
+      const o = g.raum.geh(
         e,
         dx,
         dy,
         b.goT === 'roam' ? 128 : (b.goT === 'team' && m > 420) || b.goT === 'hilfe' ? 196 : 162,
-        dt
+        dt,
+        hopp
       );
       if (!e.slow) b.n = Math.max(0, b.n - dt * 0.8);
       else {
+        e.klemm = o;
         if (o && o.t === 'wall' && ((o.z = 0.1), (o.hp -= 150 * dt)) <= 0) bruch(o);
         if (b.st <= 0) {
           const s = o ? Math.sign(dx * (e.y - o.y) - dy * (e.x - o.x)) || 1 : b.side;
@@ -4045,8 +4052,7 @@ GAMES.fn = (() => {
           b.sa = (b.n > 3 ? -s : s) * 1.35;
         }
       }
-    } else walk(e, 0, 0, 0, dt);
-    const tg = b.tg;
+    } else g.raum.geh(e, 0, 0, 0, dt, hopp);
     if (tg && !tg.dead) {
       b.err = b.err * 0.96 + rnd(-1, 1) * g.lv.err * 0.26;
       zielen(e, tg, K ? K.v : 900, b.err, 6, dt);
@@ -4054,7 +4060,10 @@ GAMES.fn = (() => {
         shoot(e);
         if (Math.random() < dt * (P ? 2.4 : 1.1)) b.re = P ? rnd(0.5, 1.2) : rnd(0.25, 0.7);
       }
-    } else if (e.mv) e.a = turn(e.a, Math.atan2(dy, dx), dt * 5);
+    } else {
+      if (e.mv) e.a = turn(e.a, Math.atan2(dy, dx), dt * 5);
+      e.pt = (e.pt || 0) * (1 - Math.min(1, dt * 3));
+    }
   }
   /* Am Boden: zum nächsten Mitspieler kriechen, der noch steht */
   function kriechen(e, dt) {
@@ -4068,9 +4077,9 @@ GAMES.fn = (() => {
         }
       }
     if (z && zd > 46) {
-      walk(e, z.x - e.x, z.y - e.y, KRIECH, dt);
+      g.raum.geh(e, z.x - e.x, z.y - e.y, KRIECH, dt);
       e.a = turn(e.a, Math.atan2(z.y - e.y, z.x - e.x), dt * 4);
-    } else walk(e, 0, 0, 0, dt);
+    } else g.raum.geh(e, 0, 0, 0, dt);
   }
 
   /* RxttenKoenig: wacht auf, wenn man ihm zu nahe kommt, und verlässt seine Burg nicht.
@@ -6472,6 +6481,7 @@ GAMES.fn = (() => {
       auf,
       helfbar,
       bluten,
+      bot,
       kugeln,
       dick,
       give,

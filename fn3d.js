@@ -1,11 +1,26 @@
 'use strict';
 /* Fortnite 3D: Spielablauf, Kamera, Steuerung, Anzeige über dem Bild und der Online-Modus.
-   fn3d.js hängt sich als Weiche vor die Methoden von GAMES.fn. Ohne 3D-Runde rufen die Weichen genau die alten
+   Diese Datei hängt sich als Weiche vor die Methoden von GAMES.fn. Ohne 3D-Runde rufen die Weichen genau die alten
    2D-Methoden auf.
    Hat der Browser eine der anderen 3D-Dateien nicht bekommen (Verbindung weg), bleibt alles, wie es in 2D ist. */
 (() => {
-  if (!GAMES.fn3 || typeof F3M === 'undefined' || typeof F3G === 'undefined' || typeof F3W === 'undefined') return;
-  const G = GAMES.fn, X = G.innen, R = GAMES.fn3.regeln, O = {}, ST3 = 64;
+  if (!FN.hoehe || typeof F3M === 'undefined' || typeof F3G === 'undefined' || typeof F3W === 'undefined') return;
+  const { LV, COL, KR, HILFE, F, WP, WK, modus } = FN.werte;
+  const { inside, at, hitBox, off, H, wet } = FN.gelaende;
+  const { person, team, hurt, fuehrer, auge, lebt, freund } = FN.leute;
+  const { nach, weich, flug, turn, gang, haltung, tritt, stellt } = FN.bewegung;
+  const { hart, hacken, truhen, pickup } = FN.beute;
+  const { wall, shoot, salve } = FN.schuss;
+  const { hofstaat, kranz } = FN.boss;
+  const { saat, quer, island } = FN.insel;
+  const { runde, kreis, feinde, umwelt } = FN.runde;
+  const { leer, A, sfx, ambient } = FN.klang;
+  const { gross, schrift, karte } = FN.karte;
+  const { say, bar, hilfe, angebot, zuschauen, result, ortschaft, hud } = FN.anzeige;
+  const { ring } = FN.effekte;
+  const { post, wer, raum } = FN.online;
+  const { retten, eilig, weiter, swap, nachladen, ducken, waffe } = FN.spiel;
+  const G = GAMES.fn, R = FN.hoehe, O = {}, ST3 = 64;
   for (const k of [
     'menu', 'act', 'start', 'update', 'draw', 'resize', 'down', 'move', 'up', 'key', 'wheel', 'hold', 'hudAct', 'leave',
     'idleInit', 'idle', 'hud',
@@ -29,7 +44,7 @@
     fort = false;
   // nur in der Fortnite-Welt
   const aktiv = () => {
-    const g = X.g;
+    const g = FN.g;
     return ST.g === G && !!(g && g.d3);
   };
   /* Gibt es WebGL2? Einmal prüfen, den Test-Kontext gleich wieder freigeben. ohneGpu: es gibt zwar eins, aber der
@@ -185,7 +200,7 @@
     const t = performance.now();
     wegN = t - weg0 < 20000 ? wegN + 1 : 1;
     weg0 = t;
-    if (aktiv()) X.say('Grafik wird neu geladen …', 2500);
+    if (aktiv()) say('Grafik wird neu geladen …', 2500);
   };
   /* Die Grafik ist wieder da: Insel neu hochladen. Passt sie nicht mehr in den Speicher oder war die Grafik gleich
      zweimal weg, dann eine Stufe tiefer, sonst ginge das endlos so weiter.
@@ -301,35 +316,35 @@
 
   /* ---------- Start ---------- */
   function nachStart() {
-    X.frisch();
-    X.leer();
-    X.A.t = 0;
-    X.A.b = 2;
+    FN.mini = FN.big = FN.luft = null;
+    leer();
+    A.t = 0;
+    A.b = 2;
     $('hud').classList.remove('karte', 'seh');
     put('fnSeh', '');
     $('fnGo').hidden = false;
-    X.bar();
+    bar();
   }
   function beitritt3(d) {
-    const I = X.saat(d.saat, G.regeln.island);
-    if (X.quer(I) !== d.quer) {
+    const I = saat(d.saat, island);
+    if (quer(I) !== d.quer) {
       Netz.getrennt('f3', 4000);
       return false;
     }
-    X.runde(I, X.LV[d.lv], d.a, d.q);
-    const g = X.g;
+    runde(I, LV[d.lv], d.a, d.q);
+    const g = FN.g;
     g.on = true;
     g.T0 = d.T0;
     g.tg = d.tg;
-    g.all = d.leute.map(([n, f, m]) => X.person(n, X.COL[f], { mensch: !!m, wait: true }));
+    g.all = d.leute.map(([n, f, m]) => person(n, COL[f], { mensch: !!m, wait: true }));
     const tms = [];
     d.leute.forEach((l, i) => (tms[l[3]] = tms[l[3]] || []).push(g.all[i]));
-    for (let i = 0; i < tms.length; i++) X.team(tms[i] || []);
+    for (let i = 0; i < tms.length; i++) team(tms[i] || []);
     g.p = g.all[d.ich];
     g.p.wait = false;
-    X.hofstaat(d.hp);
+    hofstaat(d.hp);
     for (const e of g.npc) e.wait = true;
-    X.KR.forEach((k, i) => (g.st[k] = d.st[i]));
+    KR.forEach((k, i) => (g.st[k] = d.st[i]));
     return true;
   }
   /* 3D ließ sich nicht starten: für diesen Besuch nur 2D, und beim nächsten Mal startet Fortnite gleich in 2D */
@@ -361,7 +376,7 @@
      sie später doch zurück, lässt sich 3D wieder wählen */
   function aus3() {
     if (!aktiv()) return;
-    const on = X.g.on, t = 'Die Grafikkarte antwortet gerade nicht';
+    const on = FN.g.on, t = 'Die Grafikkarte antwortet gerade nicht';
     fort = F3G.weg;
     kaputt3(t);
     if (on) ohne3(t);
@@ -405,7 +420,7 @@
       zeige(false);
       $('hud').innerHTML = O.hud.call(G);
       O.start.call(G, d);
-      X.say('3D geht in diesem Browser nicht, du spielst in 2D.', 3200);
+      say('3D geht in diesem Browser nicht, du spielst in 2D.', 3200);
       return;
     }
     if (d) {
@@ -415,10 +430,10 @@
       }
       nachStart();
     } else O.start.call(G, null);
-    const g = X.g;
+    const g = FN.g;
     if (!g) return;
     g.d3 = 1;
-    R.g = g;
+    g.raum = R.raum;
     try {
       welt3(g);
     } catch (e) {
@@ -434,7 +449,7 @@
       $('hud')
         .querySelectorAll('.f3k:not(.fnk)')
         .forEach(b => b.remove());
-      X.say('3D ging schief, du spielst in 2D.', 3200);
+      say('3D ging schief, du spielst in 2D.', 3200);
       return;
     }
     FP.an = S.f3fps !== false;
@@ -452,7 +467,7 @@
     }
     zeige(true);
     groesse();
-    X.say(
+    say(
       F3G.weg
         ? 'Grafik wird neu geladen …'
         : ST.touch
@@ -475,11 +490,11 @@
   }
   /* Absprung aus dem Flugzeug */
   function springen() {
-    const g = X.g;
+    const g = FN.g;
     if (!g || g.mode !== 'fly' || !g.plane) return;
     const p = g.p, P = g.plane;
-    if (!X.inside(P.x, P.y, 1.02)) {
-      X.say('Noch über dem Meer');
+    if (!inside(P.x, P.y, 1.02)) {
+      say('Noch über dem Meer');
       return;
     }
     if (g.on) Netz.sag(['j']);
@@ -488,9 +503,9 @@
     p.a = K.yaw;
     g.mode = 'fall';
     $('fnGo').hidden = true;
-    X.gross(false);
-    X.say(ST.touch ? 'Sprung-Knopf öffnet den Gleiter' : 'Leertaste öffnet den Gleiter', 2600);
-    X.sfx.jump();
+    gross(false);
+    say(ST.touch ? 'Sprung-Knopf öffnet den Gleiter' : 'Leertaste öffnet den Gleiter', 2600);
+    sfx.jump();
     K.pt = Math.min(K.pt, -0.75);
   }
   const ort3 = e => [
@@ -498,21 +513,21 @@
     Math.round((e.pt || 0) * 1000),
   ];
   function bauen3() {
-    const g = X.g, p = g.p;
+    const g = FN.g, p = g.p;
     if (g.mode !== 'run' || p.down) return;
-    if (!g.on) X.wall(p);
+    if (!g.on) wall(p);
     else if (p.wood >= 10) Netz.sag(['w', ...ort3(p).slice(0, 4)]);
   }
   /* Sichtbare Höhe: Stufen und Klettern werden kurz geglättet, damit Kamera und Figur nicht springen */
   function glatt(e, dt) {
     const z = e.z || 0;
     if (e.zv == null || Math.abs(z - e.zv) > 2.5 || !e.gr || e.air > 0) e.zv = z;
-    else e.zv += (z - e.zv) * X.nach(16, dt);
-    X.weich(e, dt);
+    else e.zv += (z - e.zv) * nach(16, dt);
+    weich(e, dt);
   }
   /* Funken und Zahlen: Zahlen steigen in 3D nach oben */
   function funken3(dt) {
-    const g = X.g, q = 1 - X.nach(1.8, dt);
+    const g = FN.g, q = 1 - nach(1.8, dt);
     for (const f of g.fx) {
       f.l -= dt;
       if (f.vx != null) {
@@ -542,27 +557,27 @@
     g.txt = g.txt.filter(t => t.l > 0);
   }
   function update3(dt) {
-    const g = X.g, p = g.p;
-    X.t = X.t + dt;
+    const g = FN.g, p = g.p;
+    FN.t += dt;
     g.red -= dt;
     g.shake = Math.max(0, g.shake - dt * 1.5);
     K.hit -= dt;
     g.ohr = [-Math.sin(K.yaw), Math.cos(K.yaw)];
     const m = lauf();
     let kam = false;
-    X.flug(dt);
+    flug(dt);
     if (g.mode === 'fly') {
       const P = g.plane;
       if (P) {
-        const drin = X.inside(P.x, P.y, 0.86);
+        const drin = inside(P.x, P.y, 0.86);
         if (g.drin && !drin) springen();
         g.drin = drin;
       }
     } else if (g.mode === 'fall') {
-      p.a = X.turn(p.a, K.yaw, dt * 5);
+      p.a = turn(p.a, K.yaw, dt * 5);
       if (spring && !p.fs) {
         p.fs = 1;
-        X.sfx.jump();
+        sfx.jump();
       }
       spring = false;
       const gl = R.gleiten3(p, m, dt);
@@ -571,19 +586,19 @@
         R.landen3(p);
         g.mode = 'run';
         p.grace = 10;
-        X.say('Such eine Truhe. Bäume geben Holz.', 3200);
+        say('Such eine Truhe. Bäume geben Holz.', 3200);
       }
     } else if (g.mode === 'run') {
-      X.takt(p, dt);
-      const o = p.down ? null : X.retten(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
-      X.hilfe(o, hilf);
+      FN.bewegung.takt(p, dt);
+      const o = p.down ? null : retten(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
+      hilfe(o, hilf);
       if (hilf) m.x = m.y = 0;
       const feuert = (fire || klick || feuerT) && !!p.w[p.i] && !hilf;
       g.zielt = K.zoom;
       // zu tief gefallen
       const ox = p.x,
         oy = p.y,
-        b = R.walk3(p, ...X.gang(p, m.x, m.y, X.eilig(m) && !feuert, K.zoom, dt), dt, spring && !p.down && !hilf),
+        b = R.walk3(p, ...gang(p, m.x, m.y, eilig(m) && !feuert, K.zoom, dt), dt, spring && !p.down && !hilf),
         q = dt || 1;
       spring = false;
       p.vx = (p.x - ox) / q;
@@ -594,14 +609,14 @@
       p.chop = Math.max(0, p.chop - dt);
       if (p.crown && p.ruhe > 4 && p.sh < 100 && !p.down) p.sh = Math.min(100, p.sh + 8 * dt);
       g.ch = (g.ch || 0) - dt;
-      if (b && g.ch <= 0 && X.hart(b) && !p.down) {
+      if (b && g.ch <= 0 && hart(b) && !p.down) {
         g.ch = 0.4;
-        X.hacken(p, b);
+        hacken(p, b);
       }
       if (b && b.t === 'lava' && (g.heiss = (g.heiss || 0) - dt) <= 0) {
         g.heiss = 0.35;
-        X.sfx.burn();
-        if (!g.on) X.hurt(p, 7, null);
+        sfx.burn();
+        if (!g.on) hurt(p, 7, null);
         if (g.mode !== 'run') return;
       }
       glatt(p, dt);
@@ -609,34 +624,34 @@
       kam = true;
       if (ST.touch) hilfeZiel(dt);
       zielen();
-      if (feuert) X.shoot(p);
+      if (feuert) shoot(p);
       klick = false;
-      if (p.down) X.angebot(null);
+      if (p.down) angebot(null);
       else {
-        X.truhen([p], dt);
-        X.angebot(X.pickup(p));
+        truhen([p], dt);
+        angebot(pickup(p));
       }
     } else if (g.mode === 'seh') {
       if (!g.on && (!g.auge || g.auge.dead)) {
-        g.auge = X.fuehrer(g.teams[g.p.tm]) || g.auge;
-        X.zuschauen();
+        g.auge = fuehrer(g.teams[g.p.tm]) || g.auge;
+        zuschauen();
       }
     } else {
       g.end -= dt;
       if (g.end <= 0) {
         if (g.on) g.mode = 'seh';
-        X.result();
+        result();
         if (!g.on) return;
       }
     }
     if (g.mode !== 'fly' && g.mode !== 'end' && (g.mode !== 'seh' || !g.on)) g.time += dt;
     if (g.on) {
-      if (p.down) p.hilfe = p.gehilft ? Math.min(1, p.hilfe + dt / X.HILFE) : Math.max(0, p.hilfe - dt * 0.6);
+      if (p.down) p.hilfe = p.gehilft ? Math.min(1, p.hilfe + dt / HILFE) : Math.max(0, p.hilfe - dt * 0.6);
       andere3(dt);
-      X.kreis(dt);
+      kreis(dt);
       melden3(dt);
-    } else if (g.mode === 'run' || g.mode === 'fall' || g.mode === 'seh') X.feinde(dt);
-    X.umwelt(dt);
+    } else if (g.mode === 'run' || g.mode === 'fall' || g.mode === 'seh') feinde(dt);
+    umwelt(dt);
     funken3(dt);
     for (const e of g.men) if (e !== p) glatt(e, dt);
     if (g.mode !== 'run') glatt(p, dt);
@@ -644,9 +659,9 @@
       K.hit = 0.16;
     }
     K.dmg = p.dmg || 0;
-    X.ambient(dt);
-    X.ortschaft(dt);
-    X.hud();
+    ambient(dt);
+    ortschaft(dt);
+    hud();
     if (!kam) kamera3(dt);
   }
 
@@ -656,14 +671,14 @@
   function voll(x, y, z, r) {
     const lv = y / ST3;
     if (R.grund(x, z) > lv) return true;
-    for (const o of X.at(x, z)) {
+    for (const o of at(x, z)) {
       const m = R.mass(o), top = o.t === 'tree' ? m.u + 1.3 : m.k;
-      if (lv < top && lv >= m.u - 0.05 && X.hitBox(o, x, z, o.t === 'tree' ? r * 0.5 : r)) return true;
+      if (lv < top && lv >= m.u - 0.05 && hitBox(o, x, z, o.t === 'tree' ? r * 0.5 : r)) return true;
     }
     return false;
   }
   function kamera3(dt) {
-    const g = X.g, p = g.p;
+    const g = FN.g, p = g.p;
     let F, ab = 155, sch = 38;
     if (g.mode === 'fly' && g.plane) {
       const P = g.plane;
@@ -675,7 +690,7 @@
       ab = p.fs ? 330 : 300;
       sch = 0;
     } else if (g.mode === 'seh' || g.mode === 'end') {
-      const e = X.auge() || p, z = e.zv ?? e.z ?? 0;
+      const e = auge() || p, z = e.zv ?? e.z ?? 0;
       F = [e.x, (e.air > 0 && e !== p ? z : z) * ST3 + 90, e.y];
       ab = g.mode === 'end' ? 320 : 230;
       sch = 0;
@@ -685,9 +700,9 @@
       ab = K.zoom ? 78 : 155;
       sch = K.zoom ? 30 : 38;
       // nach der Landung wieder nach vorn schauen
-      if (p.grace > 9.2 && K.pt < -0.3) K.pt += (-0.22 - K.pt) * X.nach(4, dt);
+      if (p.grace > 9.2 && K.pt < -0.3) K.pt += (-0.22 - K.pt) * nach(4, dt);
     }
-    K.fov += ((K.zoom && g.mode === 'run' ? 44 : 68) - K.fov) * X.nach(12, dt);
+    K.fov += ((K.zoom && g.mode === 'run' ? 44 : 68) - K.fov) * nach(12, dt);
     const d = dirv(K.yaw, K.pt), re = [-Math.sin(K.yaw), 0, Math.cos(K.yaw)];
     /* Kamera hinter die Figur, aber nicht durch Wände und Hügel */
     let C = [F[0] - d[0] * ab + re[0] * sch, F[1] - d[1] * ab, F[2] - d[2] * ab + re[2] * sch];
@@ -709,14 +724,14 @@
   }
   /* Zielen: Strahl aus der Mitte des Bildes. Wo er etwas trifft, dahin zeigt die Waffe. */
   function zielen() {
-    const g = X.g,
+    const g = FN.g,
       p = g.p,
       C = K.cam,
       d = K.dir,
       s0 = Math.max(0, (p.x - C[0]) * d[0] + ((p.zv ?? p.z) * ST3 + 60 - C[1]) * d[1] + (p.y - C[2]) * d[2]);
     let best = 2600;
     for (const e of g.men) {
-      if (e === p || !X.lebt(e) || X.freund(e, p)) continue;
+      if (e === p || !lebt(e) || freund(e, p)) continue;
       const ex = e.x - C[0], ez = e.y - C[2], t = ex * d[0] + ez * d[2];
       if (t < s0 || t > best) continue;
       const h = Math.hypot(d[0], d[2]) || 1e-6,
@@ -745,16 +760,16 @@
       return;
     }
     p.a = Math.atan2(dz, dx);
-    const [mx, my] = X.off(p.x, p.y, p.a, 30), mz = (p.z + R.mund(p)) * ST3;
+    const [mx, my] = off(p.x, p.y, p.a, 30), mz = (p.z + R.mund(p)) * ST3;
     p.pt = clamp(Math.atan2(T[1] - mz, Math.hypot(T[0] - mx, T[2] - my)), -1.3, 1.3);
   }
   /* Zielhilfe auf dem Handy: dreht langsam zum Gegner nahe der Bildmitte */
   function hilfeZiel(dt) {
-    const g = X.g, p = g.p;
+    const g = FN.g, p = g.p;
     if (!(feuerT || look)) return;
     let best = null, bw = 0.16;
     for (const e of g.men) {
-      if (e === p || !X.lebt(e) || X.freund(e, p)) continue;
+      if (e === p || !lebt(e) || freund(e, p)) continue;
       const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
       if (d > 900 || d < 20) continue;
       const w = Math.abs(((((Math.atan2(dy, dx) - K.yaw) % TAU) + TAU * 1.5) % TAU) - Math.PI);
@@ -772,10 +787,10 @@
   /* Wie eine Figur aussieht: Ort, Blick, Teile, Laufen, Größe, Haltung. Bots in der Luft fliegen auf dem 2D-Weg, die
      Höhe kommt aus der Flugzeit. */
   function figurLage(e) {
-    const g = X.g;
+    const g = FN.g;
     if (e === g.p && g.mode === 'fly') return null;
     let z = e.zv ?? e.z ?? 0, b = 0;
-    const dx = e.x - K.cam[0], dz = e.y - K.cam[2], d2 = dx * dx + dz * dz, fr = g.tg > 1 && X.freund(e, g.p);
+    const dx = e.x - K.cam[0], dz = e.y - K.cam[2], d2 = dx * dx + dz * dz, fr = g.tg > 1 && freund(e, g.p);
     if (d2 > (fr ? 3e3 : 1500) ** 2 && e !== g.p) return null;
     if (e.air > 0) {
       if (e.ab != null && !e.ziel && (e === g.p || e.z3)) b |= e.fs ? 32 : 128;
@@ -784,7 +799,7 @@
         z = lerp(R.FLUGZ, R.grund(e.x, e.y), u * (2 - u));
         b |= u > 0.5 ? 32 : 128;
       }
-    } else if (X.haltung(e) === 4) b |= 256;
+    } else if (haltung(e) === 4) b |= 256;
     else if (!e.gr && (e.vz || 0) > 0.5) b |= 64;
     if (e.down) b |= 8;
     if (e.boss || e.crown) b |= 1;
@@ -795,7 +810,7 @@
     return [e.x, z * ST3, e.y, e.a, e.pt || 0, b, e.mv && e.gr !== false ? e.walk * 11 : 0, s, e.ho];
   }
   function bild3() {
-    const g = X.g, W = F3W.W;
+    const g = FN.g, W = F3W.W;
     if (!g || !W || F3G.weg || !F3G.gl) return;
     const w = ST.w,
       h = ST.h,
@@ -812,20 +827,20 @@
       fx = d[0] / hl,
       fz = d[2] / hl,
       kc = Math.cos(Math.min(1.5, Math.atan((Math.tan(fov / 2) * w) / h) + 0.25));
-    const sc = F3W.szene(g, { cam: C, re, up, fx, fz, kc, t: X.t, fig: figurLage }),
+    const sc = F3W.szene(g, { cam: C, re, up, fx, fz, kc, t: FN.t, fig: figurLage }),
       Z = W.zeit,
       st = g.st,
-      p = X.auge() || g.p,
+      p = auge() || g.p,
       luft = g.mode === 'fly' || g.mode === 'fall',
       r = luft ? 2600 : 1150;
     const gx = luft ? C[0] + fx * r * 0.5 : p.x + fx * r * 0.45,
       gz = luft ? C[2] + fz * r * 0.5 : p.y + fz * r * 0.45,
-      gy = X.H(gx, gz) * ST3;
+      gy = H(gx, gz) * ST3;
     const S = {
       ...sc, vp: VP, cam: C, sonne: Z.sonne, sonC: Z.sonC, him: Z.him, grd: Z.grd, zen: Z.zen, hor: Z.hor,
       nebel: [...Z.nebel, 2e-4], nebel2: [0.00055, 300, 0.55, 0.9],
-      wolke: [X.t * 24, X.t * 10, 0.3, 0.0011], sturm: [st.x, st.y, Math.max(0, st.r), g.mode === 'fly' ? 0 : 1],
-      ton: [Z.sat, 0.34, 0, 0], t: X.t, bel: Z.bel, wind: [0.9, 0.35], em: 1.7, bm: [0.5, 0.5, 1 / 7200, 1 / 7200],
+      wolke: [FN.t * 24, FN.t * 10, 0.3, 0.0011], sturm: [st.x, st.y, Math.max(0, st.r), g.mode === 'fly' ? 0 : 1],
+      ton: [Z.sat, 0.34, 0, 0], t: FN.t, bel: Z.bel, wind: [0.9, 0.35], em: 1.7, bm: [0.5, 0.5, 1 / 7200, 1 / 7200],
       schatten: { mitte: [gx, gy, gz], r },
       kreise:
         st.r < 6000
@@ -843,7 +858,7 @@
   function draw3(c) {
     // Ergebnis, Menü: die Maus wieder freigeben, sonst lässt sich nichts anklicken
     if (K.lock && ST.mode !== 'play') los();
-    if (ST.mode === 'pause' && !X.g.on && !F3G.weg) {
+    if (ST.mode === 'pause' && !FN.g.on && !F3G.weg) {
       if (still++ > 1) return;
     } else still = 0;
     const t0 = performance.now(); // ein Fehler hier darf die Bildschleife der Seite nicht anhalten
@@ -872,7 +887,7 @@
     return [((cx / cw) * 0.5 + 0.5) * ST.w, (0.5 - (cy / cw) * 0.5) * ST.h, cw];
   }
   function overlay(c) {
-    const g = X.g, w = ST.w, h = ST.h;
+    const g = FN.g, w = ST.w, h = ST.h;
     c.clearRect(0, 0, w, h);
     if (!g) return;
     if (g.mode === 'fly' || g.mode === 'fall') orte(c);
@@ -900,37 +915,37 @@
     }
     if (!ST.touch && !K.lock && !K.frei && ST.mode === 'play' && !g.big && (g.mode === 'run' || g.mode === 'fall')) {
       c.textAlign = 'center';
-      X.schrift(c, 'Klick ins Bild, um zu zielen', w / 2, h * 0.66, w < 620 ? 17 : 22);
+      schrift(c, 'Klick ins Bild, um zu zielen', w / 2, h * 0.66, w < 620 ? 17 : 22);
     }
     if (FP.an) fpsBox(c);
-    if (g.big) X.karte(c);
+    if (g.big) karte(c);
   }
   /* Ortsnamen über der Insel, solange man fliegt */
   function orte(c) {
-    const g = X.g, k = ST.w < 620 ? 13 : 17;
+    const g = FN.g, k = ST.w < 620 ? 13 : 17;
     c.textAlign = 'center';
     for (const q of g.I.poi) {
-      const P = proj(q.x, X.H(q.x, q.y) * ST3 + 150, q.y);
+      const P = proj(q.x, H(q.x, q.y) * ST3 + 150, q.y);
       if (!P || P[2] > 9000) continue;
       c.globalAlpha = clamp((9000 - P[2]) / 2500, 0, 1);
-      X.schrift(c, q.n, P[0], P[1], k, q.n === 'Königsburg' ? '#ffd21f' : '#fff', k * 0.3);
+      schrift(c, q.n, P[0], P[1], k, q.n === 'Königsburg' ? '#ffd21f' : '#fff', k * 0.3);
     }
     c.globalAlpha = 1;
   }
   /* Namen über Mitspielern und dem König, Markierung für Mitspieler am Boden */
   function namen3(c) {
-    const g = X.g, k = ST.w < 620 ? 13 : 15;
+    const g = FN.g, k = ST.w < 620 ? 13 : 15;
     c.textAlign = 'center';
     for (const e of g.men) {
       if (e === g.p || e.dead || e.wait) continue;
-      const fr = g.tg > 1 && X.freund(e, g.p);
+      const fr = g.tg > 1 && freund(e, g.p);
       if (!fr && !e.boss) continue;
       const z = (e.zv ?? e.z ?? 0) + R.hoehe(e) + 0.38, P = proj(e.x, z * ST3, e.y);
       if (!P) continue;
       if (e.boss && P[2] > 1500) continue;
       const a = clamp(1.4 - P[2] / 2400, 0.45, 1);
       c.globalAlpha = a;
-      X.schrift(
+      schrift(
         c,
         e.boss ? 'RxttenKoenig' : e.n,
         P[0],
@@ -940,7 +955,7 @@
         4
       );
       if (fr && e.down) {
-        X.schrift(c, 'am Boden', P[0], P[1] + k + 2, k - 2, '#ff7aa6', 3);
+        schrift(c, 'am Boden', P[0], P[1] + k + 2, k - 2, '#ff7aa6', 3);
         if (e.hilfe > 0) {
           c.fillStyle = '#0b1636';
           c.fillRect(P[0] - 24, P[1] + k + 8, 48, 6);
@@ -953,16 +968,16 @@
   }
   /* Schadenszahlen steigen auf, Kopftreffer mit Pfeil wie in 2D */
   function zahlen(c) {
-    const g = X.g;
+    const g = FN.g;
     c.textAlign = 'center';
     for (const t of g.txt) {
       const P = proj(t.x, (t.z ?? 1) * ST3, t.y);
       if (!P) continue;
       const n = typeof t.s === 'number', z = (n ? (t.up ? 30 : 26) : 18) * clamp(520 / P[2], 0.62, 1.25);
       c.globalAlpha = clamp(t.l * 2, 0, 1);
-      X.schrift(c, t.s, P[0], P[1], z, t.c);
+      schrift(c, t.s, P[0], P[1], z, t.c);
       if (t.up) {
-        c.font = `700 ${z}px ${X.F}`;
+        c.font = `700 ${z}px ${F}`;
         const a = P[0] + c.measureText(t.s).width / 2 + z * 0.4, y = P[1] - z * 0.3, k = z / 30;
         c.fillStyle = '#0b1636';
         c.beginPath();
@@ -987,7 +1002,7 @@
       x = ST.w / 2,
       y = ST.h / 2,
       f = ST.h / 2 / Math.tan((K.fov * Math.PI) / 360),
-      sp = W ? X.WP[W.k].spr * (p.mv && p.gr ? 1 : 0.6) : 0,
+      sp = W ? WP[W.k].spr * (p.mv && p.gr ? 1 : 0.6) : 0,
       o = g.mode === 'fall' ? 0 : Math.max(5, Math.tan(sp) * f);
     const L = (a, b, e, h, col, wd) => {
       c.strokeStyle = col;
@@ -1023,7 +1038,7 @@
       c.strokeStyle = '#ffffffcc';
       c.lineWidth = 3;
       c.beginPath();
-      c.arc(x, y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - p.rel / X.WP[W ? W.k : 'pistole'].rel));
+      c.arc(x, y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - p.rel / WP[W ? W.k : 'pistole'].rel));
       c.stroke();
     }
     c.lineCap = 'butt';
@@ -1090,7 +1105,7 @@
     try {
       F3G.wahl(i);
       groesse();
-      F3W.bauen(X.g, F3G.q.i);
+      F3W.bauen(FN.g, F3G.q.i);
     } catch (e) {
       console.warn('3D-Stufe:', e);
       FP.probe = null;
@@ -1098,7 +1113,7 @@
       try {
         F3G.wahl(alt);
         groesse();
-        F3W.bauen(X.g, F3G.q.i);
+        F3W.bauen(FN.g, F3G.q.i);
       } catch (f) {}
     }
   }
@@ -1266,7 +1281,7 @@
       c.fillStyle = '#0a1d57cc';
       c.fillRect(x, y, W, H);
       c.textAlign = 'left';
-      c.font = `700 19px ${X.F}`;
+      c.font = `700 19px ${F}`;
       c.fillStyle = col;
       c.fillText(Math.round(FP.fps) + ' FPS', x + 8, y + 21);
       c.font = '600 11.5px "Barlow Semi Condensed",system-ui,sans-serif';
@@ -1282,7 +1297,7 @@
     c.lineWidth = 1;
     c.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1);
     c.textAlign = 'left';
-    c.font = `700 26px ${X.F}`;
+    c.font = `700 26px ${F}`;
     c.fillStyle = col;
     c.fillText(Math.round(FP.fps) + ' FPS', x + 10, y + 30);
     c.font = '600 12.5px "Barlow Semi Condensed",system-ui,sans-serif';
@@ -1310,7 +1325,7 @@
   function frei() {
     if (K.frei) return;
     K.frei = true;
-    X.say('Maustaste halten und ziehen: umsehen. Linke Taste feuert.', 4200);
+    say('Maustaste halten und ziehen: umsehen. Linke Taste feuert.', 4200);
   }
   function sperren() {
     if (ST.touch || K.lock || K.frei) return;
@@ -1364,7 +1379,7 @@
       lost = performance.now();
       if (aktiv() && ST.mode === 'play')
         setTimeout(() => {
-          if (ST.mode === 'play' && !K.lock && aktiv() && !X.g.big) pause();
+          if (ST.mode === 'play' && !K.lock && aktiv() && !FN.g.big) pause();
         }, 60);
     }
   });
@@ -1388,10 +1403,10 @@
   );
   G.down = function (x, y, e) {
     if (!aktiv()) return O.down.call(G, x, y, e);
-    const g = X.g;
+    const g = FN.g;
     if (e.pointerType === 'touch') {
       if (g.big) {
-        X.gross(false);
+        gross(false);
         return;
       }
       if (g.mode === 'fly' && x > ST.w * 0.42) {
@@ -1404,11 +1419,11 @@
     }
     if (!K.lock && !K.frei) {
       sperren();
-      if (g.big) X.gross(false);
+      if (g.big) gross(false);
       return;
     }
     if (g.big) {
-      X.gross(false);
+      gross(false);
       return;
     }
     if (g.mode === 'fly') {
@@ -1416,7 +1431,7 @@
       return;
     }
     if (g.mode === 'seh') {
-      X.weiter();
+      weiter();
       return;
     }
     knoepfe(e);
@@ -1476,7 +1491,7 @@
   };
   G.hudAct = function (a, el) {
     if (!aktiv()) return O.hudAct.call(G, a, el);
-    const g = X.g;
+    const g = FN.g;
     if (a === 'spring') {
       if (g.mode === 'fly') springen();
       else spring = true;
@@ -1498,7 +1513,7 @@
   };
   G.key = function (c) {
     if (!aktiv()) return O.key.call(G, c);
-    const g = X.g;
+    const g = FN.g;
     if (c === 'KeyF') {
       FP.an = !FP.an;
       S.f3fps = FP.an;
@@ -1507,7 +1522,7 @@
     }
     if (c === 'Space') {
       if (g.mode === 'fly') springen();
-      else if (g.mode === 'seh') X.weiter();
+      else if (g.mode === 'seh') weiter();
       else spring = true;
       return;
     }
@@ -1515,20 +1530,20 @@
       bauen3();
       return;
     }
-    if (c === 'KeyE' && !X.retten(g.p)) {
-      X.swap();
+    if (c === 'KeyE' && !retten(g.p)) {
+      swap();
       return;
     }
     if (c === 'KeyR' && g.mode === 'run') {
-      X.nachladen();
+      nachladen();
       return;
     }
     if (c === 'KeyC') {
-      X.ducken();
+      ducken();
       return;
     }
     const i = ['Digit1', 'Digit2', 'Digit3'].indexOf(c);
-    if (i >= 0 && g.mode === 'run') X.waffe(i);
+    if (i >= 0 && g.mode === 'run') waffe(i);
   };
   G.wheel = function (d) {
     return O.wheel.call(G, d);
@@ -1557,7 +1572,6 @@
     los();
     zeige(false);
     F3W.leeren();
-    R.g = null;
     return O.idleInit.call(G);
   };
   G.idle = function (dt) {
@@ -1569,7 +1583,7 @@
   G.update = function (dt) {
     if (!aktiv()) return O.update.call(G, dt);
     const j = performance.now(),
-      d = dt >= 0.05 && X.g.on ? clamp((j - uhr3) / 1000, dt, 0.25) : dt,
+      d = dt >= 0.05 && FN.g.on ? clamp((j - uhr3) / 1000, dt, 0.25) : dt,
       n = Math.max(1, Math.ceil(d / 0.05 - 0.01));
     uhr3 = j;
     for (let i = 0; i < n && aktiv(); i++) update3(d / n);
@@ -1590,7 +1604,7 @@
 
   /* ---------- Online: eigene Warteräume (Spiel f3), die Nachrichten tragen Höhe und Neigung ---------- */
   function sende(e, s, sv) {
-    if (X.haltung(e) !== X.g.mh) melden3(0);
+    if (haltung(e) !== FN.g.mh) melden3(0);
     Netz.sag([
       'f',
       ...ort3(e),
@@ -1599,7 +1613,7 @@
     ]);
   }
   function melden3(dt) {
-    const g = X.g, h = X.haltung(g.p);
+    const g = FN.g, h = haltung(g.p);
     if ((g.mode !== 'run' && g.mode !== 'fall') || ((g.mz = (g.mz || 0) - dt) > 0 && h === g.mh)) return;
     g.mz = Math.max(0, g.mz + 0.05);
     g.mh = h;
@@ -1610,7 +1624,7 @@
     Netz.sag(m);
   }
   function andere3(dt) {
-    const g = X.g, T = Netz.sicht();
+    const g = FN.g, T = Netz.sicht();
     for (const e of g.men) {
       if (e === g.p || e.dead) continue;
       const l = e.sp;
@@ -1633,7 +1647,7 @@
         e.gr = true;
         continue;
       }
-      if (e.down) e.hilfe = e.gehilft ? Math.min(1, e.hilfe + dt / X.HILFE) : Math.max(0, e.hilfe - dt * 0.6);
+      if (e.down) e.hilfe = e.gehilft ? Math.min(1, e.hilfe + dt / HILFE) : Math.max(0, e.hilfe - dt * 0.6);
       if (e.air > 0) {
         e.air = Math.max(0.01, e.air - dt);
         continue;
@@ -1642,22 +1656,22 @@
       e.gr = e.z <= bo + 0.06;
       e.vz = e.gr ? 0 : (e.z - (e.zl ?? e.z)) / Math.max(dt, 1e-3);
       e.zl = e.z;
-      e.wet = e.gr && X.wet(e.x, e.y) && e.z < X.H(e.x, e.y) - 0.1;
+      e.wet = e.gr && wet(e.x, e.y) && e.z < H(e.x, e.y) - 0.1;
       e.mv = e.lauf;
-      if (e.gr) X.tritt(e, Math.hypot(e.x - x, e.y - y));
+      if (e.gr) tritt(e, Math.hypot(e.x - x, e.y - y));
     }
   }
   const post3 = {
-    ...X.post,
+    ...post,
     t(T, ps, ich) {
-      const g = X.g;
+      const g = FN.g;
       for (const [id, x, y, z, a, pt, st, ...r] of ps) {
-        const e = X.wer(id);
+        const e = wer(id);
         if (!e || e === g.p || e.dead) continue;
         Netz.spur(e, [T, x, y, a / 1000, z / 100, pt / 1000]);
         e.z3 = 1;
         e.lauf = !!(st & 1);
-        X.stellt(e, (st >> 8) & 7);
+        stellt(e, (st >> 8) & 7);
         if (st & 2) e.hit = 0.1;
         e.crown = !!(st & 4);
         if (e.boss) e.q.on = !!(st & 8);
@@ -1672,12 +1686,12 @@
         } else if (e.air > 0) {
           e.air = 0;
           e.fs = 0;
-          X.ring(e.x, e.y, 60);
+          ring(e.x, e.y, 60);
         }
         if (r.length) {
           [e.hp, e.sh] = r;
           e.i = 0;
-          e.w = [r[2] < 0 ? null : { k: X.WK[Math.floor(r[2] / 10)], r: r[2] % 10, m: 1 }, null, null];
+          e.w = [r[2] < 0 ? null : { k: WK[Math.floor(r[2] / 10)], r: r[2] % 10, m: 1 }, null, null];
         }
       }
       if (ich) {
@@ -1689,7 +1703,7 @@
       }
     },
     f(id, x, y, z, a, pt, k, r, ...q) {
-      const e = X.wer(id);
+      const e = wer(id);
       if (!e) return;
       if (e.wait) {
         e.x = x;
@@ -1703,10 +1717,10 @@
         s.push(q[i] / 1000);
         sv.push(q[i + 1] / 1000);
       }
-      X.salve(e, x, y, z / 100, X.WK[k], r, s, sv, e.mensch ? 1 : 0.4);
+      salve(e, x, y, z / 100, WK[k], r, s, sv, e.mensch ? 1 : 0.4);
     },
     zurueck(x, y, z) {
-      const p = X.g.p;
+      const p = FN.g.p;
       p.x = x;
       p.y = y;
       p.z = p.zv = z / 100;
@@ -1714,27 +1728,26 @@
       p.kl = null;
     },
     ab(x, y) {
-      const g = X.g;
+      const g = FN.g;
       if (g.mode === 'fly') {
         R.ab3(g.p, x, y);
         g.p.zv = g.p.z;
         g.p.a = K.yaw;
         g.mode = 'fall';
         $('fnGo').hidden = true;
-        X.gross(false);
+        gross(false);
       }
     },
     kranz(a) {
-      const g = X.g;
-      if (g.boss) X.kranz(g.boss, a / 1000);
+      const g = FN.g;
+      if (g.boss) kranz(g.boss, a / 1000);
     },
   };
   function los3() {
     const h = {
       raum: (...a) => {
-        X.g = null;
-        R.g = null;
-        X.raum(...a);
+        FN.g = null;
+        raum(...a);
       },
       start: d => {
         D3 = true;
@@ -1744,9 +1757,9 @@
     };
     for (const k in post3)
       h[k] = (...a) => {
-        const g = X.g;
+        const g = FN.g;
         if (g && g.on && g.d3) post3[k](...a);
       };
-    Netz.auf(['hallo', FASSUNG, 'f3', S.name, S.lvl.fn, X.modus()], h);
+    Netz.auf(['hallo', FASSUNG, 'f3', S.name, S.lvl.fn, modus()], h);
   }
 })();

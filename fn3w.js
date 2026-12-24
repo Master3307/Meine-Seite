@@ -7,8 +7,12 @@
    Dazu Licht (Tageszeit, Punktlichter) und Effekte (Spuren, Funken, Ringe, Blitze, Strahlen). */
 const F3W = (() => {
   const S = 3600, ST = 64, FERN = 5200;
-  const X = () => GAMES.fn.innen,
-    R = () => GAMES.fn3.regeln;
+  const { BI, RAR } = FN.werte;
+  const { off, edge, wet, H, at, inPoly } = FN.gelaende;
+  const { liegt } = FN.beute;
+  const { spr } = FN.zeichnen;
+  const { stueck } = FN.boden;
+  const R = FN.hoehe;
   let M = null, W = null;
   const modelle = () => M || (M = F3M.alle());
   const pfad = P => {
@@ -25,7 +29,7 @@ const F3W = (() => {
     (q.b3 =
       q.lv > 0
         ? I.hills.filter(
-            h => h !== q && h.lv > 0 && q.pts.filter(p => X().inPoly(h.pts, p[0], p[1])).length > q.pts.length * 0.6
+            h => h !== q && h.lv > 0 && q.pts.filter(p => inPoly(h.pts, p[0], p[1])).length > q.pts.length * 0.6
           ).length
         : 0);
   /* Felsfarbe der Hügelwand (mittlerer Ton aus 2D) */
@@ -35,14 +39,14 @@ const F3W = (() => {
       const a = p[0], e = p[1], l = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1;
       if (Math.abs(((e[1] - a[1]) / l) * s) <= 0.3) return col;
     }
-    return X().BI[q.b].cl[1];
+    return BI[q.b].cl[1];
   }
   const kueste = d => (d <= 0 ? 0 : -Math.min(d * 0.12 + Math.max(d - 120, 0) * 0.4 + Math.max(d - 400, 0) * 0.6, 600));
 
   /* ---------- Bodentextur: die Insel von oben, wie in 2D gemalt ----------
      Alpha: 1 Boden, ~0,6 Eis (glänzt), ~0,2 Loch für eine Senke (die Ebene wird dort nicht gezeichnet). */
   function bodenBild(I, N) {
-    const x = X(), BI = x.BI, B = x.spr && x.spr.boden, cv = document.createElement('canvas');
+    const B = spr.boden, cv = document.createElement('canvas');
     cv.width = cv.height = N;
     const c = cv.getContext('2d'),
       k = N / (2 * S),
@@ -136,9 +140,9 @@ const F3W = (() => {
         c.lineWidth = 2.5;
         c.beginPath();
         for (let i = 0; i < 6; i++) {
-          const [a, b] = x.off(q.x, q.y, i * 1.05, 40 * kk),
-            [u, v] = x.off(q.x, q.y, i * 1.05 + 0.3, 130 * kk),
-            [e, f] = x.off(q.x, q.y, i * 1.05 + 0.5, 90 * kk);
+          const [a, b] = off(q.x, q.y, i * 1.05, 40 * kk),
+            [u, v] = off(q.x, q.y, i * 1.05 + 0.3, 130 * kk),
+            [e, f] = off(q.x, q.y, i * 1.05 + 0.5, 90 * kk);
           c.moveTo(a, b);
           c.lineTo(u, v);
           c.moveTo((a + u) / 2, (b + v) / 2);
@@ -178,7 +182,7 @@ const F3W = (() => {
     for (const q of I.floor)
       try {
         c.save();
-        x.stueck(c, q);
+        stueck(c, q);
         c.restore();
       } catch (e) {
         c.restore();
@@ -260,9 +264,7 @@ const F3W = (() => {
     }
   }
   function welt(I) {
-    const x = X(),
-      rg = R(),
-      cr = I.cr,
+    const cr = I.cr,
       A = 240,
       bd = F3M.bau(),
       b = F3M.bau(),
@@ -322,14 +324,14 @@ const F3W = (() => {
     /* Häuser, Container, Mauern, Türme ... (was nicht kaputt gehen kann) */
     b.x(0).e(0);
     for (const o of I.ob) {
-      const y0 = rg.mass(o).u * ST;
+      const y0 = R.mass(o).u * ST;
       if (o.t === 'house') F3M.haus(b, o, y0);
       else if (o.t === 'box') {
         if (o.s !== 'kiste' && o.s !== 'holz') F3M.kasten(b, o, y0);
       } else if (o.t !== 'tree' && o.t !== 'rock' && o.t !== 'wall') F3M.rund(b, o, y0);
       b.x(0).e(0);
     }
-    const h = rg.STEG * ST;
+    const h = R.STEG * ST;
     for (const br of I.bridges) F3M.planken(b, br.pts, h);
     for (const q of I.lakes)
       if (q.dock) {
@@ -341,8 +343,7 @@ const F3W = (() => {
 
   /* ---------- Wasser: Seen, Flüsse, Meer. Je Eckpunkt: Ort, Strömung (x, z), Meer ja/nein ---------- */
   function wasser(I) {
-    const x = X(),
-      V = [],
+    const V = [],
       E = (a, b, c) => V.push(...a, ...b, ...c),
       Q = (a, b, c, d) => {
         E(a, b, c);
@@ -353,7 +354,7 @@ const F3W = (() => {
       const K = 48,
         inn = q.isle ? q.isle * 1.06 : 0,
         P = i => {
-          const a = (i / K) * TAU, c = Math.cos(a), s = Math.sin(a), r = x.edge(q.pts, q.x, q.y, c, s) || q.R * 0.85;
+          const a = (i / K) * TAU, c = Math.cos(a), s = Math.sin(a), r = edge(q.pts, q.x, q.y, c, s) || q.R * 0.85;
           return [c, s, r];
         };
       for (let i = 0; i < K; i++) {
@@ -432,18 +433,17 @@ const F3W = (() => {
       return W;
     }
     leeren();
-    const x = X(),
-      t0 = performance.now(),
+    const t0 = performance.now(),
       N = F3G.STUFEN[stufe].boden,
       m = welt(I),
       hd = new Float32Array(I.dec.length);
     I.dec.forEach(([a, b], i) => {
-      hd[i] = x.wet(a, b) ? NaN : x.H(a, b) * ST;
+      hd[i] = wet(a, b) ? NaN : H(a, b) * ST;
     });
     const glow = I.glow.map(([a, b, r]) => {
-      const o = x.at(a, b).find(o => Math.hypot(o.x - a, o.y - b) < 12),
+      const o = at(a, b).find(o => Math.hypot(o.x - a, o.y - b) < 12),
         k = o && o.t,
-        y = x.H(a, b) * ST;
+        y = H(a, b) * ST;
       return k === 'lava'
         ? [a, y + 30, b, r * 1.3, 3.4, 1.05, 0.25]
         : k === 'fire'
@@ -512,16 +512,16 @@ const F3W = (() => {
     D[o + 7] = i;
     z.n++;
   }
-  let FX = new Float32Array(11 * 6 * 256), FN = 0;
+  let FX = new Float32Array(11 * 6 * 256), fxN = 0;
   function fxq(P0, P1, P2, P3, col, al, s, w) {
-    if ((FN + 6) * 11 > FX.length) {
+    if ((fxN + 6) * 11 > FX.length) {
       const q = new Float32Array(FX.length * 2);
       q.set(FX);
       FX = q;
     }
     const U = [[0, 0], [1, 0], [1, 1], [0, 1]], P = [P0, P1, P2, P3];
     for (const i of [0, 1, 2, 0, 2, 3]) {
-      const o = FN * 11, p = P[i];
+      const o = fxN * 11, p = P[i];
       FX[o] = p[0];
       FX[o + 1] = p[1];
       FX[o + 2] = p[2];
@@ -533,7 +533,7 @@ const F3W = (() => {
       FX[o + 8] = U[i][1];
       FX[o + 9] = s;
       FX[o + 10] = w;
-      FN++;
+      fxN++;
     }
   }
   /* Bildtafel zur Kamera, liegend am Boden, Strahl senkrecht, Spur in Flugrichtung */
@@ -581,9 +581,7 @@ const F3W = (() => {
      K: Kamera {cam,re,up,fx,fz,kc,t}, fig(e): wie eine Figur gerade aussieht [x,y,z,gier,neigung,bits,schritt,größe]
      oder null */
   function szene(g, K) {
-    const x = X(),
-      rg = R(),
-      I = g.I,
+    const I = g.I,
       Mo = modelle(),
       t = K.t,
       cx = K.cam[0],
@@ -592,7 +590,7 @@ const F3W = (() => {
       fz = K.fz,
       kc = K.kc;
     for (const z of SETS.values()) z.n = 0;
-    FN = 0;
+    fxN = 0;
     const vis = (px, pz, rad, far) => {
       const dx = px - cx, dz = pz - cz, d2 = dx * dx + dz * dz;
       if (d2 > (far + rad) * (far + rad)) return false;
@@ -603,11 +601,11 @@ const F3W = (() => {
     for (const o of I.ob) {
       if (o.t === 'tree') {
         if (!vis(o.x, o.y, o.R + 30, FERN)) continue;
-        const m = rg.mass(o), s = o.R / 50;
+        const m = R.mass(o), s = o.R / 50;
         put(satz('baum' + o.k, Mo.baum[o.k], 1), o.x, m.u * ST, o.y, o.a || 0, s, s, s, o.z > 0 ? o.z : 0);
       } else if (o.t === 'rock') {
         if (!vis(o.x, o.y, o.r + 10, FERN)) continue;
-        const m = rg.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 1.5 : 0;
+        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 1.5 : 0;
         put(
           satz('fels' + o.k, Mo.fels[o.k] || Mo.fels[0]),
           o.x + j,
@@ -621,11 +619,11 @@ const F3W = (() => {
         );
       } else if (o.t === 'wall') {
         if (!vis(o.x, o.y, 50, FERN)) continue;
-        const m = rg.mass(o), j = o.z > 0 ? Math.sin(t * 80) * 1.2 : 0;
+        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 80) * 1.2 : 0;
         put(satz('wand', Mo.wand), o.x + j, m.u * ST, o.y, o.a, 1, (m.o - m.u) / 1.9, 1, 0);
       } else if (o.t === 'box' && (o.s === 'kiste' || o.s === 'holz')) {
         if (!vis(o.x, o.y, 60, FERN)) continue;
-        const m = rg.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 2 : 0;
+        const m = R.mass(o), j = o.z > 0 ? Math.sin(t * 70) * 2 : 0;
         if (o.s === 'kiste') put(satz('kiste', Mo.kiste), o.x + j, m.u * ST, o.y, 0, o.w / 25, 1, o.h / 25, 0);
         else {
           const l = o.w >= o.h;
@@ -645,7 +643,7 @@ const F3W = (() => {
         put(
           satz('fluegel', Mo.fluegel, 4),
           o.x + o.r * 0.95 + 7,
-          rg.mass(o).u * ST + 3.2 * ST - 44,
+          R.mass(o).u * ST + 3.2 * ST - 44,
           o.y,
           0,
           1,
@@ -677,7 +675,7 @@ const F3W = (() => {
     const L = [...W.glow];
     for (const c of I.chests) {
       if (!vis(c.x, c.y, 50, 3000)) continue;
-      const h = x.liegt(c) * ST, s = c.king ? 1.45 : 1;
+      const h = liegt(c) * ST, s = c.king ? 1.45 : 1;
       put(
         satz(c.king ? 'ktruhe' : 'truhe', c.king ? Mo.koenigstruhe : Mo.truhe, 2),
         c.x,
@@ -703,13 +701,13 @@ const F3W = (() => {
       if (!vis(o.x, o.y, 30, 2200)) continue;
       const top = o.k === 'kr' || (o.k === 'w' && o.w.r > 4),
         s = (o.big || top ? 1.35 : 1) * 1.7,
-        h = x.liegt(o) * ST + 16 + Math.sin(t * 4 + o.x) * 3;
+        h = liegt(o) * ST + 16 + Math.sin(t * 4 + o.x) * 3;
       const m = o.k === 'w' ? Mo.waffe[o.w.k] && Mo.waffe[o.w.k][o.w.r] : Mo.sache[o.k] || Mo.sache.wd;
       if (!m) continue;
       put(satz('it' + (o.k === 'w' ? o.w.k + o.w.r : o.k), m), o.x, h, o.y, t * 1.6 + o.x, s, s, s, 0);
       const col =
         o.k === 'w'
-          ? hx(x.RAR[o.w.r])
+          ? hx(RAR[o.w.r])
           : o.k === 'sh'
             ? hx('#28b8ff')
             : o.k === 'hp'
@@ -740,8 +738,7 @@ const F3W = (() => {
       );
     }
     /* Figuren mit Gleiter, das Flugzeug */
-    const F = satz('figur', Mo.figur, 0, false, true),
-      RAR = x.RAR;
+    const F = satz('figur', Mo.figur, 0, false, true);
     /* g.men: dazu gehören auch der König und seine Wachen */
     for (const e of g.men) {
       if (e.dead || e.wait) continue;
@@ -773,12 +770,12 @@ const F3W = (() => {
     }
     if (g.plane && g.mode !== 'end') {
       const P = g.plane;
-      put(satz('flugzeug', Mo.flugzeug), P.x, rg.FLUGZ * ST + 60, P.y, P.a, 1, 1, 1, 0);
+      put(satz('flugzeug', Mo.flugzeug), P.x, R.FLUGZ * ST + 60, P.y, P.a, 1, 1, 1, 0);
     }
     /* Effekte: Kugelspuren, Mündungsfeuer, Ringe, Funken, Blitze, Warnkreise */
     for (const b of g.bul) {
       if (b.dead) continue;
-      const z = (b.z != null ? b.z : x.H(b.x, b.y) + 0.7) * ST,
+      const z = (b.z != null ? b.z : H(b.x, b.y) + 0.7) * ST,
         dx = b.vx || 0,
         dy = b.vy || 0,
         dz = (b.vz || 0) * ST,
@@ -791,20 +788,20 @@ const F3W = (() => {
     for (const f of g.fx) {
       const u = f.l / f.m;
       if (f.k === 'muz') {
-        const z = (f.z != null ? f.z : x.H(f.x, f.y) + 0.7) * ST;
+        const z = (f.z != null ? f.z : H(f.x, f.y) + 0.7) * ST;
         tafel(K, f.x, z, f.y, 26 * u + 10, [4 * u, 3.2 * u, 1.6 * u], 0, 0);
         L.push([f.x, z, f.y, 190, 4.5 * u, 3.4 * u, 1.6 * u]);
       } else if (f.k === 'ring') {
-        const z = x.H(f.x, f.y) * ST + 2, r = f.s * (1 - u) + 10;
+        const z = H(f.x, f.y) * ST + 2, r = f.s * (1 - u) + 10;
         liegend(f.x, z, f.y, r + 8, hx(f.c || '#ffffff', 1.6 * u), 0, 1);
       } else if (f.k === 'conf') {
-        const z = x.H(f.x, f.y) * ST + 6 + 40 * u * u;
+        const z = H(f.x, f.y) * ST + 6 + 40 * u * u;
         tafel(K, f.x, z, f.y, 4, hx(f.c || '#ffffff', 1.1), Math.min(1, u * 2), 4);
       } else if (f.k === 'staub') {
-        const z = x.H(f.x, f.y) * ST + 6 + 16 * (1 - u);
+        const z = H(f.x, f.y) * ST + 6 + 16 * (1 - u);
         tafel(K, f.x, z, f.y, f.s * (3 - u), hx(f.c, 0.7), u * 0.35, 0);
       } else if (f.k === 'blitz') {
-        const z = x.H(f.x, f.y) * ST;
+        const z = H(f.x, f.y) * ST;
         strahl(K, f.x, z, f.y, 900, 46, [2.6 * u, 1.4 * u, 5 * u], 0, f.s || 0);
         liegend(f.x, z + 3, f.y, 90, [1.5 * u, 0.8 * u, 3 * u], 0, 0);
         L.push([f.x, z + 120, f.y, 520, 3 * u, 1.6 * u, 5 * u]);
@@ -812,7 +809,7 @@ const F3W = (() => {
     }
     for (const z of g.zone) {
       const u = clamp(1 - z.l / z.m, 0, 1),
-        h = x.H(z.x, z.y) * ST + 3,
+        h = H(z.x, z.y) * ST + 3,
         col = z.k === 'blitz' ? hx('#8d3dff', 1.4) : hx('#ff2d4d', 1.4);
       liegend(z.x, h, z.y, z.r, col, 0.8, 2, u);
     }
@@ -833,7 +830,7 @@ const F3W = (() => {
       if (z.fig) fig = { s, n: z.n };
       else saetze.push({ s, n: z.n, art: z.art, flach: z.flach });
     }
-    return { fest: [W.boden, W.welt], saetze, fig, lichter: L, fx: { d: FX, n: FN } };
+    return { fest: [W.boden, W.welt], saetze, fig, lichter: L, fx: { d: FX, n: fxN } };
   }
 
   return {

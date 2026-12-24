@@ -36,10 +36,10 @@ function insel({ saat, d3, team, sekunden }) {
   assert.ok(leitung.letzte[0].start && leitung.letzte[1].start, 'die Runde startet');
   const tue = seiten.map((q, i) => fn.steuere(q, saat + i, d3, true));
   for (let i = 0; i <= sekunden * 30; i++) {
-    const g = s.js('GAMES.fn.regeln.g'),
+    const g = s.js('FN.g'),
       aus = seiten.every(q => q.ST.mode === 'over');
     if (i % 300 === 0 || aus) {
-      const blick = seiten.map(q => `${fn.kurz(q.spiel.regeln.g)} ${abdruck(fn.stand(q.spiel.regeln.g))}`).join(' / ');
+      const blick = seiten.map(q => `${fn.kurz(q.js('FN.g'))} ${abdruck(fn.stand(q.js('FN.g')))}`).join(' / ');
       zeilen.push(
         `${String((i / 30) | 0).padStart(3)} s Server ${abdruck(fn.stand(g))} | ${blick} | Nachrichten ${leitung.netz()}`
       );
@@ -48,7 +48,7 @@ function insel({ saat, d3, team, sekunden }) {
     if (i < (sekunden - 30) * 30) for (const e of g.all) if (e.mensch && !e.dead) e.hp = Math.max(e.hp, 80);
     seiten.forEach((q, n) => {
       if (q.ST.mode === 'play') {
-        tue[n](q.spiel.regeln.g, i);
+        tue[n](q.js('FN.g'), i);
         q.spiel.update(DT);
       }
     });

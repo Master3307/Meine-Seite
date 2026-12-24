@@ -73,7 +73,7 @@ test('Battlefront: jede Karte in jedem Akt, jedes Schiff, jeder Brocken', () => 
 test('Letzte Insel 2D: die ganze Insel', () => {
   const r = seite({ welt: 'fn', saat: 11, malt: true }), G = r.spiel, { zeilen, male } = maler(r);
   G.act('start', r.js('document').getElementById('menu'));
-  const g = G.regeln.g, p = g.p, s = 0.5;
+  const { g } = r.js('FN'), p = g.p, s = 0.5;
   for (const e of g.men) e.air = 0;
   g.mode = 'run';
   for (let y = -3600; y <= 3600; y += 600)

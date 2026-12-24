@@ -22,7 +22,7 @@ const F3M = (() => {
     const p = farbe(a);
     return [p[0] * u, p[1] * u, p[2] * u];
   };
-  const { zuf } = GAMES.fn.innen;
+  const { zuf } = FN.zeichnen;
   const STUFE = 64;
 
   /* ---------- Baukasten ---------- */

@@ -23,7 +23,7 @@ Der ganze Code wird in Phasen neu geordnet. **Vor jeder größeren Änderung kl�
 | 0 | Tests halten das heutige Verhalten fest | fertig |
 | 1 | alles einheitlich formatiert | fertig, Commit `298dbdd` |
 | 2 | gemeinsamer Stamm in `gemeinsam/` | fertig, Commit `37d555f` |
-| 3 | „Letzte Insel“ in 2D und 3D zusammenführen, danach `fn.js` aufteilen | Regeln zusammengeführt (Beute, Schüsse, Computer-Mitspieler, Boss), `fn.js` ist noch ganz. Entsteht **nur auf Justus' Mac** |
+| 3 | „Letzte Insel“ in 2D und 3D zusammenführen, danach `fn.js` aufteilen | Regeln zusammengeführt, `fn.js` und `fn3r.js` sind in `spiele/fn/` aufgeteilt. `fn3m.js`, `fn3g.js`, `fn3w.js` und `fn3d.js` liegen noch oben. Entsteht **nur auf Justus' Mac** |
 
 Ziel ist dieser Baum: `gemeinsam/` (kern, buehne, klang, netz, sprache), `spiele/bf/`, `spiele/fn/` mit `3d/`, `spiele/mc/`, `seite/`, `stil/` und `server/`.
 
@@ -60,7 +60,7 @@ Regeln für den Umbau:
 - **Grafik:** detailreich und gemalt, keine beliebige Klötzchen-Optik in Battlefront.
 - **Klang:** geschichtete, moderne Klänge statt 8-Bit-Piepsen, passend zum Spiel. Keine Dauergeräusche, die knistern oder rauschen.
 - **Battlefront:** Wellen im Koop sind schwerer als allein, Bosse sollen fordern. Der Tages-Einsatz ist für alle gleich, also nur der eigene Zufall mit fester Saat, `Math.random` höchstens für Optik. Ein verpasster Tag beendet die Serie, Frist ist 0 Uhr deutscher Zeit.
-- **Letzte Insel:** 2D bleibt, wie es ist, 3D kommt dazu. Beide haben eigene Online-Räume, aber dieselbe Bestenliste und dieselben Erfolge. Die Bewegungswerte stehen nur in `GANG` in `fn.js`, 2D, 3D und Server lesen sie dort. Wer zu dritt Squad spielt, trifft trotzdem auf volle Squads. Bäume sparsam setzen, sie stören im Kampf. Jedes neue Ding auf der Insel braucht auch ein 3D-Modell. In 3D sind Licht und die FPS-Anzeige Justus besonders wichtig.
+- **Letzte Insel:** 2D bleibt, wie es ist, 3D kommt dazu. Beide haben eigene Online-Räume, aber dieselbe Bestenliste und dieselben Erfolge. Die Bewegungswerte stehen nur in `GANG` in `spiele/fn/werte.js`, 2D, 3D und Server lesen sie dort. Wer zu dritt Squad spielt, trifft trotzdem auf volle Squads. Bäume sparsam setzen, sie stören im Kampf. Jedes neue Ding auf der Insel braucht auch ein 3D-Modell. In 3D sind Licht und die FPS-Anzeige Justus besonders wichtig.
 - **Minecraft:** Es orientiert sich am Original. Umgebungsgeräusche laufen nur in der passenden Landschaft, Brandung nur am offenen Meer. Jedes Tier und Monster hat eine eigene Stimme, jeder Klang gehört zu genau einem Lautstärkeregler. Kein Starthaus und kein „Zuhause“ mehr, stattdessen X und Y. Fortschritte zählen je Welt. Auf Deutsch heißt das Spiel „Meine Kraft“, auf Englisch „Minecraft“, der Titel des Tabs bleibt. Einstellungen stehen in Reitern (`EINST` in `mc.js`), Vorgaben in `VOR`, abgefragt mit `wahl()`.
 - **Online:** Pause oder ein Tab-Wechsel hält das Spiel nicht an, der Server läuft weiter.
 - **Server aus:** Er läuft nur, wenn Justus' Mac an ist. Allein spielen muss immer gehen, die Seite sagt verständlich, was gerade fehlt.
@@ -85,12 +85,15 @@ Der echte Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit 
 Klassische Skripte ohne Module. Alle teilen sich einen globalen Raum, die Reihenfolge in `index.html` zählt. Die Liste aller Dateien steht im README.
 
 - `gemeinsam/` ist der Stamm für alle Spiele und weiß nichts über einzelne Spiele: `kern.js` (Helfer, Zufall, Speicher `S`, `GAMES`), `klang.js` (Klangbausteine und Mischpult), `buehne.js` (Spielfeld `ST`, Menü, Eingabe), `netz.js` (Leitung, Warteraum), `sprache.js`. Jedes Spiel trägt sich mit `GAMES.bf`, `GAMES.fn` oder `GAMES.mc` ein und bringt seine Klänge und Texte selbst mit. Was dort schon steht, nicht noch einmal bauen.
-- Je Spiel getrennt: Regeln (`bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js`), Bilder (`bfbild.js`, `mcbild.js`, `fn3m.js`, `fn3g.js`, `fn3w.js`) und Klänge (`bfklang.js`, `mcklang.js`).
+- Je Spiel getrennt: Regeln (`bf.js`, `mcwelt.js`, für „Letzte Insel“ siehe unten), Bilder (`bfbild.js`, `mcbild.js`, `fn3m.js`, `fn3g.js`, `fn3w.js`) und Klänge (`bfklang.js`, `mcklang.js`).
+- „Letzte Insel“ steht in `spiele/fn/`, je Datei ein Namensraum: `FN.werte`, `FN.schuss` und so weiter. Der Zustand der laufenden Runde liegt direkt auf `FN` (`FN.g` ist die Runde, `FN.t` die Zeit). Er wechselt bei jedem Start und auf dem Server bei jedem Raum, darum erst in der Funktion holen, nie beim Laden.
+- Eine Datei holt sich Namen aus früher geladenen Dateien oben mit `const { … } = FN.datei`. Was erst später geladen wird, ruft sie als `FN.datei.name` auf.
+- Die Regeln malen und klingen nicht, sie rufen `melde(…)`. Was man davon sieht und hört, steht in `effekte.js`. Was in 2D und 3D wirklich verschieden ist, liegt in `g.raum`: `flach` in `runde.js`, `raum` in `3d/hoehe.js`.
 - `fn3d.js` legt sich als Weiche vor die Methoden von `GAMES.fn`. Fehlt eine 3D-Datei, muss 2D unverändert laufen.
 
 ### Dateien, die auch auf dem Server laufen
 
-`kern.js`, `klang.js` und `buehne.js` aus `gemeinsam/`, dazu `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js` und `erfolge.js` laufen unverändert auf der Seite **und** auf dem Server. Darum:
+`kern.js`, `klang.js` und `buehne.js` aus `gemeinsam/`, dazu `bf.js`, `mcwelt.js`, `erfolge.js` und aus `spiele/fn/` alle Regeln (`werte`, `gelaende`, `leute`, `bewegung`, `beute`, `schuss`, `ki`, `boss`, `insel`, `runde` und `3d/hoehe`) laufen unverändert auf der Seite **und** auf dem Server. Darum:
 
 - Beim Laden kein Bild, kein Ton und kein Zugriff auf das Dokument. Was der Server statt des Browsers bekommt, steht in `server/umgebung.js`.
 - Der Server entscheidet und prüft alles, was von außen kommt. Neue Bewegungen, Werte oder Nachrichten brauchen ihre Prüfung in `server/raeume.js`. Ehrliche Spieler dürfen dabei nicht zurückgesetzt werden, auch nicht bei 30 oder 144 Bildern je Sekunde.

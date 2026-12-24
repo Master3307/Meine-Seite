@@ -480,8 +480,11 @@ const dienst = (() => {
   const welten = { U3: bauwelt('welt-ueberleben', 'überleben'), K3: bauwelt('welt-kreativ', 'kreativ') };
 
   /* ---------- Fortnite: Warteraum und laufende Runden ---------- */
-  const F = GAMES.fn.regeln,
-    F3 = GAMES.fn3.regeln,
+  // F: alle Regeln in einem Objekt, jeder Name kommt nur einmal vor. F3: was mit Höhe anders ist
+  const F = Object.assign(
+      {}, FN.werte, FN.gelaende, FN.leute, FN.bewegung, FN.beute, FN.schuss, FN.insel, FN.runde
+    ),
+    F3 = FN.hoehe,
     PLATZ = 16,
     RUNDEN = 6,
     SICHT = 1100,
@@ -489,7 +492,6 @@ const dienst = (() => {
     G = Math.round,
     W = a => G((((a % TAU) + TAU) % TAU) * 1000),
     art = k => F.WK.indexOf(k);
-  F.stumm();
   const farbe = ps => {
     const da = [...ps].map(p => p.c);
     let c = 0;
@@ -607,7 +609,8 @@ const dienst = (() => {
     warte3 = [null, raum(1, 1), raum(2, 1), raum(3, 1), raum(4, 1)];
   /* Eine Runde. ps sind die Verbindungen, p.e ist die Figur dazu, p.auge die, der jemand nach dem Ausscheiden zuschaut.
      */
-  /* d3: dieselbe Runde in 3D. Dann rechnen die Regeln aus fn3r.js, jede Stelle hat eine Höhe, Schüsse eine Neigung. */
+  /* d3: dieselbe Runde in 3D. Dann rechnen die Regeln aus 3d/hoehe.js mit: Jede Stelle hat eine Höhe, Schüsse eine
+     Neigung. */
   function insel(leute_, lv, M, leer, d3) {
     const WR = d3 ? warte3 : warte,
       ps = new Set(leute_),
@@ -618,7 +621,7 @@ const dienst = (() => {
       I = F.saat(saat, F.island),
       quer = F.quer(I);
     F.runde(I, F.LV[lv], a, q);
-    const g = F.g;
+    const { g } = FN;
     g.mode = 'run';
     g.tg = M;
     g.fly.t = -1.5;
@@ -773,9 +776,9 @@ const dienst = (() => {
     // was hier fehlt, zeigt jeder Browser von selbst
     const funk = (art, ...m) => melde[art] && melde[art](...m),
       hinein = () => {
-        F.g = g;
-        F.funk = funk;
-        if (d3) F3.g = g;
+        FN.g = g;
+        FN.funk = funk;
+        if (d3) g.raum = F3.raum;
       };
     const ab = e => {
       const P = g.plane;

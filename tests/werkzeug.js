@@ -85,7 +85,7 @@ function hoere(r) {
   mit(r.js('Snd'), ['tone']);
   mit(r.js('BFK'), ['spiel']);
   mit(r.js('MCK'), ['ton', 'tier', 'block']);
-  const sfx = r.js('GAMES.fn.innen.sfx');
+  const sfx = r.js('FN.klang.sfx');
   mit(sfx, Object.keys(sfx));
 }
 

@@ -24,11 +24,12 @@ test('Der Server lädt ohne Bild, Ton und Seite und meldet sich', () => {
 
 const js = ordner =>
   fs
-    .readdirSync(path.join(WURZEL, ordner))
+    .readdirSync(path.join(WURZEL, ordner), { recursive: ordner === 'spiele' })
     .filter(d => d.endsWith('.js'))
     .sort();
 test('index.html lädt jede Datei der Seite genau einmal', () => {
-  assert.deepEqual([...SEITE].sort(), [...js('.'), ...js('gemeinsam').map(d => 'gemeinsam/' + d)].sort());
+  const da = [...js('.'), ...['gemeinsam', 'spiele'].flatMap(o => js(o).map(d => `${o}/${d}`))];
+  assert.deepEqual([...SEITE].sort(), da.sort());
   const ohne = SEITE.filter(d => !new RegExp(`<script src="${d}\\?v=\\d+"`).test(lies('index.html')));
   assert.deepEqual(ohne, [], 'ohne Versionsnummer');
 });

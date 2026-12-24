@@ -11,7 +11,11 @@ const FPS = 30;
 function feld(d3) {
   const r = seite({ welt: 'fn', saat: 5, stand: { fn3: d3, f3q: 1, fnM: 2 } });
   r.spiel.act('start', r.js('document').getElementById('menu'));
-  const F = r.spiel.regeln, X = r.js('GAMES.fn.innen'), g = F.g, I = g.I, a = g.p;
+  const FN = r.js('FN'),
+    F = Object.assign({}, FN.gelaende, FN.bewegung, FN.schuss, FN.runde),
+    g = FN.g,
+    I = g.I,
+    a = g.p;
   const b = g.all.find(e => !e.mensch && e.tm !== a.tm);
   g.mode = 'run';
   g.plane = null;
@@ -57,7 +61,7 @@ function feld(d3) {
   const da = suche(() => true); // die beiden warten hier, bis ein Test sie braucht
   stelle(a, da.x, da.y);
   stelle(b, da.x + 900, da.y);
-  return { r, F, X, g, I, a, b, stelle, spiele, eben, kante };
+  return { r, F, g, I, a, b, stelle, spiele, eben, kante };
 }
 /* Derselbe Test in 2D und in 3D */
 const beide = (name, tue) => {
@@ -100,11 +104,11 @@ beide('Keine Kugel fliegt durch die eigene Wand', ({ F, I, a, b, stelle, spiele,
   assert.deepEqual(schaden(true), [false, true], 'mit Wand trifft er nur die Wand');
 });
 
-beide('Der Stampfer schiebt nicht über Kanten und Wände', ({ F, X, I, a, stelle, eben, kante }) => {
+beide('Der Stampfer schiebt nicht über Kanten und Wände', ({ F, I, a, stelle, eben, kante }) => {
   /* Bei fps Bildern je Sekunde nach rechts gestoßen: so weit kommt a */
   const stoss = (fps, x, y) => {
     Object.assign(a, { kx: 560, ky: 0 });
-    for (let i = 0; i < fps; i++) X.takt(a, 1 / fps);
+    for (let i = 0; i < fps; i++) F.takt(a, 1 / fps);
     return [a.x - x, a.z - F.H(x, y)];
   };
   const p = eben(), k = kante();

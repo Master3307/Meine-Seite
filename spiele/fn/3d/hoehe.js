@@ -1,11 +1,16 @@
 'use strict';
-/* Fortnite 3D: dieselbe Insel, dieselben Teams und dieselbe Beute wie 2D, aber mit Höhe.
+/* „Letzte Insel“ in 3D: dieselbe Insel, dieselben Teams und dieselbe Beute wie 2D, aber mit Höhe.
    Springen, Schwerkraft, Klettern bis eine Stufe hoch, Zielen nach oben und unten, Kugeln, Treffer und Sicht in 3D.
    Läuft im Browser und auf dem Server. Darum beim Laden kein Bild und kein Ton.
    z ist wie in 2D die Höhe der Füße in Stufen, vz die Geschwindigkeit nach oben in Stufen je Sekunde. Eine Stufe ist im
    Bild STUFE Einheiten hoch. */
-GAMES.fn3 = (() => {
-  const X = GAMES.fn.innen, { WP, LV, GANG, STUFE } = X;
+FN.hoehe = (() => {
+  const { LV, GANG, STUFE } = FN.werte;
+  const { H, inPoly, wet, at, hitBox, inside, polar } = FN.gelaende;
+  const { melde, hurt } = FN.leute;
+  const { fallSchaden, kehrt, zieh, haltung, schwung, hinauf, tritt } = FN.bewegung;
+  const { dick } = FN.schuss;
+
   // RS: so weit darf die Mitte neben etwas sein, auf dem man steht
   const GRAV = 18,
     JV = 5.37,
@@ -23,7 +28,6 @@ GAMES.fn3 = (() => {
     FREIV = 260,
     SCHIRMV = 420,
     LUFTMAX = 25;
-  let g = null;
 
   /* ---------- Körper und Hindernisse ---------- */
   const hoehe = e => (e.boss ? 1.9 : e.down ? 0.45 : e.hal === 3 ? 0.6 : e.hal === 2 ? 0.7 : e.wache ? 1.15 : 1),
@@ -36,12 +40,12 @@ GAMES.fn3 = (() => {
   /* Unterkante u, Oberkante o, Kugelkante k (Baumkrone und Dach lassen Kugeln durch), steh: man kann oben stehen */
   function mass(o) {
     if (o.m3) return o.m3;
-    let u = X.H(o.x, o.y), h = 1.5, k = 0;
+    let u = H(o.x, o.y), h = 1.5, k = 0;
     if (o.t === 'wall') {
       const c = Math.cos(o.a),
         s = Math.sin(o.a),
-        a = X.H(o.x - s * 40, o.y + c * 40),
-        b = X.H(o.x + s * 40, o.y - c * 40),
+        a = H(o.x - s * 40, o.y + c * 40),
+        b = H(o.x + s * 40, o.y - c * 40),
         lo = Math.min(u, a, b);
       h = 1.9 + Math.max(u, a, b) - lo;
       u = lo;
@@ -71,30 +75,30 @@ GAMES.fn3 = (() => {
     return I.st3;
   }
   const steg = (x, y) => {
-    for (const s of stege(g.I)) if (x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1 && X.inPoly(s.p, x, y)) return STEG;
+    for (const s of stege(FN.g.I)) if (x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1 && inPoly(s.p, x, y)) return STEG;
     return -9;
   };
   // Gelände mit Brücken. Im Wasser steht man SEE tiefer, man watet.
   const SEE = 0.25,
     grund = (x, y) => {
-      const h = X.H(x, y);
-      return Math.max(X.wet(x, y) ? h - SEE : h, steg(x, y));
+      const h = H(x, y);
+      return Math.max(wet(x, y) ? h - SEE : h, steg(x, y));
     };
   /* Oberfläche bei (x, y): Gelände oder die Oberseite von etwas, worauf man stehen kann */
   function oben(x, y, r = RS) {
     let b = grund(x, y);
-    for (const o of X.at(x, y)) {
+    for (const o of at(x, y)) {
       const m = mass(o);
-      if (m.steh && m.o > b && X.hitBox(o, x, y, r)) b = m.o;
+      if (m.steh && m.o > b && hitBox(o, x, y, r)) b = m.o;
     }
     return b;
   }
   /* Was die Füße in Höhe z trägt: wie oben, aber nur, was nicht mehr als eine kleine Stufe über den Füßen liegt */
   function boden(x, y, z) {
     let b = grund(x, y);
-    for (const o of X.at(x, y)) {
+    for (const o of at(x, y)) {
       const m = mass(o);
-      if (m.steh && m.o > b && m.o <= z + STEP + 0.01 && X.hitBox(o, x, y, RS)) b = m.o;
+      if (m.steh && m.o > b && m.o <= z + STEP + 0.01 && hitBox(o, x, y, RS)) b = m.o;
     }
     return b;
   }
@@ -104,8 +108,8 @@ GAMES.fn3 = (() => {
   function shove3(e) {
     const R = e.boss ? 26 : 15;
     let bump = null;
-    for (const o of X.at(e.x, e.y)) {
-      if (o.ab > e.jung || !fest(e, mass(o)) || !X.hitBox(o, e.x, e.y, R)) continue;
+    for (const o of at(e.x, e.y)) {
+      if (o.ab > e.jung || !fest(e, mass(o)) || !hitBox(o, e.x, e.y, R)) continue;
       bump = o; // jung: nur für die Prüfung auf dem Server, dort zählen eben erst gebaute Wände noch nicht
       const dx = e.x - o.x, dy = e.y - o.y;
       if (o.w) {
@@ -132,9 +136,9 @@ GAMES.fn3 = (() => {
         e.y += (dy / d) * q;
       }
     }
-    if (!X.inside(e.x, e.y)) {
+    if (!inside(e.x, e.y)) {
       const a = Math.atan2(e.y, e.x);
-      [e.x, e.y] = X.polar(a, g.I.cr(a) * 0.984);
+      [e.x, e.y] = polar(a, FN.g.I.cr(a) * 0.984);
     }
     return bump;
   }
@@ -149,14 +153,14 @@ GAMES.fn3 = (() => {
   /* So tief steckte die Figur an (x, y) im schlimmsten Hindernis: 0 heißt, dort ist Platz. (Wie weit shove3 schiebt,
      sagt das nicht: zwei Wände können sich aufheben.) */
   function tief3(e, x, y) {
-    if (!X.inside(x, y)) return 99;
+    if (!inside(x, y)) return 99;
     const R = e.boss ? 26 : 15;
     let t = 0;
-    for (const o of X.at(x, y)) if (!(o.ab > e.jung) && fest(e, mass(o))) t = Math.max(t, tiefe(o, x, y, R));
+    for (const o of at(x, y)) if (!(o.ab > e.jung) && fest(e, mass(o))) t = Math.max(t, tiefe(o, x, y, R));
     return t;
   }
   /* Alle Hindernisse, in denen sie dort tiefer als t steckt */
-  const drin3 = (e, x, y, t) => X.at(x, y).filter(o => !(o.ab > e.jung) && fest(e, mass(o)) && tiefe(o, x, y, 15) > t);
+  const drin3 = (e, x, y, t) => at(x, y).filter(o => !(o.ab > e.jung) && fest(e, mass(o)) && tiefe(o, x, y, 15) > t);
   /* Führt der gerade Weg von (x, y) nach (u, v) durch etwas Festes? Nicht mitgezählt: was man erklettern kann und worin
      die Figur schon steckt. Steckt sie mitten in einem Haus oder Turm, ist jeder Weg hinaus recht.
      ohne: gebaute Wände zählen nicht */
@@ -244,22 +248,22 @@ GAMES.fn3 = (() => {
       e.z += ((v0 + e.vz) / 2) * dt;
       e.zh = Math.max(e.zh ?? e.z, e.z); // zh: der höchste Punkt seit dem letzten Halt, lz: Zeit seitdem
       if (e.z <= b) {
-        const s = g.on ? 0 : X.fallSchaden(e.zh - b);
+        const s = FN.g.on ? 0 : fallSchaden(e.zh - b);
         e.z = e.zh = b;
         e.gr = true;
         e.vz = e.lz = 0;
         if (v0 < -3) {
           e.hop = 0.3;
-          X.melde('landet', e);
+          melde('landet', e);
         }
-        if (s) X.hurt(e, s, null);
+        if (s) hurt(e, s, null);
       } else {
         e.gr = false;
         e.lz = (e.lz || 0) + dt;
       }
     }
-    const n = e.gr && X.wet(e.x, e.y) && e.z < X.H(e.x, e.y) - 0.1;
-    if (n && !e.wet) X.melde('platscht', e);
+    const n = e.gr && wet(e.x, e.y) && e.z < H(e.x, e.y) - 0.1;
+    if (n && !e.wet) melde('platscht', e);
     e.wet = n;
   }
   /* Laufen in Richtung (mx, my) mit Tempo v. Höher als eine kleine Stufe: klettern, wenn es nicht zu hoch und oben
@@ -274,10 +278,10 @@ GAMES.fn3 = (() => {
     if (spring) e.pf = GANG.puffer;
     else if (e.pf > 0) e.pf -= dt;
     if (e.kl) {
-      if (X.kehrt(e, mx, my)) {
+      if (kehrt(e, mx, my)) {
         e.kl = null;
         e.lx = e.ly = 0;
-      } else if (!(dt = X.zieh(e, dt))) return null;
+      } else if (!(dt = zieh(e, dt))) return null;
       else {
         e.gr = true;
         e.vz = e.lz = 0;
@@ -290,13 +294,13 @@ GAMES.fn3 = (() => {
       e.hop = e.pf = 0;
       e.lz = 9;
       e.zh = e.z;
-      if (X.haltung(e) > 1) {
+      if (haltung(e) > 1) {
         e.hal = 0;
         e.duck = false;
       }
-      X.melde('springt', e);
+      melde('springt', e);
     }
-    const [dx, dy] = X.schwung(e, mx, my, v, dt), s = Math.hypot(dx, dy);
+    const [dx, dy] = schwung(e, mx, my, v, dt), s = Math.hypot(dx, dy);
     if (s) {
       const px = e.x, py = e.y, R = e.boss ? 26 : 15, h = oben(px + dx, py + dy, R - 1);
       if (h > e.z + STEP) {
@@ -312,7 +316,7 @@ GAMES.fn3 = (() => {
           // der Sprung reicht von allein hinüber: kurz steigen, das Tempo bleibt
         } else if (e.mv && mx * dx + my * dy > 0 && h - e.z <= KLETTER && obenfrei(e, x, y, h)) {
           // je höher, desto länger
-          X.hinauf(e, x, y, h, e.gr ? GANG.klettern : GANG.greifen, dt);
+          hinauf(e, x, y, h, e.gr ? GANG.klettern : GANG.greifen, dt);
           e.gr = false;
           e.vz = 0;
           return null;
@@ -325,7 +329,7 @@ GAMES.fn3 = (() => {
       bump = raus3(e, px, py, s);
       const q = Math.hypot(e.x - px, e.y - py);
       e.slow = q < s * 0.35;
-      if (e.gr) X.tritt(e, q);
+      if (e.gr) tritt(e, q);
     }
     const z0 = e.z;
     fall3(e, dt);
@@ -339,9 +343,9 @@ GAMES.fn3 = (() => {
   /* Das höchste Hindernis unter den Füßen (Höhe z), auf dem man nicht stehen kann */
   function dach3(x, y, z, R = 15) {
     let d = null;
-    for (const o of X.at(x, y)) {
+    for (const o of at(x, y)) {
       const m = mass(o);
-      if (!m.steh && m.o <= z && (!d || m.o > mass(d).o) && X.hitBox(o, x, y, R)) d = o;
+      if (!m.steh && m.o <= z && (!d || m.o > mass(d).o) && hitBox(o, x, y, R)) d = o;
     }
     return d;
   }
@@ -392,12 +396,12 @@ GAMES.fn3 = (() => {
     const d = dist(a, b), n = Math.max(1, Math.ceil(d / 22)), z0 = a.z + auge(a), z1 = b.z + hoehe(b) * 0.6;
     for (let i = 1; i < n; i++) {
       const u = i / n, x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u), z = lerp(z0, z1, u);
-      if (X.H(x, y) > z) return false;
-      for (const o of X.at(x, y)) {
+      if (H(x, y) > z) return false;
+      for (const o of at(x, y)) {
         if (o.t === 'tree') continue;
         const m = mass(o);
         // 5: Wände sind dünner als ein Prüfschritt
-        if (z < m.k && z >= m.u - 0.05 && X.hitBox(o, x, y, 5)) return false;
+        if (z < m.k && z >= m.u - 0.05 && hitBox(o, x, y, 5)) return false;
       }
     }
     return true;
@@ -413,14 +417,14 @@ GAMES.fn3 = (() => {
     e.gr = false;
     e.fs = 0;
     e.air = LUFTMAX;
-    e.ab = g.on && typeof Netz !== 'undefined' ? Netz.zeit() : g.time;
+    e.ab = FN.g.on && typeof Netz !== 'undefined' ? Netz.zeit() : FN.g.time;
   }
   function gleiten3(p, m, dt) {
     const v = p.fs ? SCHIRMV : FREIV;
     p.x += m.x * v * dt;
     p.y += m.y * v * dt;
-    if (!X.inside(p.x, p.y)) {
-      const a = Math.atan2(p.y, p.x), [x, y] = X.polar(a, g.I.cr(a) * 0.975);
+    if (!inside(p.x, p.y)) {
+      const a = Math.atan2(p.y, p.x), [x, y] = polar(a, FN.g.I.cr(a) * 0.975);
       p.x = lerp(p.x, x, dt * 4);
       p.y = lerp(p.y, y, dt * 4);
     }
@@ -433,7 +437,7 @@ GAMES.fn3 = (() => {
     const b = boden(p.x, p.y, p.z);
     if (!p.fs && p.z - b < OFFEN) {
       p.fs = 1;
-      X.melde('schirm');
+      melde('schirm');
     }
     return p.z <= b;
   }
@@ -441,19 +445,19 @@ GAMES.fn3 = (() => {
     e.air = 0;
     e.fs = 0;
     platz3(e, e.x, e.y);
-    e.z = boden(e.x, e.y, Math.max(e.z, X.H(e.x, e.y)));
+    e.z = boden(e.x, e.y, Math.max(e.z, H(e.x, e.y)));
     e.vz = 0;
     e.gr = true;
-    e.wet = X.wet(e.x, e.y) && e.z < X.H(e.x, e.y) - 0.1;
+    e.wet = wet(e.x, e.y) && e.z < H(e.x, e.y) - 0.1;
     e.zh = e.z;
     e.lx = e.ly = e.lz = 0;
     e.kl = null;
     e.hop = 0.3;
-    X.melde('gelandet', e);
+    melde('gelandet', e);
   }
 
 
-  /* Die Fassung mit Höhe für g.raum. Was die Teile tun, steht bei der flachen Fassung in fn.js */
+  /* Die Fassung mit Höhe für FN.g.raum. Was die Teile tun, steht bei der flachen Fassung in runde.js */
   const hoch = {
     oben,
     /* ---------- Bewegung ---------- */
@@ -464,7 +468,7 @@ GAMES.fn3 = (() => {
       return (
         e.gr &&
         ((k && !mass(k).steh && mass(k).o - e.z <= 0.7) ||
-          (b.goT === 'fight' && b.tg && Math.random() < dt * (g.lv === LV[2] ? 0.7 : g.lv === LV[1] ? 0.4 : 0.18)))
+          (b.goT === 'fight' && b.tg && Math.random() < dt * [0.18, 0.4, 0.7][LV.indexOf(FN.g.lv)]))
       );
     },
     landen: landen3,
@@ -487,68 +491,21 @@ GAMES.fn3 = (() => {
     },
     haelt(o, x, y, z) {
       const m = mass(o);
-      return z < m.k && z >= m.u - 0.05 && X.hitBox(o, x, y, 1);
+      return z < m.k && z >= m.u - 0.05 && hitBox(o, x, y, 1);
     },
-    imBoden: (x, y, z) => X.H(x, y) > z,
-    erde: b => X.H(b.x, b.y) > b.z,
+    imBoden: (x, y, z) => H(x, y) > z,
+    erde: b => H(b.x, b.y) > b.z,
     // in der Breite wie in 2D, dazu muss die Höhe passen. Geduckt ist die Figur niedriger
-    trifft: (b, e, q, z) => q < X.dick(e, b, e.down) ** 2 && b.z >= z - 0.08 && b.z <= z + hoehe(e) + 0.05,
+    trifft: (b, e, q, z) => q < dick(e, b, e.down) ** 2 && b.z >= z - 0.08 && b.z <= z + hoehe(e) + 0.05,
     // Kopftreffer statt Vorteil von oben. Die Zahl steigt dort auf, wo die Kugel traf
     wunde(b, e, z) {
-      const kopf = !e.down && b.z > z + hoehe(e) * KOPF, n = g.txt.length;
-      X.hurt(e, b.d * (kopf ? KOPFX / 1.2 : 1), b.o, b.x, b.y, kopf);
-      for (let j = n; j < g.txt.length; j++) g.txt[j].z = b.z;
+      const kopf = !e.down && b.z > z + hoehe(e) * KOPF, n = FN.g.txt.length;
+      hurt(e, b.d * (kopf ? KOPFX / 1.2 : 1), b.o, b.x, b.y, kopf);
+      for (let j = n; j < FN.g.txt.length; j++) FN.g.txt[j].z = b.z;
     },
   };
   return {
-    regeln: {
-      STUFE,
-      GRAV,
-      JV,
-      FALL,
-      STEP,
-      KLETTER,
-      RS,
-      KOPF,
-      KOPFX,
-      FLUGZ,
-      FREI,
-      SCHIRM,
-      OFFEN,
-      FREIV,
-      SCHIRMV,
-      LUFTMAX,
-      STEG,
-      SEE,
-      steg,
-      grund,
-      hoehe,
-      mund,
-      auge,
-      mass,
-      oben,
-      boden,
-      fest,
-      shove3,
-      tief3,
-      drin3,
-      quer3,
-      platz3,
-      dach3,
-      fall3,
-      walk3,
-      ab3,
-      gleiten3,
-      landen3,
-      raum: hoch,
-      get g() {
-        return g;
-      },
-      set g(v) {
-        g = v;
-        X.g = v;
-        if (v) v.raum = hoch;
-      },
-    },
+    GRAV, JV, FALL, STEP, KLETTER, RS, FLUGZ, FREI, SCHIRM, OFFEN, LUFTMAX, STEG, grund, hoehe, mund, auge, mass, oben,
+    boden, fest, tief3, drin3, quer3, platz3, dach3, walk3, ab3, gleiten3, landen3, raum: hoch,
   };
 })();

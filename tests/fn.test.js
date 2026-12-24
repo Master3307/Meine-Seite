@@ -6,7 +6,7 @@ const { fn } = require('./mensch.js');
 
 /* Gleich nach der Landung in die Königsburg, mit viel Leben und einer guten Waffe, und nur noch auf den Boss halten */
 function zumBoss(r, d3) {
-  const G = r.spiel, dreh = 0.0022 * 1.6;
+  const G = r.spiel, { H } = r.js('FN.gelaende'), dreh = 0.0022 * 1.6;
   let da = false;
   return (g, i) => {
     const p = g.p, B = g.boss;
@@ -14,7 +14,7 @@ function zumBoss(r, d3) {
     if (g.mode !== 'run') return;
     if (!da) {
       da = true;
-      Object.assign(p, { x: B.x + 90, y: B.y + 60, z: G.regeln.H(B.x + 90, B.y + 60), hp: 1500, grace: 0 });
+      Object.assign(p, { x: B.x + 90, y: B.y + 60, z: H(B.x + 90, B.y + 60), hp: 1500, grace: 0 });
       p.w[0] = { k: 'sturm', r: 3, m: 30 };
     }
     const ziel = B.dead ? g.men.find(e => !e.dead && e !== p) || p : B,
@@ -28,18 +28,18 @@ function zumBoss(r, d3) {
 
 function runde({ saat, d3 = false, team = 1, voll = true, stufe = 1, maus = true, burg = false, sekunden = 150 }) {
   const r = seite({ welt: 'fn', saat, stand: { fn3: d3, f3q: 1, fnM: team, fnF: voll, lvl: { bf: 1, fn: stufe } } });
-  const { spiel: G, ST } = r, regeln = G.regeln, zeilen = [];
+  const { spiel: G, ST } = r, FN = r.js('FN'), zeilen = [];
   r.TEST.malt = d3; // beim Start einmal alles festhalten, was auf die Grafikkarte geht: Modelle, Insel und Shader
   G.act('start', r.js('document').getElementById('menu'));
   r.TEST.malt = false;
-  if (!!regeln.g.d3 !== d3) throw new Error('falsche Ansicht gestartet');
+  if (!!FN.g.d3 !== d3) throw new Error('falsche Ansicht gestartet');
   if (d3) {
     zeilen.push(`Welt in 3D: bild ${abdruck(r.TEST.spur.bild)}`);
     r.js('document').pointerLockElement = null;
   }
   const tue = burg ? zumBoss(r, d3) : fn.steuere(r, saat, d3, maus);
   for (let i = 0; i <= sekunden * 30; i++) {
-    const g = regeln.g;
+    const { g } = FN;
     if (i % 300 === 0 || ST.mode === 'over') {
       const malen = i % 900 === 0 && ST.mode !== 'over' ? () => G.draw(ST.c) : null;
       zeilen.push(zeile(r, `${String((i / 30) | 0).padStart(3)} s ${fn.kurz(g)}`, fn.stand(g), malen));
@@ -54,7 +54,7 @@ function runde({ saat, d3 = false, team = 1, voll = true, stufe = 1, maus = true
 }
 
 test('Letzte Insel: zwölf Inseln aus ihrer Saat', () => {
-  const r = seite({ welt: 'fn' }), R = r.spiel.regeln, zeilen = [];
+  const r = seite({ welt: 'fn' }), R = r.js('FN.insel'), zeilen = [];
   for (let n = 1; n <= 12; n++) {
     const I = R.saat(n * 7919, R.island);
     const teile = [I.ob, I.chests, I.items, I.dec || []].map(l => l.map(o => [o.t, o.s, o.x, o.y, o.r, o.a, o.k]));

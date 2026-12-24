@@ -875,18 +875,22 @@ const dienst = (() => {
           return o > h - 0.08 && o < p.zk + F3.KLETTER + 0.35;
         });
     /* Höchster Boden auf dem Weg zum neuen Ort (oder etwas zum Draufstehen), höchstens so hoch wie die Füße. Auch dicht
-       daneben: die Orte sind gerundet, und der Weg war nicht genau gerade */
-    const DANEBEN = [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]],
+       daneben (r): die Orte sind gerundet, und der Weg war nicht genau gerade. Wer sich kaum bewegt, bekommt nur die
+       Rundung, sonst könnte man neben einer Kante in der Luft stehen */
+    const DANEBEN = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]],
       stufe = (e, x, y, h) => {
-        const n = Math.max(1, Math.ceil(Math.hypot(x - e.x, y - e.y) / 4)), m = Math.max(e.z, h) + 0.05;
+        const weg = Math.hypot(x - e.x, y - e.y),
+          n = Math.max(1, Math.ceil(weg / 4)),
+          r = Math.min(2, 0.75 + weg / 4),
+          m = Math.max(e.z, h) + 0.05;
         let s = -9;
         for (let i = 0; i <= n; i++) {
           const u = e.x + ((x - e.x) * i) / n, v = e.y + ((y - e.y) * i) / n;
           for (const [c, d] of DANEBEN) {
-            const b = F3.boden(u + c, v + d, m - F3.STEP);
+            const b = F3.boden(u + c * r, v + d * r, m - F3.STEP);
             if (b > s && b <= m) s = b;
           }
-          const o = F3.oben(u, v, F3.RS + 3);
+          const o = F3.oben(u, v, F3.RS + 1 + r);
           if (o > s && o <= m) s = o;
         }
         return s;

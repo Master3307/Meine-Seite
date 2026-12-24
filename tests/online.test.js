@@ -115,6 +115,30 @@ beide('Niemand geht quer durch ein Haus', t => {
   pruefe(t);
 });
 
+test('Online: Neben einer Kante steht niemand in der Luft (3D)', () => {
+  const t = gelandet(true), { s, e, frei, stelle, seiten, leitung } = t;
+  const G = s.js('FN').gelaende, netz = seiten[0].js('Netz');
+  let k; // links eine Stufe tiefer, sonst ist ringsum nichts
+  for (let i = 0; i < 3e5 && !k; i++) {
+    const q = 8 * Math.sqrt(i), x = Math.round(Math.cos(i * 2.399) * q), y = Math.round(Math.sin(i * 2.399) * q);
+    const u = G.H(x - 1, y), o = G.H(x + 1, y);
+    if (o - u > 0.9 && [4, 12, 20, 28].every(d => G.H(x - d, y) === u && G.H(x + d, y) === o && frei(x - d, y)))
+      k = { x, y, u, o };
+  }
+  const melde = (x, z) => {
+    netz.sag(['p', x, k.y, Math.round(z * 100), 0, 0, 0]);
+    leitung.weiter(50);
+  };
+  for (const hoch of [0, 0.1, 0.2]) {
+    stelle(k.x + 4, k.y);
+    for (let i = 0; i < 10; i++) melde(k.x + 4, k.o);
+    assert.equal(e.z, k.o, 'auf der Kante stehen geht');
+    for (let i = 0; i < 40; i++) melde(k.x - 2, k.o + hoch);
+    assert.ok(e.z < k.o - 0.5, `nach zwei Sekunden noch ${(e.z - k.u).toFixed(2)} über dem Boden`);
+  }
+  pruefe(t);
+});
+
 test('Online: Battlefront im Trupp', () => {
   const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }),
     { s, seiten, leitung } = t,

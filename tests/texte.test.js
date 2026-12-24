@@ -1,6 +1,6 @@
 'use strict';
-/* Hat jeder deutsche Text der Seite eine englische Fassung in gemeinsam/sprache.js? Texte, die in beiden Sprachen gleich bleiben
-   (Namen wie EMP, dazu Farben, Tasten und Ähnliches), stehen in tests/namen.txt. */
+/* Hat jeder deutsche Text der Seite eine englische Fassung in gemeinsam/sprache.js? Texte, die in beiden Sprachen
+   gleich bleiben (Namen wie EMP, dazu Farben, Tasten und Ähnliches), stehen in tests/namen.txt. */
 const test = require('node:test');
 const assert = require('node:assert');
 const { SEITE, SERVER, ort, lies, seite } = require('./werkzeug.js');

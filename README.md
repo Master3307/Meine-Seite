@@ -58,7 +58,8 @@ index.html                  Seite und Grundgerüst
 style.css                   Aussehen aller drei Welten
 gemeinsam/sprache.js        Deutsch oder Englisch: übersetzt die Texte beim Anzeigen, im Code bleiben sie deutsch
 gemeinsam/kern.js           Stamm: Rechnen, Zufall aus einer Saat, Texte säubern, Speicher, auch auf dem Server
-core.js                     Stamm: Ton, Spielfeld, Eingabe
+gemeinsam/klang.js          Stamm: Ausgang, Klangbausteine, Mischpult
+gemeinsam/buehne.js         Stamm: Spielfeld, Bildschleife, Menü, Eingabe
 gemeinsam/netz.js           Stamm: Verbindung zum Spielserver, Warteraum, Positionen der anderen
 erfolge.js                  Erfolge, Grenzen und Bestenlisten-Werte, gleich auf Seite und Server
 konto.js                    Konto, Freunde, Profil, Bestenliste und Erfolge auf der Seite

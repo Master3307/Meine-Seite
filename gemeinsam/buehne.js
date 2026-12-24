@@ -1,66 +1,11 @@
 'use strict';
-/* Ton, Spielfeld, Eingabe. Braucht gemeinsam/kern.js */
+/* Wofür: das Spielfeld, auf dem alle drei Spiele laufen.
+   Bietet: ST (Größe, Zustand, Tasten, laufendes Spiel), Bildschleife, Menü und Pause, Eingabe, dazu kleine Helfer für
+   die Seite ($, put, layer, seg, hint).
+   Braucht: gemeinsam/kern.js, dazu Netz.zu() aus gemeinsam/netz.js beim Weg ins Menü. Das Spiel in ST.g zeichnet und
+   rechnet selbst. */
 const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const P2 = d => new Path2D(d);
-
-const Snd = {
-  c: null,
-  ctx() {
-    if (!S.snd) return null;
-    try {
-      this.c = this.c || new (window.AudioContext || window.webkitAudioContext)();
-      if (this.c.state === 'suspended') this.c.resume();
-      return this.c;
-    } catch (e) {
-      return null;
-    }
-  },
-  tone(f, f2, d, type = 'square', v = 0.05, at = 0) {
-    const c = this.ctx();
-    if (!c) return;
-    const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f, t);
-    o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g).connect(c.destination);
-    o.start(t);
-    o.stop(t + d + 0.02);
-  },
-  noise(d, v = 0.08, f = 1200, at = 0) {
-    const c = this.ctx();
-    if (!c) return;
-    const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0);
-    for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-    const s = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain();
-    q.type = 'lowpass';
-    q.frequency.value = f;
-    g.gain.value = v;
-    s.buffer = b;
-    s.connect(q).connect(g).connect(c.destination);
-    s.start(c.currentTime + at);
-  },
-  /* In Battlefront und Minecraft kommen diese beiden aus bfklang.js und mcklang.js */
-  ok() {
-    if (S.w === 'bf') {
-      BFK.spiel('ok');
-      return;
-    }
-    if (S.w === 'mc') {
-      MCK.ton('xp');
-      return;
-    }
-    this.tone(520, 780, 0.09, 'square', 0.04);
-    this.tone(780, 1040, 0.12, 'square', 0.04, 0.08);
-  },
-  klick(f = 360, f2 = 540, d = 0.07, v = 0.035) {
-    if (S.w === 'bf') BFK.spiel('klick');
-    else if (S.w === 'mc') MCK.ton('klick');
-    else this.tone(f, f2, d, 'square', v);
-  },
-};
 
 /* Spielfeld: mode ist menu, play, pause, pick oder over */
 const ST = {

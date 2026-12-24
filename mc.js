@@ -2832,6 +2832,8 @@ GAMES.mc = (() => {
     show,
     readSkin,
     online: () => !!(g && g.on),
+    toene: { ok: () => MCK.ton('xp'), klick: () => MCK.ton('klick') },
+    pult: true,
     wohin:
       '<button class="btn" data-act="nz-los" data-w="u">Überleben</button><button class="btn" data-act="nz-los" data-w="k">Kreativ</button>',
     idleInit: kulisse,

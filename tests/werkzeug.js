@@ -82,7 +82,7 @@ function hoere(r) {
     }
   };
   const zahlen = a => a.map(v => (typeof v === 'number' ? v.toFixed(2) : typeof v === 'string' ? v : '')).join();
-  mit(r.js('Snd'), ['tone', 'noise']);
+  mit(r.js('Snd'), ['tone']);
   mit(r.js('BFK'), ['spiel']);
   mit(r.js('MCK'), ['ton', 'tier', 'block']);
   const sfx = r.js('GAMES.fn.innen.sfx');

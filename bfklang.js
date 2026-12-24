@@ -1,144 +1,16 @@
 'use strict';
-/* Töne und Musik für „Stellung halten“. Es gibt keine Klangdateien: Jeder Klang wird hier Punkt für Punkt aus
-   Schwingungen, Rauschen und Filtern
-   gerechnet, in mehreren Schichten (Knall, Körper, Tiefe, Nachhall), und dann als fertiger Klang abgespielt. Läuft nur
-   im Browser.
+/* Töne und Musik für „Stellung halten“. Es gibt keine Klangdateien: Jeder Klang wird Punkt für Punkt aus Schwingungen,
+   Rauschen und Filtern gerechnet, in mehreren Schichten (Knall, Körper, Tiefe, Nachhall), und dann als fertiger Klang
+   abgespielt. Bausteine und Mischpult stehen in gemeinsam/klang.js. Läuft nur im Browser.
    Gerechnet wird im Leerlauf, solange das Menü offen ist. Was noch fehlt, wenn es gebraucht wird, entsteht in dem
    Moment. */
 const BFK = (() => {
-  const SR = 44100, PI2 = Math.PI * 2, { sin, exp, tanh, min, max, floor } = Math;
-
-  /* ---------- Werkzeug. Jede Funktion baut einen Baustein mit eigenem Gedächtnis, der Punkt für Punkt weiterrechnet.
-     ---------- */
-  let sr = SR,
-    saat = 1;
-  // weißes Rauschen von -1 bis 1
-  const rau = () => (saat = (Math.imul(saat, 1664525) + 1013904223) | 0) / 2147483648,
-    z01 = () => (rau() + 1) / 2;
-  const ab = (t, s) => exp(-t / s),
-    auf = (t, s) => (t < s ? t / s : 1),
-    bis = (t, a, b) => min(1, max(0, (t - a) / (b - a)));
-  const sinus = () => {
-    let p = 0;
-    return (f, m = 0) => {
-      p += f / sr;
-      if (p > 1) p -= 1;
-      return sin(PI2 * (p + m));
-    };
-  };
-  // ohne hartes Klirren
-  const saege = () => {
-    let p = z01();
-    return f => {
-      const d = f / sr;
-      p += d;
-      if (p >= 1) p -= 1;
-      let v = 2 * p - 1;
-      if (p < d) {
-        const x = p / d;
-        v -= x + x - x * x - 1;
-      } else if (p > 1 - d) {
-        const x = (p - 1) / d;
-        v -= x * x + x + x + 1;
-      }
-      return v;
-    };
-  };
-  // 0 Tiefpass, 1 Bandpass, 2 Hochpass
-  const filter = (art = 0) => {
-    let a = 0, b = 0;
-    return (x, f, q = 0.7) => {
-      const g = Math.tan((Math.PI * min(max(f, 15), sr * 0.45)) / sr),
-        k = 1 / q,
-        h = (x - (g + k) * a - b) / (1 + g * (g + k)),
-        m = g * h + a,
-        l = g * m + b;
-      a = g * h + m;
-      b = g * m + l;
-      return art === 0 ? l : art === 1 ? m * k : h;
-    };
-  };
-  const braun = () => {
-    let b = 0;
-    return () => (b = b * 0.994 + rau() * 0.075) * 1.6;
-  };
-  /* Knistern, Funken, Trümmer: wenige zufällige Schläge auf klingende Filter. p: Schläge pro Sekunde */
-  const knister = (f1, f2, q, k = 5) => {
-    const F = Array.from({ length: k }, (_, i) => [filter(1), f1 * (f2 / f1) ** ((i + 0.6 * z01()) / k)]);
-    return p => {
-      const w = z01() < p / sr ? floor(z01() * k) : -1;
-      let y = 0;
-      for (let i = 0; i < k; i++) y += F[i][0](i === w ? 26 * rau() : 0, F[i][1], q);
-      return y;
-    };
-  };
-  /* Metall und Glas: Teiltöne [Frequenz, Lautstärke, Abklingzeit], die nicht zusammenpassen */
-  const metall = l => {
-    const S = l.map(() => sinus());
-    return t => {
-      let y = 0;
-      for (let i = 0; i < l.length; i++) y += S[i](l[i][0]) * l[i][1] * exp(-t / l[i][2]);
-      return y;
-    };
-  };
-  const saegen = (n, streu) => {
-    const S = Array.from({ length: n }, (_, i) => [saege(), 1 + (i / (n - 1 || 1) - 0.5) * streu]);
-    return f => {
-      let y = 0;
-      for (const [s, d] of S) y += s(f * d);
-      return y / n ** 0.6;
-    };
-  };
-  /* In Scheiben, damit das Vorrechnen im Leerlauf nie ruckelt. Dazwischen kann ein anderer Klang an der Reihe sein,
-     darum merkt sich jeder seinen Zufall. */
-  function* scheiben(d, f, r = SR, i = 0) {
-    sr = r;
-    saat = 7919 * (i + 1) + floor(d * 1000);
-    const n = Math.ceil(d * r), a = new Float32Array(n), g = f(i);
-    for (let j = 0; j < n;) {
-      const e = min(n, j + 3000);
-      for (; j < e; j++) a[j] = g(j / r);
-      if (j < n) {
-        const z = saat;
-        yield;
-        sr = r;
-        saat = z;
-      }
-    }
-    return a;
-  }
-  const ganz = g => {
-      let z;
-      do z = g.next();
-      while (!z.done);
-      return z.value;
-    },
-    rechne = (...a) => ganz(scheiben(...a));
-  /* Gleichanteil raus, auf volle Höhe bringen, weiche Enden */
-  function glatt(a, r, ohneEnden) {
-    let x1 = 0, y1 = 0, m = 1e-6;
-    for (let i = 0; i < a.length; i++) {
-      const y = a[i] - x1 + 0.9975 * y1;
-      x1 = a[i];
-      y1 = y;
-      a[i] = y;
-      m = max(m, Math.abs(y));
-    }
-    const v = 0.95 / m, e = floor(r * 0.014);
-    for (let i = 0; i < a.length; i++) a[i] *= v;
-    if (!ohneEnden)
-      for (let i = 0; i < e && i < a.length; i++) {
-        if (i < 30) a[i] *= i / 30;
-        a[a.length - 1 - i] *= i / e;
-      }
-    return a;
-  }
-  /* Endlos: das Ende blendet in den Anfang über */
-  function schleife(a, x) {
-    const n = a.length - x, b = a.slice(0, n);
-    for (let i = 0; i < x; i++) b[i] = a[i] * Math.sqrt(i / x) + a[n + i] * Math.sqrt(1 - i / x);
-    return b;
-  }
+  const {
+      SR, hertz, rau, z01, ab, auf, bis, sinus, saege, filter, braun, knister, metall, saegen, glas, einzeln,
+      stereo, puffer, hole, vorrat, zu, pult, stumm, voll, quelle,
+    } = Snd,
+    { sin, exp, tanh, min, max, floor } = Math,
+    PI2 = Math.PI * 2;
 
   /* ---------- Die Klänge ----------
      T(Name, Dauer, Lautstärke, {n: Fassungen, h: Anteil Hall, j: Streuung der Tonhöhe, min: Sekunden bis zum nächsten,
@@ -281,19 +153,6 @@ const BFK = (() => {
       b(rau(), 6200, 3) * ab(t, 0.5) * 0.35 +
       f(s(70 + 230 * ab(t, 0.18)), 900 * ab(t, 0.25) + 90, 2) * ab(t, 0.3) * 0.8;
   });
-  const glas =
-    (l, k = 0.35) =>
-    () => {
-      const S = l.map(() => [sinus(), sinus()]);
-      return t => {
-        let y = 0;
-        l.forEach(([f, t0, v = 1], i) => {
-          const p = t - t0;
-          if (p >= 0) y += v * S[i][0](f, 0.16 * S[i][1](f * 3.01) * exp(-p / 0.05)) * auf(p, 0.004) * exp(-p / k);
-        });
-        return y;
-      };
-    };
   T('kuehl', 0.8, 0.24, { h: 0.25 }, () => {
     const g = glas([[587, 0.03], [880, 0.1], [1175, 0.17, 0.8]], 0.2)(), n = filter(2);
     return t => g(t) + n(rau(), 3500) * ab(t, 0.07) * 0.7;
@@ -514,7 +373,7 @@ const BFK = (() => {
     const n = filter(1), s = saege();
     let g = 0;
     return t => {
-      if (z01() < 26 / sr) g = z01() < 0.55 ? 1 : 0.12;
+      if (z01() < 26 / SR) g = z01() < 0.55 ? 1 : 0.12;
       return tanh(3 * n(rau() + 0.6 * s(97), 1500 + 900 * sin(t * 31), 2.5)) * g * auf(t, 0.03) * ab(t, 0.6);
     };
   });
@@ -1008,156 +867,33 @@ const BFK = (() => {
     if (takt % 8 === 0 && s === 0 && st > 1) schlag('becken', 0.2);
   }
 
-  /* ---------- Mischpult ----------
-     Klänge und Umgebung und Musik haben je einen Regler, alles läuft am Ende durch einen Begrenzer. Der Hall ist ein
-     gerechneter Raum. */
-  let c = null,
-    summe,
-    fx,
-    natur,
-    musik,
-    duck,
-    tief,
-    hall,
-    laut = true,
+  /* ---------- Abspielen: über das Mischpult aus gemeinsam/klang.js ---------- */
+  let P = null,
     M = null,
     L = null,
     uhr = 0,
     donner = 0,
     alarm = 0,
-    zeitF = 1,
-    stimmen = 0,
-    rechnet = false;
-  const PUF = new Map(), letzte = {}, laeuft = new Map(), wart = [];
-  const regler = (v, ziel) => {
-      const g = c.createGain();
-      g.gain.value = v;
-      g.connect(ziel);
-      return g;
-    },
-    zu = (p, v, s = 0.2) => {
-      if (p.z !== v) {
-        p.z = v;
-        p.setTargetAtTime(v, c.currentTime, s);
-      }
-    },
-    sieb = (art, f, ziel) => {
-      const q = c.createBiquadFilter();
-      q.type = art;
-      q.frequency.value = f;
-      q.connect(ziel);
-      return q;
-    };
-  function an() {
-    const x = Snd.ctx();
-    if (!x) return null;
-    if (c) {
-      if (!laut) {
-        laut = true;
-        zu(summe.gain, 1, 0.02);
-      }
-      return c;
-    }
-    c = x;
-    const b = c.createDynamicsCompressor();
-    b.threshold.value = -13;
-    b.knee.value = 8;
-    b.ratio.value = 8;
-    b.attack.value = 0.003;
-    b.release.value = 0.16;
-    b.connect(c.destination);
-    const n = floor(2.4 * c.sampleRate), r = c.createBuffer(2, n, c.sampleRate);
-    saat = 99;
-    sr = c.sampleRate;
-    for (let k = 0; k < 2; k++) {
-      const a = r.getChannelData(k), f = filter();
-      for (let i = 0; i < n; i++) {
-        const t = i / sr;
-        a[i] = f(rau(), 700 + 8500 * ab(t, 0.35)) * ab(t, 0.42) * auf(t, 0.012);
-      }
-    }
-    summe = regler(1, b);
-    hall = c.createConvolver();
-    hall.buffer = r;
-    hall.connect(regler(0.75, summe));
-    fx = regler(0.9, summe);
-    natur = regler(1, summe);
-    duck = regler(1, summe);
-    duck.connect(sieb('highpass', 260, regler(0.32, hall)));
-    musik = regler(0, duck);
-    tief = sieb('lowpass', 16000, musik);
-    return c;
-  }
-  /* Vorrat fertiger Klänge. f baut einen in Scheiben und liefert [[Kanäle], Abtastrate]. Endlose bekommen links und
-     rechts verschiedene Fassungen. */
-  function fuelle(key, [A, r]) {
-    let b = PUF.get(key);
-    if (!b) {
-      const o = { numberOfChannels: A.length, length: A[0].length, sampleRate: r };
-      b = c ? c.createBuffer(o.numberOfChannels, o.length, r) : new AudioBuffer(o);
-      A.forEach((a, i) => b.getChannelData(i).set(a));
-      PUF.set(key, b);
-    }
-    return b;
-  }
-  const puffer = ([key, f]) => PUF.get(key) || fuelle(key, ganz(f())),
-    einzeln = (d, f, i = 0) =>
-      function* () {
-        return [[glatt(yield* scheiben(d, f, SR, i), SR)], SR];
-      },
-    stereo = (d, f) =>
-      function* () {
-        const l = [];
-        for (const i of [0, 1]) l.push(glatt(schleife(yield* scheiben(d, f, 22050, i), 8820), 22050, true));
-        return [l, 22050];
-      };
+    zeitF = 1;
+  const letzte = {};
   const klang = (n, i) => ['k' + n + i, einzeln(TON[n].d, TON[n].f, i)],
     bett = n => ['b' + n, stereo(7.4, BETT[n].f)],
     schl = n => ['s' + n, einzeln(...SCHLAG[n])],
     instr = (n, m) => {
-      const [d, f, e] = INSTR[n], F = f(440 * 2 ** ((m - 69) / 12));
+      const [d, f, e] = INSTR[n], F = f(hertz(m));
       return ['m' + n + m, e ? stereo(d, F) : einzeln(d, F)];
     };
-  function quelle(b, ziel, v, x, h, rate, t) {
-    const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = b;
-    s.playbackRate.value = rate;
-    g.gain.value = v;
-    s.connect(g);
-    let z = g;
-    if (x && c.createStereoPanner) {
-      z = c.createStereoPanner();
-      z.pan.value = x;
-      g.connect(z);
-    }
-    z.connect(ziel);
-    if (h) {
-      const q = c.createGain();
-      q.gain.value = h;
-      z.connect(q);
-      q.connect(hall);
-    }
-    stimmen++;
-    s.onended = () => {
-      stimmen--;
-      z.disconnect();
-      s.disconnect();
-    };
-    s.start(t);
-    return { s, g };
-  }
   /* Klang n abspielen. x: links -1 bis rechts 1. o: v lauter oder leiser, r höher oder tiefer, at Sekunden später. Gibt
      etwas zum Anhalten zurück. */
   function spiel(n, x = 0, o = {}) {
-    // zu viel auf einmal: Kleines fällt weg
     const D = TON[n];
-    if (!D || !an()) return null;
-    const t = c.currentTime + (o.at || 0);
+    if (!D || !(P = pult())) return null;
+    const { c, duck } = P, t = c.currentTime + (o.at || 0);
     if (!o.at) {
       if (t - (letzte[n] ?? -9) < D.min) return null;
       letzte[n] = t;
     }
-    if (stimmen > 56 && D.v < 0.3) return null;
+    if (voll() && D.v < 0.3) return null;
     if (D.du) {
       duck.gain.cancelScheduledValues(t);
       duck.gain.setTargetAtTime(0.42, t, 0.03);
@@ -1165,7 +901,7 @@ const BFK = (() => {
     }
     const q = quelle(
       puffer(klang(n, floor(Math.random() * D.n))),
-      fx,
+      P.fx,
       D.v * (o.v || 1),
       x,
       D.h,
@@ -1183,9 +919,9 @@ const BFK = (() => {
   /* Musik: Was noch nicht gerechnet ist, bleibt still, statt das Spiel anzuhalten */
   const AUS = {
     note(n, m, v, len, x = 0) {
-      const b = Math.round(m / 3) * 3, e = INSTR[n][2], p = PUF.get('m' + n + b);
+      const b = Math.round(m / 3) * 3, e = INSTR[n][2], p = hole('m' + n + b);
       if (!p) return;
-      const q = quelle(p, tief, e ? 0 : v, x, 0, 2 ** ((m - b) / 12), M.t), g = q.g.gain;
+      const q = quelle(p, P.tief, e ? 0 : v, x, 0, 2 ** ((m - b) / 12), M.t), g = q.g.gain;
       if (e) {
         q.s.loop = true;
         g.setTargetAtTime(v, M.t, 0.35);
@@ -1197,28 +933,18 @@ const BFK = (() => {
       }
     },
     schlag(n, v) {
-      const p = PUF.get('s' + n);
-      if (p) quelle(p, tief, v, 0, 0, 1, M.t);
+      const p = hole('s' + n);
+      if (p) quelle(p, P.tief, v, 0, 0, 1, M.t);
     },
   };
-  /* Umgebung: was klingen soll, blendet ein, alles andere aus */
-  function umgebung(soll) {
-    for (const [n, q] of laeuft)
-      if (!soll[n]) {
-        zu(q.g.gain, 0, 0.5);
-        q.s.stop(c.currentTime + 2.5);
-        laeuft.delete(n);
-      }
-    for (const n in soll) {
-      let q = laeuft.get(n);
-      if (!q) {
-        q = quelle(puffer(bett(n)), natur, 0, 0, 0, 1, c.currentTime);
-        q.s.loop = true;
-        laeuft.set(n, q);
-      }
-      zu(q.g.gain, soll[n] * BETT[n].v, 0.8);
-    }
-  }
+  const umgebung = Snd.umgebung({
+    bett,
+    ziel: () => P.natur,
+    laut: (n, v) => v * BETT[n].v,
+    ein: 0.8,
+    aus: 0.5,
+    rest: 2.5,
+  });
   const dichte = l =>
     l.ph !== 'kampf' || ST.mode === 'pick'
       ? 0
@@ -1229,9 +955,9 @@ const BFK = (() => {
   function takt() {
     const da = ST.g === GAMES.bf && L && (ST.mode === 'play' || ST.mode === 'pick' || ST.mode === 'pause');
     if (!da) {
-      if (c) {
+      if (P) {
         M = null;
-        zu(musik.gain, 0, 0.4);
+        zu(P.musik.gain, 0, 0.4);
         umgebung({});
       }
       clearInterval(uhr);
@@ -1241,20 +967,16 @@ const BFK = (() => {
       return;
     }
     if (!S.snd) {
-      if (c && laut) {
-        laut = false;
-        zu(summe.gain, 0, 0.02);
-        umgebung({});
-      }
+      if (stumm()) umgebung({});
       return;
     }
-    if (document.hidden || !an()) return;
-    const l = L(), t = c.currentTime, ruhe = ST.mode === 'pause';
+    if (document.hidden || !(P = pult())) return;
+    const l = L(), t = P.c.currentTime, ruhe = ST.mode === 'pause';
     if (!l) return;
     zeitF = l.zl > 0 ? 0.8 : 1;
-    zu(musik.gain, pegel(), 0.25);
-    zu(tief.frequency, ruhe ? 420 : l.zl > 0 ? 900 : l.hp < 25 && l.ph === 'kampf' ? 5200 : 16000, 0.15);
-    zu(natur.gain, ruhe ? 0.3 : 1, 0.3);
+    zu(P.musik.gain, pegel(), 0.25);
+    zu(P.tief.frequency, ruhe ? 420 : l.zl > 0 ? 900 : l.hp < 25 && l.ph === 'kampf' ? 5200 : 16000, 0.15);
+    zu(P.natur.gain, ruhe ? 0.3 : 1, 0.3);
     const ev = l.ph === 'kampf' ? EVBETT[l.ev] : null,
       soll = { [l.ka === 3 && l.ak === 2 ? 'lava' : KARTENBETT[l.ka] || 'wind']: ev ? 0.6 : 1 };
     if (ev) soll[ev] = 1;
@@ -1322,77 +1044,10 @@ const BFK = (() => {
     }
     vorrat(l);
   }
-  /* l: Liste von [Schlüssel, Bauanleitung]. Rechnet im Leerlauf, was davon noch fehlt. */
-  function vorrat(l) {
-    if (!S.snd || !window.AudioBuffer) return;
-    for (const a of l) if (!PUF.has(a[0]) && !wart.some(b => b[0] === a[0])) wart.push(a);
-    if (rechnet || !wart.length) return;
-    rechnet = true;
-    let da = null;
-    // sehr alte Browser: dann entsteht jeder Klang erst, wenn er gebraucht wird
-    const bald = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 6 }), 30)),
-      weiter = z => {
-        try {
-          do {
-            if (!da) {
-              const a = wart.shift();
-              if (!a) {
-                rechnet = false;
-                return;
-              }
-              if (PUF.has(a[0])) continue;
-              da = [a[0], a[1]()];
-            }
-            const e = da[1].next();
-            if (e.done) {
-              fuelle(da[0], e.value);
-              da = null;
-            }
-          } while (z.timeRemaining() > 3);
-          bald(weiter);
-        } catch (e) {
-          rechnet = false;
-        }
-      };
-    bald(weiter);
-  }
-  if (typeof document !== 'undefined' && document.addEventListener)
-    document.addEventListener('visibilitychange', () => {
-      if (c && (ST.g === GAMES.bf || ST.g === GAMES.mc)) {
-        if (document.hidden) c.suspend();
-        else if (S.snd) c.resume();
-      }
-    });
   return {
     spiel,
     start,
     vorab,
-    /* Bausteine und Mischpult, auch für mcklang.js */
-    werk: {
-      rau,
-      z01,
-      ab,
-      auf,
-      bis,
-      sinus,
-      saege,
-      filter,
-      braun,
-      knister,
-      metall,
-      saegen,
-      glas,
-      einzeln,
-      stereo,
-      quelle,
-      puffer,
-      hole: k => PUF.get(k),
-      vorrat,
-      regler,
-      zu,
-      sieb,
-      pult: () => an() && { c, summe, hall },
-    },
-    probe: { TON, BETT, INSTR, SCHLAG, STUECK, schritt, rechne, glatt, schleife, SR },
+    probe: { TON, BETT, INSTR, SCHLAG, STUECK, schritt },
   };
 })(); // probe: zum Messen ohne Browser

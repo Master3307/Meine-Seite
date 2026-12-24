@@ -2,7 +2,7 @@
 /* Wofür: online spielen. Die Leitung zum Spielserver auf Justus' PC. Ist der aus, geht alles andere wie gewohnt weiter.
    Bietet: Netz mit Leitung (auf, sag, zu), Uhr des Servers, Spuren der anderen Figuren, Serverstatus, Spitzname,
    Fehlermeldungen und dem Gerüst des Warteraums. Was ein Spiel dort zeigt, gibt es selbst hinein.
-   Braucht: gemeinsam/kern.js und core.js. */
+   Braucht: gemeinsam/kern.js und gemeinsam/buehne.js. */
 const Netz = (() => {
   const ADR = 'https://justus-api.master3307.org';
   // zum Testen: ?server=http://127.0.0.1:8787

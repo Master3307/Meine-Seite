@@ -489,7 +489,7 @@ const BFB = (() => {
     for (const h of [14, 48]) traeger(c, -66, h, 66, h + 4, 6, F.m, F.d);
     const st = (d, f) => {
       c.fillStyle = f;
-      c.fill(P2(d));
+      c.fill(new Path2D(d));
     };
     st('M-92-34H92l-8 18H-84z', F.m);
     st('M-92-34H92v5H-92z', F.l);
@@ -1503,7 +1503,7 @@ const BFB = (() => {
     const S = SHIP[art];
     c.lineJoin = 'round';
     for (const [p, f] of S.t) {
-      const P = P2(p);
+      const P = new Path2D(p);
       c.fillStyle = f;
       c.fill(P);
       c.strokeStyle = '#05090c66';
@@ -1511,7 +1511,7 @@ const BFB = (() => {
       c.stroke(P);
     }
     if (S.l) {
-      const P = P2(S.l);
+      const P = new Path2D(S.l);
       c.save();
       c.translate(0.7, 0.7);
       c.strokeStyle = '#ffffff2e';

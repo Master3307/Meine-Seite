@@ -109,107 +109,17 @@ GAMES.fn = (() => {
     luft = null;
 
   /* ---------- Klang: mit Richtung und Entfernung ---------- */
-  const A = { c: null, out: null, buf: null, loop: null, n: 0, t: 0, b: 2, hum: 0, beat: 0, i: 0, puls: 0 };
-  function bus() {
-    const c = Snd.ctx();
-    if (!c) return null;
-    if (A.c !== c) {
-      A.c = c;
-      A.loop = null;
-      const l = c.createGain();
-      l.gain.value = 0.6;
-      A.out = c.createDynamicsCompressor();
-      for (const [k, v] of [['threshold', -10], ['ratio', 12], ['knee', 0], ['attack', 0.001], ['release', 0.1]])
-        A.out[k].value = v;
-      A.out.connect(l).connect(c.destination); // Begrenzer, damit viele Schüsse nicht übersteuern
-
-      A.buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-      const d = A.buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    return c;
-  }
-  /* o.at: Quelle auf der Karte, o.r: Hörweite, o.wait: später starten, o.ft/o.q/o.to: Filterart, Güte, Zielfrequenz */
+  const A = { t: 0, b: 2, hum: 0, beat: 0, i: 0, puls: 0 };
+  /* o.at: Quelle auf der Karte, o.r: Hörweite */
   // g.ohr nur in 3D: links/rechts aus Sicht der Kamera
   const ear = o => {
     const p = g && auge(), s = o.at;
     if (!s || !p || s === p) return [1, 0];
-    const x = s.x - p.x, q = Math.hypot(x, s.y - p.y), r = o.r || 900;
-    return q >= r
-      ? null
-      : [(1 - q / r) ** 1.4, clamp((g.ohr ? x * g.ohr[0] + (s.y - p.y) * g.ohr[1] : x) / 420, -1, 1) * 0.75];
+    const x = s.x - p.x, v = Snd.ferne(Math.hypot(x, s.y - p.y), o.r || 900);
+    return v === null ? null : [v, clamp((g.ohr ? x * g.ohr[0] + (s.y - p.y) * g.ohr[1] : x) / 420, -1, 1) * 0.75];
   };
-  function send(c, s, n, at, d, v, pan) {
-    const k = c.createGain();
-    k.gain.value = 0.0001;
-    k.gain.setValueAtTime(0.0001, at);
-    k.gain.linearRampToValueAtTime(Math.max(0.0002, v), at + 0.004);
-    k.gain.exponentialRampToValueAtTime(0.0001, at + d);
-    n.connect(k);
-    if (pan && c.createStereoPanner) {
-      const p = c.createStereoPanner();
-      p.pan.value = pan;
-      k.connect(p).connect(A.out);
-    } else k.connect(A.out);
-    A.n++;
-    s.onended = () => {
-      A.n = Math.max(0, A.n - 1);
-    };
-    s.buffer ? s.start(at, Math.random() * 1.5) : s.start(at);
-    s.stop(at + d + 0.03);
-  }
-  function tn(f, f2, d, type, v, o = {}) {
-    const e = A.n < 40 && ear(o), c = e && bus();
-    if (!c) return;
-    const at = c.currentTime + (o.wait || 0), s = c.createOscillator();
-    s.type = type;
-    s.frequency.setValueAtTime(f, at);
-    s.frequency.exponentialRampToValueAtTime(Math.max(20, f2), at + d);
-    send(c, s, s, at, d, v * e[0], e[1]);
-  }
-  function ns(d, v, f, o = {}) {
-    const e = A.n < 40 && ear(o), c = e && bus();
-    if (!c) return;
-    const at = c.currentTime + (o.wait || 0), s = c.createBufferSource(), q = c.createBiquadFilter();
-    s.buffer = A.buf;
-    s.loop = true;
-    q.type = o.ft || 'lowpass';
-    q.Q.value = o.q || 0.7;
-    q.frequency.setValueAtTime(f, at);
-    if (o.to) q.frequency.exponentialRampToValueAtTime(o.to, at + d);
-    s.connect(q);
-    send(c, s, q, at, d, v * e[0], e[1]);
-  }
-  /* Dauergeräusch für Motor, Wind und Sturm */
-  function hush() {
-    if (A.loop) {
-      try {
-        A.loop.s.stop();
-      } catch (e) {}
-      A.loop = null;
-    }
-  }
-  function air(v, f) {
-    const c = bus();
-    if (!c) {
-      hush();
-      return;
-    }
-    if (!A.loop) {
-      const s = c.createBufferSource(), q = c.createBiquadFilter(), k = c.createGain();
-      s.buffer = A.buf;
-      s.loop = true;
-      q.type = 'bandpass';
-      q.Q.value = 0.8;
-      q.frequency.value = f;
-      k.gain.value = 0;
-      s.connect(q).connect(k).connect(A.out);
-      s.start();
-      A.loop = { s, q, k };
-    }
-    A.loop.k.gain.setTargetAtTime(v, c.currentTime, 0.2);
-    A.loop.q.frequency.setTargetAtTime(f, c.currentTime, 0.2);
-  }
+  // tn: Ton, ns: Rauschen, air: Dauergeräusch, hush: Dauergeräusch aus, leer: neue Runde
+  const { tn, ns, air, hush, leer } = Snd.sofort(ear);
   const sfx = {
     shot(e, k) {
       const m = e === g.p ? 1 : 0.6, o = { at: e, r: k === 'fern' ? 1500 : 1050 };
@@ -3647,7 +3557,8 @@ GAMES.fn = (() => {
     stick = aimT = null;
     fire = klick = false;
     mouse.on = false;
-    A.n = A.t = 0;
+    leer();
+    A.t = 0;
     A.b = 2;
     $('hud').classList.remove('karte', 'seh');
     put('fnSeh', '');
@@ -6180,8 +6091,7 @@ GAMES.fn = (() => {
     Netz.raum({
       titel: `Warteraum ${TEAM[m - 1] || ''}`,
       oben:
-        liste +
-        (drin ? `<p class="nzh">${drin === 1 ? 'Einer ist' : drin + ' sind'} noch in einer Runde.</p>` : ''),
+        liste + (drin ? `<p class="nzh">${drin === 1 ? 'Einer ist' : drin + ' sind'} noch in einer Runde.</p>` : ''),
       unten: `<p class="nzh">Computer füllen auf ${ALLE} Spieler auf${m > 1 ? ', Gegnerteams sind immer voll' : ''}. Schwierigkeit: ${LV[lv].n}.</p>`,
       an: b && b[3],
       rest,
@@ -6229,6 +6139,13 @@ GAMES.fn = (() => {
     draw,
     update,
     online: () => !!(g && g.on),
+    toene: {
+      ok() {
+        Snd.tone(520, 780, 0.09, 'square', 0.04);
+        Snd.tone(780, 1040, 0.12, 'square', 0.04, 0.08);
+      },
+      klick: (f = 360, f2 = 540, d = 0.07, v = 0.035) => Snd.tone(f, f2, d, 'square', v),
+    },
     // wer beim Zuschauen geht, bekommt den Platz, den sein Team gerade sicher hat
     leave() {
       hush();
@@ -6568,6 +6485,7 @@ GAMES.fn = (() => {
       sfx,
       hush,
       air,
+      leer,
       A,
       ambient,
       bar,

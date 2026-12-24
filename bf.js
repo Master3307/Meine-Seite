@@ -309,7 +309,7 @@ GAMES.bf = (() => {
   const HAUBE =
     typeof Path2D === 'undefined'
       ? null
-      : P2(
+      : new Path2D(
           'M-55 10C-53 2-50-4-41-4-20-6 18-6 34-4 43-3 45 4 48 10 44 7 40 9 37 7 30 4 24 9 18 6 4 3-8 8-18 6-28 4-34 9-41 7-46 6-50 8-55 10z'
         );
   function deko(c, dx) {
@@ -5156,6 +5156,8 @@ GAMES.bf = (() => {
       if (u) u.feuer = false;
     },
     online: () => !!on,
+    toene: { ok: () => BFK.spiel('ok'), klick: () => BFK.spiel('klick') },
+    pult: true,
     menu: () => {
       const r = S.rec.bf;
       return `<div class="box title"><h2>Stellung halten</h2><p>Drohnenwellen greifen die Basis an. Schieß sie ab, fang ihre Schüsse ab und lass das Rohr nicht überhitzen. Nach jeder Welle wählst du eine Verbesserung, jede fünfte bringt einen Boss.</p>${seg(

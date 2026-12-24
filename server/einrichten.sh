@@ -30,8 +30,8 @@ server_bauen() {
   sag "Baue den Server …"
   xcrun swiftc -O -o "$ORDNER/bin/spielserver.neu" "$QUELLE/server.swift"
   mv -f "$ORDNER/bin/spielserver.neu" "$ORDNER/bin/spielserver"
-  cp "$QUELLE/../core.js" "$QUELLE/../fn.js" "$QUELLE/../fn3r.js" "$QUELLE/../mcwelt.js" "$QUELLE/../bf.js" "$QUELLE/../erfolge.js" "$QUELLE/umgebung.js" "$QUELLE/raeume.js" "$QUELLE/konten.js" "$ORDNER/programm/"
-  cp "$QUELLE/../gemeinsam/kern.js" "$ORDNER/programm/gemeinsam/"
+  cp "$QUELLE/../fn.js" "$QUELLE/../fn3r.js" "$QUELLE/../mcwelt.js" "$QUELLE/../bf.js" "$QUELLE/../erfolge.js" "$QUELLE/umgebung.js" "$QUELLE/raeume.js" "$QUELLE/konten.js" "$ORDNER/programm/"
+  cp "$QUELLE/../gemeinsam/kern.js" "$QUELLE/../gemeinsam/klang.js" "$QUELLE/../gemeinsam/buehne.js" "$ORDNER/programm/gemeinsam/"
   cp "$QUELLE/server.sb" "$QUELLE/tunnel.sb" "$ORDNER/"
 }
 

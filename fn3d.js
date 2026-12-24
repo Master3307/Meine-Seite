@@ -301,7 +301,8 @@
   /* ---------- Start ---------- */
   function nachStart() {
     X.frisch();
-    X.A.n = X.A.t = 0;
+    X.leer();
+    X.A.t = 0;
     X.A.b = 2;
     $('hud').classList.remove('karte', 'seh');
     put('fnSeh', '');
@@ -1563,8 +1564,8 @@
   G.idle = function (dt) {
     return O.idle.call(G, dt);
   };
-  /* Unter 20 Bildern je Sekunde kappt core.js die Zeit je Bild, und das Spiel liefe langsamer als auf dem Server.
-     Online holen weitere Schritte sie nach, höchstens eine Viertelsekunde je Bild */
+  /* Unter 20 Bildern je Sekunde kappt gemeinsam/buehne.js die Zeit je Bild, und das Spiel liefe langsamer als auf dem
+     Server. Online holen weitere Schritte sie nach, höchstens eine Viertelsekunde je Bild */
   let uhr3 = 0;
   G.update = function (dt) {
     if (!aktiv()) return O.update.call(G, dt);

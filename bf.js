@@ -473,8 +473,7 @@ GAMES.bf = (() => {
       e.y = e.yb = R.r(80, H * 0.36);
       e.vx = -side * R.r(150, 190) * v * Math.min(1.4, up);
       e.f = R.r(2.5, 6);
-    }
-    else if (type === 'heiler') {
+    } else if (type === 'heiler') {
       e.x = side < 0 ? -60 : W + 60;
       e.y = R.r(50, H * 0.18);
       e.tx = R.r(W * 0.3, W * 0.7);
@@ -825,8 +824,7 @@ GAMES.bf = (() => {
           }
           if (e.starts <= 0) e.offen = false;
         }
-      }
-      else if (e.type === 'kreuzer') {
+      } else if (e.type === 'kreuzer') {
         // Schlachtkreuzer: nur der wandernde Schwachpunkt nimmt Schaden
         e.y += (108 + Math.sin(e.p * 0.6) * 10 - e.y) * dt * 0.8;
         e.x = W / 2 + Math.sin(e.p * 0.28) * Math.max(0, W / 2 - 250 * e.z);

@@ -204,8 +204,7 @@ const Konto = (() => {
       ich.fs = FR.fr;
       lege(KEY, ich);
       if (o) fMeld = '';
-    }
-    else if (o || !FR)
+    } else if (o || !FR)
       fMeld =
         a.s === 400 && !o
           ? 'Der Server kennt die Freundesliste noch nicht. Er braucht erst ein Update.'

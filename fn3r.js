@@ -317,8 +317,7 @@ GAMES.fn3 = (() => {
           e.gr = false;
           e.vz = 0;
           return null;
-        }
-        else if (oben(px + dx, py, R - 1) <= e.z + STEP) e.x = px + dx;
+        } else if (oben(px + dx, py, R - 1) <= e.z + STEP) e.x = px + dx;
         else if (oben(px, py + dy, R - 1) <= e.z + STEP) e.y = py + dy;
       } else {
         e.x = px + dx;
@@ -724,8 +723,7 @@ GAMES.fn3 = (() => {
           b.go = { x, y };
           b.goT = 'team';
         }
-      }
-      else if (
+      } else if (
         !b.go ||
         b.goT === 'fight' ||
         b.goT === 'umweg' ||

@@ -3925,8 +3925,7 @@ GAMES.fn = (() => {
           b.go = { x, y };
           b.goT = 'team';
         }
-      }
-      else if (
+      } else if (
         !b.go ||
         b.goT === 'fight' ||
         b.goT === 'umweg' ||

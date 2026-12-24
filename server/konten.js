@@ -111,8 +111,7 @@ const konten = (() => {
         sicherTag = tag();
         wirt.speichere(DATEI + '-' + ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'][new Date().getDay()], s);
       }
-    }
-    else wirt.log('Konten ließen sich nicht speichern');
+    } else wirt.log('Konten ließen sich nicht speichern');
   }
 
   /* Laufzeit des Servers je Tag und offene Rundenscheine liegen in einer eigenen kleinen Datei.

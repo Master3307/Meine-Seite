@@ -221,12 +221,13 @@ FN.hoehe = (() => {
     }
     return b;
   }
-  /* Ist oben, in Höhe h, Platz zum Stehen? Steht dort eine Wand an der Kante, schöbe sie die Figur gleich wieder
-     hinunter */
+  /* Platz zum Stehen oben, in Höhe h, bei (x, y) oder dicht daneben, wenn dort etwas im Weg ist. Der Weg dorthin muss
+     frei sein. Sonst null: Eine Wand an der Kante schöbe die Figur gleich wieder hinunter */
   const obenfrei = (e, x, y, h) => {
     const q = { x, y, z: h, boss: e.boss };
     for (let k = 0; k < 4 && shove3(q); k++);
-    return tief3(q, q.x, q.y) <= ENG && boden(q.x, q.y, h) > h - 0.01;
+    const frei = tief3(q, q.x, q.y) <= ENG && boden(q.x, q.y, h) > h - 0.01 && !quer3(q, e.x, e.y, q.x, q.y);
+    return frei ? q : null;
   };
   const neu3 = e => {
     if (e.vz == null) {
@@ -307,16 +308,22 @@ FN.hoehe = (() => {
         // ganz hinauf, nicht an der Kante hängen
         const ux = dx / s,
           uy = dy / s;
-        let x = px + dx, y = py + dy;
+        let x = px + dx, y = py + dy, platz;
         for (let k = 0; k < 5 && boden(x, y, h) < h - 0.01; k++) {
           x += (ux * R) / 4;
           y += (uy * R) / 4;
         }
         if (e.vz > 0 && e.z + e.vz ** 2 / 2 / GRAV + STEP > h) {
           // der Sprung reicht von allein hinüber: kurz steigen, das Tempo bleibt
-        } else if (e.mv && mx * dx + my * dy > 0 && h - e.z <= KLETTER && obenfrei(e, x, y, h)) {
+        } else if (
+          e.mv &&
+          mx * dx + my * dy > 0 &&
+          h - e.z <= KLETTER &&
+          (platz = obenfrei(e, x, y, h)) &&
+          mx * (platz.x - px) + my * (platz.y - py) > 0
+        ) {
           // je höher, desto länger
-          hinauf(e, x, y, h, e.gr ? GANG.klettern : GANG.greifen, dt);
+          hinauf(e, platz.x, platz.y, h, e.gr ? GANG.klettern : GANG.greifen, dt);
           e.gr = false;
           e.vz = 0;
           return null;

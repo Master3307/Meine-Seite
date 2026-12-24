@@ -129,7 +129,6 @@ Die Tests spielen mit festem Zufall und vergleichen Spielstand, Bild, Anzeige un
 
 ## Bekannte Fehler, noch nicht behoben
 
-- Letzte Insel 3D: Wer sich an einer Kante neben Haus oder Wand hochzieht, rutscht in die Wand, wird herausgeschoben und online vom Server zurückgesetzt. Das liegt an den Regeln, nicht an der Prüfung.
 - Letzte Insel 3D: Nahe an Bäumen oder Wänden verdeckt die Kamera die Figur. Dafür ist ein eigener Auftrag geplant.
 
 ## Veröffentlichen

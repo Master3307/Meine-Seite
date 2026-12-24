@@ -5,7 +5,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { seite } = require('./werkzeug.js');
 
-const FPS = 30;
+const FPS = 30,
+  TAU = Math.PI * 2;
 
 /* Eine laufende Runde mit nur zwei Figuren: a ist ein Mensch, b ein Computer aus einem anderen Team */
 function feld(d3) {
@@ -61,7 +62,7 @@ function feld(d3) {
   const da = suche(() => true); // die beiden warten hier, bis ein Test sie braucht
   stelle(a, da.x, da.y);
   stelle(b, da.x + 900, da.y);
-  return { r, F, g, I, a, b, stelle, spiele, eben, kante };
+  return { r, F, FN, g, I, a, b, stelle, spiele, eben, kante };
 }
 /* Derselbe Test in 2D und in 3D */
 const beide = (name, tue) => {
@@ -127,4 +128,36 @@ beide('Der Stampfer schiebt nicht über Kanten und Wände', ({ F, I, a, stelle, 
     stoss(fps, a.x, a.y);
     assert.ok(a.x < wand, `Wand, ${fps} Bilder: ${(a.x - wand).toFixed(1)}`);
   }
+});
+
+test('Hochziehen auf einen Stein neben Wand oder Haus (3D)', () => {
+  const { F, FN, I, a, stelle, eben } = feld(true), { walk3, tief3 } = FN.hoehe, p = eben(), x = p.x + 110;
+  const steht = [
+    ['Wand', w => ({ t: 'wall', r: 44, hp: 120, z: 0.2, x: x + Math.cos(w) * 24, y: p.y + Math.sin(w) * 24, a: w })],
+    ['Haus', w => ({ t: 'house', r: 60, w: 100, h: 80, x: x + (Math.cos(w) < 0 ? -72 : 72), y: p.y + 40 * Math.sin(w) })],
+  ];
+  let oben = 0;
+  for (const [name, ding] of steht)
+    for (let w = 0; w < 24; w++)
+      for (let von = 0; von < 24; von++) {
+        I.ob = [];
+        I.cell = new Map();
+        for (const o of [{ t: 'rock', r: 24, x, y: p.y }, ding((w / 24) * TAU + 0.1)]) {
+          I.ob.push(o);
+          F.join(I, o);
+        }
+        const lauf = (von / 24) * TAU;
+        stelle(a, x - Math.cos(lauf) * 60, p.y - Math.sin(lauf) * 60);
+        if (tief3(a, a.x, a.y) > 0) continue;
+        for (let i = 0; i < FPS * 1.5; i++) {
+          const q = { x: a.x, y: a.y };
+          // leicht am Stein vorbei
+          walk3(a, Math.cos(lauf + 0.35), Math.sin(lauf + 0.35), 184, 1 / FPS);
+          const satz = Math.hypot(a.x - q.x, a.y - q.y), tief = tief3(a, a.x, a.y), wo = `${name} ${w}, Lauf ${von}`;
+          assert.ok(tief < 10, `${wo}: steckt ${tief.toFixed(1)} tief`);
+          assert.ok(satz < 14, `${wo}: Satz von ${satz.toFixed(1)}`);
+          if (a.z > 0.3 && a.gr) oben++;
+        }
+      }
+  assert.ok(oben > 100, 'es wird auch wirklich geklettert');
 });

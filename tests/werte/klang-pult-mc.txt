@@ -1,0 +1,72 @@
+klick: 632f85fb
+ziel: be12784c
+fortschritt: 9e9b79ea
+stufe: 1a52a374
+xp: 891b7fba
+sieg: 6d645336
+au: d487fb03
+tot: fb3bcb85
+verbrannt: eb2e289e
+sturz: 58a76233
+gluck: e04e26a9
+plopp: 9749871c
+truhe: 6b8349e3
+duenger: 61893dcd
+essen: dc2bf0be
+blaettern: 4b6d82c0
+bett: fa191986
+werken: 674022eb
+amboss: 9b07e6da
+ofen: 24a328ae
+schleif: 79c7dfc9
+zauber: bea642d5
+hieb: 70b7a2d4
+dornen: c5f13467
+sprung: b99ff02a
+feder: 7fbef788
+platsch: df7127b7
+schwimm: 02ba41e9
+blubb: 89c40bcd
+zisch: 6c9bf50c
+schoepf: 679555b1
+giess: 893e2d35
+glasbruch: b2eb8b00
+teleport: 9cac3ba6
+wind: af2f4cad
+auge: 67076c1b
+portalauf: 3ac02c14
+portal: dec767ad
+drache_ruf: b8670c9d
+waechter_auf: e750e61a
+zuender: d55b8871
+knall: f3bccf21
+tuer: c896fb0d
+eisentuer: f8136c99
+kolben: 4fbefad9
+spender: 26154571
+kaefig: 3047502a
+sculk: 879d146f
+glocke: 9d8763b4
+vogel1: 8d5b5aca
+vogel2: b7b49f39
+vogel3: d7b185d5
+eule: e4e54e09
+tropf: ef3de5d9
+hoehle1: 9ad4e273
+hoehle2: aa8b6376
+hoehle3: 436729ee
+unter1: 983e0e0b
+ende1: ed357e31
+lavap: 62c43fbc
+flamme: f18bc182
+Stimme schaf: 334a8566
+Stimme zombie: 5df571b9
+Stimme drache: 62f77477
+Stimme pfeil: 04ac8608
+Stein tritt: e34104a7
+Stein grab: 7f290ea9
+Stein brich: 8d529b86
+Stein setz: 7a8279a5
+leiser gestellt: c763c962
+Umgebung am Meer: a527c73f
+Kopf unter Wasser: d322568e

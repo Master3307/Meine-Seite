@@ -1,0 +1,81 @@
+schuss: 93c80b12 18522/ae304a8c 18522/7fa8fadc 18522/40478acd 18522/de1bcd73
+gatling: 02fae15e 10584/6ed21688 10584/8158fdda 10584/e64fa2c8 10584/789755da
+laser: ff06dd6c 11466/f6122d3c 11466/d8eca3fa 11466/041d7b88
+snipe: 4a34d22a 30870/cbd25b89
+feind: 9e523fdb 22050/550da390 22050/3c18886e 22050/6aaec8e9
+bombe: d0fa3f6a 30870/bc735fd1 30870/c77c84ab
+torpedo: 6d82c690 79380/4319ddbe
+bumS: 1478a1ae 24256/5dc2cd7a 24256/e33e6f44 24256/6c06ba0a 24256/5b9604dd
+bumM: e3e7e1fc 52920/4580b169 52920/c70e0e59 52920/35fd8033 52920/b6ca7a0c
+bumL: 1845563c 123480/53f3e38b 123480/43120e95
+treffer: 8f52e735 6175/80f57d3f 6175/6c87e17d 6175/55644041 6175/21d473c3
+prall: 8f926e0d 13230/d89e515c 13230/126b0fdc 13230/d1de5d4e
+krit: d6ae37ec 22050/e8da35b8 22050/beafd450
+schild: c827748a 39690/f7318ee4 39690/e3863db8 39690/0bace45f
+abwehr: eb7b2e2b 35280/11505169 35280/06eee66c
+alarm: fd97c18e 27342/ea09916b
+heiss: 561b44f9 57330/d629b802
+kuehl: 92164356 35280/382cf671
+daneben: 79b8c6bc 17640/78381085
+klick: e21852b7 3969/1591f0b2
+ok: a9052141 30870/f65b710a
+fehler: edc77eba 11466/cf698676
+kap1: 4e693ebb 44100/eda519fb
+kap2: b2310beb 30870/e0475f56
+kap3: df50e365 52920/f4c6311c
+railLade: fcd7ca83 132300/67eb48b5
+railSchuss: eaf96f19 83790/7c37c836 83790/d2e374f5
+emp: 55d29f16 97021/a5028e31
+rakete: fb1e0ca2 35280/56022dbe 35280/2477b551 35280/006f0501
+kuppel: 7d6c17b5 61740/ff4b8d3d
+reflekt: e1e87a00 19845/fe4012ef 19845/9abe5903 19845/75e3f199
+orbital: f9de3574 110250/54656df0
+drohnen: 1ed0fb94 39690/d2d97e36
+zeit: 46d76b39 79380/cfb21a7e
+loch: d06bc3d7 163170/ed5540c3
+hilfe: a42495da 123480/9550ec8d
+sturz: b60b6721 59536/4b98ad9b
+ziel: 4129d5cd 61740/7fdb875b
+heil: e42d0db9 26460/0cd6b635
+stoer: def89ef3 44100/f26f8f70
+brut: 511a398d 39690/6230785b 39690/e6f01aba
+platte: ec66598e 48511/1832b1b4
+sal: 3f26c06c 33075/c91ad857
+ladung: 8c349a1c 92610/0594dfee
+wild: 81ea0d56 79380/232422fe
+bossAn: ee545aaa 149940/94fcbfc2
+bossTot: 74addc3c 194041/9e8182e8
+welle: 39245cc6 70560/6f3392fd
+geschafft: e77999c6 83790/6d66445c
+wahl: 654491d6 35280/94561ccb
+wahlR: 9462e0b0 48511/c495ed6b
+wahlK: 416c8a1f 83790/298d084e
+wurf: 7cc11073 22050/b87711ca
+verloren: 21cf5b99 158760/65cf0850
+sieg: 6894a26e 167580/164237f2
+wandel: 306ca8cc 141120/0f91a77c
+donner: 5b7f24d8 167580/f1d777e2 167580/c50984e4 167580/36a4ae09
+Umgebung wind: 281a0160 22050/ef6be40e
+Umgebung lava: ddde7be9 22050/97b38a6f
+Umgebung nacht: a79c4f7e 22050/c47e1a62
+Umgebung regen: 567579cf 22050/b294e65c
+Umgebung all: bef3f7a1 22050/2f100e51
+Umgebung sturmwind: 7c17f164 22050/d4f526ad
+Umgebung beben: 3fb99709 22050/bba05f2c
+Umgebung ion: e276b623 22050/990cef4e
+Instrument flaeche: 4.4 true 44100/a75236a7
+Instrument chor: 4.4 true 44100/3954cfd4
+Instrument streich: 0.55 false 24256/f6e68e97
+Instrument horn: 2.6 false 44100/f37ab7e3
+Instrument stoss: 0.8 false 35280/ca3bf019
+Instrument bass: 0.5 false 22050/ecd30158
+Instrument zupf: 0.6 false 26460/a8a59d24
+Instrument glocke: 2.4 false 44100/cdb5ab7f
+Schlagzeug kick: 0.5 22050/d2492037
+Schlagzeug taiko: 1.3 57330/2f52bf0e
+Schlagzeug tom: 0.7 30870/ec2bf0bf
+Schlagzeug snare: 0.5 22050/4a2ca65f
+Schlagzeug hut: 0.12 5292/ee0ba56f
+Schlagzeug becken: 2.6 114660/5489f604
+Schlagzeug steig: 2 88200/271e4de1
+Schlagzeug herz: 0.5 22050/cdb020c3

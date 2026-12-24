@@ -1,0 +1,17 @@
+Welt in 3D: bild 143ad8f6
+  0 s fly 48 übrig, ich 0/0 100+0 0 besiegt, Boss 644 | stand fd74154d klang 0/00000000 anzeige 0e7ae120 bild 393376f4
+ 10 s run 48 übrig, ich -1132/421 100+0 0 besiegt, Boss 644 | stand 2d63997a klang 229/79bb661c anzeige 8d125d98
+ 20 s run 48 übrig, ich -1974/556 100+0 0 besiegt, Boss 644 | stand eb290d56 klang 1725/9337616d anzeige 75949fb0
+ 30 s run 43 übrig, ich -2528/1206 100+50 0 besiegt, Boss 644 | stand 9ec121ea klang 3532/4a084479 anzeige 9600ce55 bild 82d0b9eb
+ 40 s run 33 übrig, ich -2257/1826 100+50 0 besiegt, Boss 644 | stand 4476d78f klang 4629/a7993865 anzeige 0600a357
+ 50 s run 32 übrig, ich -2318/1858 100+50 0 besiegt, Boss 644 | stand b49d6952 klang 5813/bb84a7c8 anzeige fb7cc5e7
+ 60 s run 29 übrig, ich -1647/2537 81+50 0 besiegt, Boss 644 | stand afca1b34 klang 6912/15ef6a46 anzeige 671de505 bild 1208f9df
+ 70 s run 23 übrig, ich -747/2996 52+50 0 besiegt, Boss 644 | stand 0f4c78b0 klang 7890/93f83c50 anzeige b2d307a4
+ 80 s run 22 übrig, ich 36/2825 16+50 0 besiegt, Boss 644 | stand 6efae35d klang 8849/919a1d60 anzeige 6b78232f
+ 90 s run 21 übrig, ich 318/2717 53+0 0 besiegt, Boss 644 | stand 989f5e8e klang 9742/b73cc8a9 anzeige fede3839 bild a7185db1
+100 s seh 13 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand 05fac69a klang 10409/d6c32f2e anzeige 098058f9
+110 s seh 11 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand ecda3e57 klang 10924/5e18ff26 anzeige fafa787e
+120 s seh 8 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand 7dca0fc6 klang 11354/8a9b1a77 anzeige 1bc875f9 bild 38f5e8c1
+130 s seh 8 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand b1194914 klang 11753/e677a0a0 anzeige b051c1d9
+140 s seh 7 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand f8e8fecd klang 12120/89565254 anzeige 4aab4276
+150 s seh 7 übrig, ich 482/2637 0+0 0 besiegt, Boss 644 | stand 8f6aacaf klang 12459/39afe77d anzeige 8695b829 bild 05374fbb

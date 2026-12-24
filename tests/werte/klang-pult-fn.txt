@@ -1,0 +1,81 @@
+shot pistole ich: 1202861a
+shot pistole andere: e665ab26
+shot sturm ich: 84bec51c
+shot sturm andere: cfcd7ebb
+shot schrot ich: c0c12c96
+shot schrot andere: ce2b17d5
+shot fern ich: 3a7a0f3c
+shot fern andere: 7387b3eb
+shot koenig ich: fc50bb8d
+shot koenig andere: 8b5e932c
+step 0: b24e51f4
+step 1: 04e1c1e1
+step 2: ca102436
+climb 1: b4894871
+climb 4: 6daf3759
+rutsch 1: fadbd0fa
+rutsch 4: 7c2aedf1
+land 1: 82a43e86
+land 4: a30eab08
+splash 1: 9f0559a5
+splash 4: fb6d84ee
+wall 1: c6d7d80e
+wall 4: a9f19daa
+chip 1: 9f9cf7de
+chip 4: 3561b094
+crash 1: 331a9c8b
+crash 4: 9c6ad22d
+chop 1: d05775bc
+chop 4: 8e078912
+mark 1: 131c80f5
+mark 4: 14692dff
+glass 1: a0e2d50c
+glass 4: db9029a2
+hurt 1: 8ec5eb85
+hurt 4: 72b0e80f
+frag 1: 704bff9c
+frag 4: 27f13b72
+gone 1: 312abf8f
+gone 4: 8cb46231
+hum 1: 0f33f73a
+hum 4: 526220c0
+chest 1: b984f621
+chest 4: 0c040bfb
+take 1: d1f111bb
+take 4: 3031831d
+drink 1: dfafc27e
+drink 4: c70afdb4
+heal 1: 6f14328e
+heal 4: 9d2ab044
+wood 1: 33314ab1
+wood 4: 1d609b4b
+click 1: 5a6749a0
+click 4: 0a9fb766
+load 1: d48b7c7a
+load 4: 019bc6e8
+jump 1: a96e96ec
+jump 4: 870ae282
+siren 1: 8ef46461
+siren 4: e1737a3b
+beep 1: 28c0e70c
+beep 4: 636e3ba2
+zap 1: 4a706ff7
+zap 4: 3cc12c39
+heart 1: 01b5965c
+heart 4: b95ad232
+burn 1: becf7419
+burn 4: 73bea0b3
+roar 1: 2b7c5a54
+roar 4: 12cdd2ea
+charge 1: 11c691ac
+charge 4: ef62dd42
+boom 1: 175bd59b
+boom 4: ac1df67d
+blitz 1: e248cd73
+blitz 4: 5836f3d5
+king 1: 6f223d6f
+king 4: 62f5d511
+win 1: a1c702fa
+win 4: e4f52c80
+lose 1: fcdc2f6d
+lose 4: 00960177

@@ -1,0 +1,56 @@
+'use strict';
+/* Lässt sich alles laden, und passen die Listen zusammen? index.html, server.swift und einrichten.sh nennen dieselben Dateien,
+   Seite und Server sprechen dieselbe Fassung. */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs'), path = require('node:path');
+const { WURZEL, SEITE, SERVER, ort, lies, seite, server } = require('./werkzeug.js');
+
+for (const [welt, name] of [['bf', 'Battlefront'], ['fn', 'Letzte Insel'], ['mc', 'Minecraft']])
+  test(`Die Seite lädt und zeigt das Menü von ${name}`, () => {
+    const r = seite({ welt });
+    r.weiter(500);
+    assert.deepEqual(r.TEST.fehler, []);
+    assert.match(r.js('document').getElementById('menu').innerHTML, /<h2>/);
+  });
+
+test('Der Server lädt ohne Bild, Ton und Seite und meldet sich', () => {
+  const r = server(), { v, ...spieler } = JSON.parse(r.dienst.status());
+  assert.deepEqual(r.TEST.fehler, []);
+  assert.deepEqual(spieler, { fn: 0, f3: 0, mc: 0, bf: 0 });
+  assert.equal(v, seite().js('Netz.V'), 'Seite und Server haben dieselbe Fassung');
+});
+
+const js = ordner => fs.readdirSync(path.join(WURZEL, ordner)).filter(d => d.endsWith('.js')).sort();
+test('index.html lädt jede Datei der Seite genau einmal', () => {
+  assert.deepEqual([...SEITE].sort(), js('.'));
+  const ohne = SEITE.filter(d => !new RegExp(`<script src="${d}\\?v=\\d+"`).test(lies('index.html')));
+  assert.deepEqual(ohne, [], 'ohne Versionsnummer');
+});
+
+test('server.swift lädt jede Datei aus server/, der Rest stammt von der Seite', () => {
+  const eigene = SERVER.map(ort).filter(d => d.startsWith('server/')), geteilt = SERVER.filter(d => ort(d) === d);
+  assert.deepEqual(eigene.map(d => path.basename(d)).sort(), js('server'));
+  assert.deepEqual(geteilt.filter(d => !SEITE.includes(d)), []);
+});
+
+test('einrichten.sh kopiert genau, was server.swift lädt', () => {
+  const zeile = lies('server/einrichten.sh').split('\n').find(z => z.includes('/programm/"') && z.includes('cp '));
+  const kopiert = [...zeile.matchAll(/"\$QUELLE\/([^"]+)"/g)].map(m => path.normalize('server/' + m[1]));
+  assert.deepEqual(kopiert.sort(), SERVER.map(ort).sort());
+});
+
+const gleich = (a, b, spiel) => Math.abs(a - b) <= spiel * Math.max(1, Math.abs(b));
+/* fest.js ersetzt die Rechenfunktionen, damit Node und der Server auf dem Mac gleich rechnen. Sie müssen trotzdem stimmen */
+test('Die Rechenfunktionen der Tests stimmen mit den echten überein', () => {
+  const M = server().js('Math'), proben = Array.from({ length: 2000 }, (_, i) => (i - 1000) * .0137 + .001);
+  for (const f of ['sin', 'cos', 'tan', 'atan', 'exp', 'tanh', 'cbrt'])
+    for (const x of proben) assert.ok(gleich(M[f](x), Math[f](x), 1e-11), `${f}(${x})`);
+  for (const f of ['log', 'log2', 'log10', 'sqrt'])
+    for (const x of proben.slice(1000)) assert.ok(gleich(M[f](x), Math[f](x), 1e-12), `${f}(${x})`);
+  for (const x of proben) {
+    assert.ok(Math.abs(M.atan2(x, .7 - x) - Math.atan2(x, .7 - x)) < 1e-12, `atan2(${x})`);
+    assert.ok(Math.abs(M.pow(Math.abs(x), 1.7) - Math.abs(x) ** 1.7) < 1e-9, `pow(${x})`);
+  }
+  assert.ok([M.atan2(NaN, 1), M.asin(2), M.acos(NaN), M.log(-1)].every(Number.isNaN));
+});

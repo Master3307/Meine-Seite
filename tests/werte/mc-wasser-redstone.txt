@@ -1,0 +1,12 @@
+Wasser auf der Ebene: ...765432101234567... | 2ed3402c be65af24 b29bcda4 b29bcda4 b29bcda4
+Wasser fällt: ..76543218881234..... | 5d9a3f3c 16d7c184 d18f70fb 501ce47a 172c5f4b
+Wasser versiegt: ..................... | 2ed3402c a6edfff0 a6edfff0 a6edfff0 a6edfff0
+Lava: .......6420246....... | acdb47bd acdb47bd 770b8c99 976ae0a1 976ae0a1
+Lava trifft Wasser: 7654321012345#....... | 8c219445 60c0a3dd e8a1dafb 55483849 2e1868c7
+Schwamm: .............#....... | 2ed3402c 2f993971 3bb26443 3bb26443 3bb26443
+Leitung und Lampe: #000000000000010000#. | 7be706bb 6eca7468 7be706bb 6eca7468 7be706bb
+Fackel kehrt um: .........##.......... | 68dacee9 1de017d1 68dacee9 1de017d1 68dacee9
+Klebriger Kolben: .........###.#....... | fca9fcbd 12c253f2 5db8eb6d 12c253f2 5db8eb6d
+Knopf und Eisentür: ..........##......... | 533ba7b5 05b5d9a4 533ba7b5 533ba7b5 533ba7b5
+Druckplatte: .........##0#........ | d6be3fc9 d6be3fc9 d6be3fc9 d6be3fc9 d6be3fc9
+Beobachter: .........###......... | b8b456de 29e4e176 b8b456de 29e4e176 b8b456de

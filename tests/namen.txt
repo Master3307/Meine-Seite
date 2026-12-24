@@ -1,0 +1,441 @@
+ data-c="{}"
+"Luckiest Guy",Impact,sans-serif
+"Michroma",system-ui,sans-serif
+% Siegquote
+(Auto)
+(pointer:coarse)
+(prefers-reduced-motion:reduce)
+,"jetzt":
+/konto
+/rangliste
+/spiel
+/status
+1 Stufe
+3D-Anzeige:
+3D-Bild:
+3D-Stufe:
+3D-Welt, Stufe
+3D-Welt:
+600 11.5px "Barlow Semi Condensed",system-ui,sans-serif
+600 12.5px "Barlow Semi Condensed",system-ui,sans-serif
+600 13px
+600 15px
+600 17px
+700 19px {}
+700 26px {}
+700 {}px {}
+:not(:disabled)
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
+ABCDEFGHJKLMNPQRSTUVWXYZ23456789
+ArrowDown
+ArrowLeft
+ArrowRight
+ArrowUp
+Aufhelfen{}
+Auto
+Backfisch
+Battlefront 2
+Berserker
+Bleistift
+Blitzbirne
+Brausepulver
+Brotdose
+Content-Type
+DE
+DIREKT
+DOMContentLoaded
+Dachlatte
+Das Auge fliegt nach {}, noch {} Blöcke.
+Deutsch
+Digit1
+Digit2
+Digit3
+Digit4
+Donnerkeks
+Duo
+EMP
+EMP{}
+EN
+EXT_color_buffer_float
+EXT_disjoint_timer_query_webgl2
+EXT_texture_filter_anisotropic
+Echo
+Ein Konto wurde gelöscht
+Einer ist
+Elite
+English
+Entdeckt:
+Enter
+Erdnussflip
+Escape
+Essen ist in 10 Minuten fertig. Komm bitte {} und deck den Tisch!
+Europe/Berlin
+FIGUR
+FIGUR SCHATTEN
+FOV
+FPS
+Fehler im Battlefront-Koop:
+Fehler im Takt:
+Fehler in konten.js:
+Fehler:
+Fischstäbchen
+Flauschbart
+Fortnite
+Fortnite 3D
+Fortnite-{}Runde ({}) mit {} {}, Insel in {} ms
+Fortschritt:
+Fortschritte schon geschafft
+Fragen
+Funkloch
+GPU
+Gartenzwerg
+Gatling
+Gegnerteams sind immer voll
+Generator
+Gold
+Grafik mehrmals verloren
+Gummistiefel
+Gurkenglas
+Hand
+Hitze{}
+Hosentasche
+INPUT
+Igelfrisur
+Infinite Season 1
+Inventar{}
+Kaffeefahrt
+KeyA
+KeyC
+KeyD
+KeyE
+KeyF
+KeyM
+KeyP
+KeyQ
+KeyR
+KeyS
+KeyW
+Kichererbse
+Kills
+Knäckebrot
+Konten
+Konten geladen: {}
+Konten ließen sich nicht speichern
+Koop-Gutschrift ging nicht:
+Koop-Runde nach drei Fehlern beendet
+Koop-Start ging nicht:
+Kuchenkrümel
+Käptn Keks
+Laserkohl
+Level
+Lichtschalter
+Luftmatratze
+Marathon
+Min.
+Mine
+Minecraft
+Minute
+Minuten
+Mondkalb
+Museum
+NFC
+NFKC
+Name
+Noch {}
+Normal
+NotSupportedError
+Nova
+Nudelholz
+Nudeln mit 10 Minuten Kochzeit: jetzt ins Wasser, dann kann ich noch {}den Tisch decken.
+Online
+POST
+Pause
+Pfannkuchen
+Pixelkatze
+Platz
+Plätze
+Pommespanzer
+Portal
+Programm:
+Purzelbaum
+Quarktasche
+Radiergummi
+Railgun
+Railgun{}
+Recycling
+Redstone
+Regenschirm
+RxttenKoenig
+SCHATTEN
+Schlafanzug
+Senfglas
+Server gerade aus, letzter
+Shader:
+ShiftLeft
+ShiftRight
+So lange dauert die Runde noch, wenn ich bis zum Schluss durchhalte.{}
+Socke Sauer
+Sofakissen
+Solo
+Space
+Spieler
+Spielern
+Squad
+Ssssss
+Stand: {}, Quelle: {}
+Std.
+Stufen
+Sturm in
+Tab
+Tage
+Tages-Einsatz {}.
+Tagesgrenze ging nicht:
+Team {}
+Teekessel
+Tintenfass
+Toastbrot
+Top 10
+Trio
+Turbotoast
+Unfug
+Verstärkung{}
+Veteran
+WASD
+WEBGL_lose_context
+Wackelpudding
+Waldmeister
+Wartet auf
+Was Justus zockt
+Wasserbombe
+Welt
+Werkbank{}
+Wolkenkratzer
+WrongDocumentError
+Zahnbürste
+Zitronengras
+andere sind
+application/json
+au tot verbrannt sturz gluck essen plopp hieb dornen sprung feder platsch schwimm blubb xp stufe auge wind teleport schoepf giess
+ausgabe(
+bfA
+bfBn
+bfBoss
+bfC
+bfCode
+bfE
+bfFt
+bfFx
+bfH
+bfHeat
+bfHl
+bfHm
+bfKt
+bfMsg
+bfN
+bfR
+bfRest
+bfS
+bfT
+bfUhr
+bfV
+bfVn
+bfW
+bfWarte
+boostBis
+bossAn
+bossArten
+bossTot
+bumL
+bumM
+bumS
+class="boss"
+data-c="{}"
+data-spiel="f3"
+data-spiel="fn"
+de-DE
+details>summary
+details[open]>summary
+die alte Fassung ließ sich nicht aufheben
+drache_ruf waechter_auf
+dreiBis
+eHinweis
+eListe
+eSpiel
+eZahl
+eine Frage
+erfolg in
+fBis
+fForm
+fName
+fStatus
+fTitel
+faArten
+faN
+fnA
+fnAd
+fnB
+fnBar
+fnBoss
+fnFeed
+fnGo
+fnHilf
+fnHp
+fnHpN
+fnK
+fnKd
+fnKe
+fnKz
+fnLoc
+fnMap
+fnMsg
+fnN
+fnSeh
+fnSh
+fnShN
+fnSwap
+fnT
+fnTeam
+fnTm
+fnW
+gebautKreativ
+geschafft am
+heatK
+himmel(
+hotBis
+hudAct
+idleInit
+image/jpeg
+img[data-k]:not([src])
+in vec3 vW;in vec3 vF;uniform sampler2D uKueste;out vec4 o; float kueste(float d){return d
+in vec3 vW;in vec3 vN;in vec3 vC;in vec2 vE; uniform sampler2D uBoden;uniform vec4 uBodenM;uniform float uEm;uniform int uArt; out vec4 o; void main(){ vec3 N=normalize(gl_FrontFacing?vN:-vN),a=vC;float gz=0.; if(vE.y
+ist als Letzter auf der Insel.
+ist dazugekommen
+ist jetzt endlos, die Bauten sind noch da
+ist unlesbar, es gibt eine neue Welt
+kAlt
+kForm
+kName
+kNeu
+kPw
+katArten
+killsRunde
+konten.json ist unlesbar, sie bleibt als konten-kaputt liegen, ich nehme die letzte Sicherung
+koopPunkte
+koopWelle
+kostet {} und {} Lapislazuli
+kraftK
+kristallE
+lHinweis
+lListe
+lSpiel
+lStand
+lWahl
+lWer
+laufzeit.json ist unlesbar, ich fange neu an
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;layout(location=3) in vec2 aE; layout(location=4) in vec4 iA;layout(location=5) in vec4 iB; #ifdef FIGUR layout(location=6) in vec4 iC;layout(location=7) in vec4 iD;layout(location=8) in vec4 iE;layout(location=9) in vec4 iF; #endif uniform mat4 uVP;uniform int uArt;uniform float uT;uniform vec2 uWind; out vec3 vW; #ifndef SCHATTEN out vec3 vN;out vec3 vC;out vec2 vE; #endif mat2 dreh(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);} void main(){ vec3 p=aP,n=aN,c=aC;float ex=aE.y; #ifdef FIGUR float teil=floor(ex/8.+.01),fach=ex-teil*8.;int F=int(iD.a+.5); if((teil==8.&&(F&1)==0)||(teil==9.&&(F&2)==0)||(teil==10.&&(F&4)==0)||(teil==7.&&(F&272)!=16)){gl_Position=vec4(0.,0.,2.,1.);vW=vec3(0.); #ifndef SCHATTEN vN=vec3(0.,1.,0.);vC=vec3(0.);vE=vec2(0.); #endif return;} float sw=sin(iF.a),pt=iE.a;bool waf=(F&16)!=0,luft=(F&32)!=0,hops=(F&64)!=0,frei=(F&128)!=0,unten=(F&8)!=0,zieht=(F&256)!=0; /* Haltung: re Sprint, du geduckt, ru rutscht (0 bis 1). tief: so weit sinken die Beine ein, L: so weit neigt sich der Oberkörper nach hinten */ float ho=iB.w,re=max(-ho,0.),du=clamp(ho,0.,1.),ru=clamp(ho-1.,0.,1.),tief=10.*du+8.*ru,L=-.2*re-.32*du+.8*ru; if(teil==2.||teil==3.){float a=(teil==2.?sw:-sw)*(.75+.3*re),k=mix(1.-10.*du/26.,1.,ru);if(zieht)a=teil==2.?.7:.1;if(hops)a=teil==2.?.6:-.25;if(frei)a=teil==2.?-.35:-.5;if(luft&&!frei)a=teil==2.?.25:-.1;a=mix(a,teil==2.?1.4:1.15,ru); p.y*=k;p.xy=dreh(a)*(p.xy-vec2(1.,26.*k))+vec2(1.,26.-tief);n.xy=dreh(a)*n.xy;} else if(teil==4.||teil==5.||teil==7.){vec2 o=teil==7.?vec2(2.,37.):vec2(1.,41.);float a; if(frei)a=teil==7.?0.:2.3;else if(luft||zieht)a=teil==7.?0.:2.95;else if(waf)a=(teil==7.?0.:1.57)+pt-L;else a=(teil==4.?-sw:sw)*(.6+.4*re); p.xy=dreh(a)*(p.xy-o)+o;n.xy=dreh(a)*n.xy;} else if(teil==1.){float a=clamp(pt*.5,-.5,.5);p.xy=dreh(a)*(p.xy-vec2(0.,47.))+vec2(0.,47.);n.xy=dreh(a)*n.xy;} if(teil!=2.&&teil!=3.){p.xy=dreh(L)*(p.xy-vec2(0.,26.))+vec2(0.,26.-tief);n.xy=dreh(L)*n.xy;} if(unten){p.xy=dreh(-1.35)*(p.xy-vec2(0.,4.))+vec2(0.,7.);n.xy=dreh(-1.35)*n.xy;} if(frei){p.xy=dreh(-1.3)*(p.xy-vec2(0.,32.))+vec2(0.,32.);n.xy=dreh(-1.3)*n.xy;} c=fach<.5?c:fach<1.5?iC.rgb:fach<2.5?iD.rgb:fach
+licht(
+mcBar
+mcBio
+mcDep
+mcFov
+mcGoal
+mcHeim
+mcHp
+mcKat
+mcListe
+mcLuft
+mcMsg
+mcOn
+mcSel
+mcSuch
+mcToast
+mcWeg
+mcX
+mcXp
+mcY
+ms ·
+nzN
+nzS
+nzT
+onlineAbgebaut
+railBis
+railLade
+railSchuss
+rund um alle Bauten bleibt die Landschaft, weiter draußen ist sie neu
+schadenRunde
+schatten(
+serieMax
+siegeHart
+siegeOnline
+skinFile
+skinMsg
+spielen gerade
+stats.json
+stoerS
+tagP
+tagesFertig
+text/plain
+tierArten
+toast in
+uArt
+uBel
+uBild
+uBlS
+uBloom
+uBoden
+uBodenM
+uCam
+uDicht
+uEm
+uFarbe
+uGrd
+uHim
+uHor
+uIVP
+uKreis
+uKueste
+uLC
+uLN
+uLP
+uNebel
+uNebel2
+uPx
+uQ
+uSI
+uSM
+uSchatten
+uSchw
+uSonC
+uSonne
+uSturm
+uT
+uTon
+uVP
+uWind
+uWolke
+uZen
+unberuehrtRunde
+uniform vec3 uCam,uSonne,uSonC,uHim,uGrd,uZen,uHor; uniform vec4 uNebel,uNebel2,uSI,uWolke,uSturm,uTon; uniform mat4 uSM; uniform sampler2DShadow uSchatten; uniform vec4 uLP[16],uLC[16]; uniform int uLN; uniform float uT,uBel; float schatten(vec3 P,vec3 N){ if(uSI.y<.5)return 1.; vec4 s=uSM*vec4(P+N*uSI.w,1.); if(s.x
+url({})
+use strict
+vogel1 vogel2 vogel3 eule tropf hoehle1 hoehle2 hoehle3 unter1 ende1 lavap flamme
+void main(){}
+wD
+wN
+wS
+wahlK
+wahlR
+welleElite
+wieder da
+x.xx..x.x.xx.xx.
+x.xxx.xxx.xxx.xx
+ziel fortschritt sieg blaettern
+{"jetzt":
+{} Gegner{}{}
+{} gerade in der Welt
+{} ist {}
+{} noch in einer Runde.
+{} online
+{}CPU {} ms
+{}Stand {} Uhr.
+überleben

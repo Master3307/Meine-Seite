@@ -1,0 +1,940 @@
+Beim Laden: cf0c0677
+1 Laubboden: 9c2693d3
+2 Erde: 9c2693d3
+3 Stein: 9c2693d3
+4 Schiefer: 9c2693d3
+5 Stamm: 115ac535
+6 Laub: d91498f4
+7 Bretter: 9c2693d3
+8 Kohleerz: 22afa043
+9 Eisenerz: 3dc29cb6
+10 Kristall: 0ce5cb38
+11 Fackel: 413b211d
+12 Urgestein: 6c653ce5
+13 Weiße Wolle: 05602e13
+14 Hellgraue Wolle: c48f811b
+15 Graue Wolle: dae059f0
+16 Schwarze Wolle: d9b5a9cc
+17 Braune Wolle: aefb65d0
+18 Rote Wolle: 5e3912d3
+19 Orange Wolle: 7b4d7943
+20 Gelbe Wolle: fd660e6c
+21 Hellgrüne Wolle: 9c5e952f
+22 Grüne Wolle: 6fc23464
+23 Türkise Wolle: 61619091
+24 Hellblaue Wolle: a54d6bc2
+25 Blaue Wolle: be127109
+26 Lila Wolle: a40fb80e
+27 Magenta Wolle: e379368a
+28 Rosa Wolle: 7e94e3ea
+29 Weißer Beton: c520967d
+30 Hellgrauer Beton: 67c5a654
+31 Grauer Beton: 79c98104
+32 Schwarzer Beton: b297f7df
+33 Brauner Beton: 7ad67e1a
+34 Roter Beton: c081402b
+35 Oranger Beton: f63aa5c5
+36 Gelber Beton: 6507c2a9
+37 Hellgrüner Beton: 36c6b3de
+38 Grüner Beton: 3d847dcd
+39 Türkiser Beton: a3f2c22f
+40 Hellblauer Beton: 8b5b0400
+41 Blauer Beton: d6461ca4
+42 Lila Beton: 76091893
+43 Magenta Beton: e24a5496
+44 Rosa Beton: 0e3cddf4
+45 Weiße Terrakotta: 509ad141
+46 Hellgraue Terrakotta: 6d4bafa7
+47 Graue Terrakotta: c0cec7db
+48 Schwarze Terrakotta: 8b155dc3
+49 Braune Terrakotta: 6b393db9
+50 Rote Terrakotta: 191e533e
+51 Orange Terrakotta: 15157ee3
+52 Gelbe Terrakotta: 43add15f
+53 Hellgrüne Terrakotta: df2a99ff
+54 Grüne Terrakotta: 7e26c50e
+55 Türkise Terrakotta: 9d1c3246
+56 Hellblaue Terrakotta: 9204fb49
+57 Blaue Terrakotta: 2a9062ce
+58 Lila Terrakotta: 3a865d93
+59 Magenta Terrakotta: 98482867
+60 Rosa Terrakotta: da2ca1f8
+61 Weiße Glasurkeramik: 4c78ce15
+62 Hellgraue Glasurkeramik: 4b066cca
+63 Graue Glasurkeramik: 732f113b
+64 Schwarze Glasurkeramik: 825323a5
+65 Braune Glasurkeramik: a2edb75f
+66 Rote Glasurkeramik: fba2e4f3
+67 Orange Glasurkeramik: aa372b0d
+68 Gelbe Glasurkeramik: dc198c26
+69 Hellgrüne Glasurkeramik: 3218aa0f
+70 Grüne Glasurkeramik: 8538a241
+71 Türkise Glasurkeramik: 794366b6
+72 Hellblaue Glasurkeramik: 12a158fe
+73 Blaue Glasurkeramik: 5415c061
+74 Lila Glasurkeramik: 8ada3f16
+75 Magenta Glasurkeramik: 1c7c32d2
+76 Rosa Glasurkeramik: 2c3ca2d7
+77 Weißes Glas: 9aa908d4
+78 Hellgraues Glas: ca61c8c7
+79 Graues Glas: a230bb2e
+80 Schwarzes Glas: 32a703b8
+81 Braunes Glas: 55495f4f
+82 Rotes Glas: 7634f615
+83 Oranges Glas: f53b7e34
+84 Gelbes Glas: ebb2d179
+85 Hellgrünes Glas: b6b927a2
+86 Grünes Glas: f0559e0a
+87 Türkises Glas: 4613b622
+88 Hellblaues Glas: 6646fee8
+89 Blaues Glas: 90b3f437
+90 Lila Glas: 3b878b66
+91 Magenta Glas: 49eeebf5
+92 Rosa Glas: b25e7c93
+93 Weiße Lampe: 5fe9923b
+94 Hellgraue Lampe: 9be0aa53
+95 Graue Lampe: 96da15c8
+96 Schwarze Lampe: 36a458ed
+97 Braune Lampe: e1a1bf6b
+98 Rote Lampe: 38ebf51e
+99 Orange Lampe: 12095804
+100 Gelbe Lampe: 6edca4a3
+101 Hellgrüne Lampe: 7553dd33
+102 Grüne Lampe: 8d909303
+103 Türkise Lampe: 9493e364
+104 Hellblaue Lampe: 9228f2ab
+105 Blaue Lampe: 2af53465
+106 Lila Lampe: 19db8c79
+107 Magenta Lampe: 2bf51859
+108 Rosa Lampe: c2d0df56
+109 Weiße Backsteine: c175f6ba
+110 Hellgraue Backsteine: a32dfcff
+111 Graue Backsteine: e7d4c002
+112 Schwarze Backsteine: ae42b4f3
+113 Braune Backsteine: 6e402976
+114 Rote Backsteine: 05adb7b6
+115 Orange Backsteine: 60bb27e5
+116 Gelbe Backsteine: 930a05bf
+117 Hellgrüne Backsteine: 21d485f4
+118 Grüne Backsteine: 90e3bb25
+119 Türkise Backsteine: 89bd6d4a
+120 Hellblaue Backsteine: bc539fc2
+121 Blaue Backsteine: 54f33768
+122 Lila Backsteine: ce67e53a
+123 Magenta Backsteine: 8c9335ac
+124 Rosa Backsteine: 920db11c
+125 Weiße Kerze: 7dc41edf
+126 Hellgraue Kerze: 3b40e7f1
+127 Graue Kerze: 763ee189
+128 Schwarze Kerze: feb52eff
+129 Braune Kerze: b2200e97
+130 Rote Kerze: 2af750b8
+131 Orange Kerze: 9d6292a3
+132 Gelbe Kerze: da4a0f6d
+133 Hellgrüne Kerze: a057698b
+134 Grüne Kerze: 30a76d62
+135 Türkise Kerze: 94428af9
+136 Hellblaue Kerze: edb7d72f
+137 Blaue Kerze: 1275d272
+138 Lila Kerze: b8750971
+139 Magenta Kerze: a480ef42
+140 Rosa Kerze: 4055f91b
+141 Eichenstamm: 728cdc40
+142 Birkenstamm: 2a6e0c7d
+143 Fichtenstamm: b9899515
+144 Tropenstamm: ea4379f9
+145 Akazienstamm: bd9a35d2
+146 Schwarzeichenstamm: 16470c26
+147 Kirschstamm: 0f891b42
+148 Mangrovenstamm: ecde97d7
+149 Palmenstamm: b99b1e92
+150 Karmesinstamm: 5bf62c56
+151 Wirrstamm: 9a5a9555
+152 Eichenlaub: 3d4569e1
+153 Birkenlaub: c769693d
+154 Fichtenlaub: a4ef6a0d
+155 Tropenlaub: 7d9f79e4
+156 Akazienlaub: c07c98fc
+157 Schwarzeichenlaub: 51cf72a1
+158 Kirschlaub: e731361d
+159 Mangrovenlaub: d9c7dd42
+160 Palmenlaub: 3c9db0b8
+161 Karmesinlaub: 80b00188
+162 Wirrlaub: 91236187
+163 Eichenbretter: b818b621
+164 Birkenbretter: 49c4f375
+165 Fichtenbretter: b14bcf31
+166 Tropenbretter: f6588328
+167 Akazienbretter: 86b68c83
+168 Schwarzeichenbretter: a7d14d1a
+169 Kirschbretter: 2c8cfd2c
+170 Mangrovenbretter: 3169d0a0
+171 Palmenbretter: 01c8d943
+172 Karmesinbretter: 57712dee
+173 Wirrbretter: 56fefc6e
+174 Geschälter Herbststamm: de8276f8
+175 Geschälter Eichenstamm: c6de67df
+176 Geschälter Birkenstamm: 8895db08
+177 Geschälter Fichtenstamm: af62fd0d
+178 Geschälter Tropenstamm: fd3cf914
+179 Geschälter Akazienstamm: 16ae55da
+180 Geschälter Schwarzeichenstamm: efa60d6b
+181 Geschälter Kirschstamm: 20b4379d
+182 Geschälter Mangrovenstamm: 290d3b4f
+183 Geschälter Palmenstamm: 576870eb
+184 Geschälter Karmesinstamm: 4990f369
+185 Geschälter Wirrstamm: 96e6bcf6
+186 Herbstparkett: 56b855fe
+187 Eichenparkett: 9753b8a6
+188 Birkenparkett: cdde224a
+189 Fichtenparkett: 10595a5e
+190 Tropenparkett: 8a46bdee
+191 Akazienparkett: 404722fe
+192 Schwarzeichenparkett: 97184486
+193 Kirschparkett: a24885f2
+194 Mangrovenparkett: 036f7046
+195 Palmenparkett: 1c6db65e
+196 Karmesinparkett: 74aa8612
+197 Wirrparkett: 310e4186
+198 Herbstfachwerk: a223c778
+199 Eichenfachwerk: a6cbeed3
+200 Birkenfachwerk: bae3937c
+201 Fichtenfachwerk: 63c8f309
+202 Tropenfachwerk: 874a490c
+203 Akazienfachwerk: 03e43961
+204 Schwarzeichenfachwerk: 99238c2f
+205 Kirschfachwerk: b9b9d933
+206 Mangrovenfachwerk: af11641b
+207 Palmenfachwerk: 705d38cc
+208 Karmesinfachwerk: 5786a151
+209 Wirrfachwerk: 9f0887b8
+210 Herbstzaun: 474a229e
+211 Eichenzaun: 9f265862
+212 Birkenzaun: b4b08cfe
+213 Fichtenzaun: f30c7450
+214 Tropenzaun: d30e0e4e
+215 Akazienzaun: ee539ab4
+216 Schwarzeichenzaun: 2f0c55a0
+217 Kirschzaun: d835edcc
+218 Mangrovenzaun: 96a626d2
+219 Palmenzaun: 04ea5852
+220 Karmesinzaun: eb87eb06
+221 Wirrzaun: 166da77c
+222 Herbstsetzling: ffd07656
+223 Eichensetzling: 14a0f844
+224 Birkensetzling: e207ce04
+225 Fichtensetzling: c6263b6a
+226 Tropensetzling: 67256b9b
+227 Akaziensetzling: 7d913eb2
+228 Schwarzeichensetzling: a8eefac2
+229 Kirschsetzling: 26018d76
+230 Mangrovensetzling: fec56382
+231 Palmensetzling: c9953717
+232 Karmesinsetzling: 756f7acb
+233 Wirrsetzling: dd3c433d
+234 Granit: 06b5fea5
+235 Polierter Granit: 62b4e396
+236 Granitziegel: 6bedda42
+237 Granitfliesen: 6ec72595
+238 Granitsäule: 1a3274b2
+239 Gemeißelter Granit: d9226012
+240 Diorit: 9a654660
+241 Polierter Diorit: 7e6fca9a
+242 Dioritziegel: 777d234f
+243 Dioritfliesen: 1e1774b6
+244 Dioritsäule: 6127168d
+245 Gemeißelter Diorit: 4d4dc4af
+246 Andesit: 93c25e73
+247 Polierter Andesit: ab4bae75
+248 Andesitziegel: 69f118b0
+249 Andesitfliesen: 7fbd0f84
+250 Andesitsäule: 2614611c
+251 Gemeißelter Andesit: fa5eec47
+252 Tuff: c3f42a9b
+253 Polierter Tuff: 771c0570
+254 Tuffziegel: 25e02994
+255 Tufffliesen: 2c1e0522
+256 Tuffsäule: 4161d314
+257 Gemeißelter Tuff: 3b3c762a
+258 Marmor: 30774189
+259 Polierter Marmor: 7462dacf
+260 Marmorziegel: ad5b9a1b
+261 Marmorfliesen: 73e910ff
+262 Marmorsäule: 5dcfc855
+263 Gemeißelter Marmor: 5d632523
+264 Kalkstein: c8ff22f8
+265 Polierter Kalkstein: 22ff5aa9
+266 Kalksteinziegel: 23eaa47c
+267 Kalksteinfliesen: 324f5bdd
+268 Kalksteinsäule: e7a152c3
+269 Gemeißelter Kalkstein: 4d1dc129
+270 Basalt: d8541691
+271 Polierter Basalt: b472f7a5
+272 Basaltziegel: 92c43646
+273 Basaltfliesen: 7403d5dc
+274 Basaltsäule: 4d85b66a
+275 Gemeißelter Basalt: a4e16e08
+276 Schwarzstein: 69cf466f
+277 Polierter Schwarzstein: a1dc0f2c
+278 Schwarzsteinziegel: cf143424
+279 Schwarzsteinfliesen: 56168ffc
+280 Schwarzsteinsäule: 8e86f9df
+281 Gemeißelter Schwarzstein: cd326a69
+282 Sandstein: 3a60d24e
+283 Polierter Sandstein: 6964ab3f
+284 Sandsteinziegel: 616b22c0
+285 Sandsteinfliesen: 346694d8
+286 Sandsteinsäule: 1b559f56
+287 Gemeißelter Sandstein: c0bde109
+288 Rotsandstein: 828b88d9
+289 Polierter Rotsandstein: 6ced2f2f
+290 Rotsandsteinziegel: 6ad899db
+291 Rotsandsteinfliesen: a3ba4c90
+292 Rotsandsteinsäule: 6d2dd202
+293 Gemeißelter Rotsandstein: b402f69c
+294 Netherrack: 680b53bd
+295 Polierter Netherrack: 39197431
+296 Netherrackziegel: a207effa
+297 Netherrackfliesen: 0636c347
+298 Netherracksäule: 05e0e8b7
+299 Gemeißelter Netherrack: 3e01d8c3
+300 Endstein: 172c1aa2
+301 Polierter Endstein: 6b68e684
+302 Endsteinziegel: 368892e0
+303 Endsteinfliesen: 4551364c
+304 Endsteinsäule: 51799ffb
+305 Gemeißelter Endstein: f92851bf
+306 Prismarin: beb2dfa0
+307 Polierter Prismarin: debe95e7
+308 Prismarinziegel: 236744b8
+309 Prismarinfliesen: 13b9e0d6
+310 Prismarinsäule: 9d21869d
+311 Gemeißelter Prismarin: 29cfa86a
+312 Quarz: 449586dd
+313 Polierter Quarz: 1adaeb48
+314 Quarzziegel: ce897a73
+315 Quarzfliesen: 3eeca1b3
+316 Quarzsäule: 4d6e7fb9
+317 Gemeißelter Quarz: b866c2ec
+318 Bruchstein: 37a1383e
+319 Bemooster Bruchstein: 64992cce
+320 Steinziegel: a2e361d5
+321 Bemooste Steinziegel: 0761b693
+322 Rissige Steinziegel: 9d7c5c27
+323 Gemeißelter Stein: 990a8b92
+324 Polierter Stein: a8c56aa4
+325 Steinsäule: 41b24b1d
+326 Steinfliesen: a112250d
+327 Bruchschiefer: 82f3bf08
+328 Polierter Schiefer: b08c405f
+329 Schieferziegel: d12ec136
+330 Rissige Schieferziegel: 97b171ad
+331 Schieferfliesen: 08cc19d6
+332 Schiefersäule: bf0326cb
+333 Gemeißelter Schiefer: 8c07f52f
+334 Schiefer-Kohleerz: 4f33078e
+335 Schiefer-Eisenerz: 5940ebfc
+336 Kupfererz: 9dc72430
+337 Schiefer-Kupfererz: e848c8f7
+338 Golderz: 15140d20
+339 Schiefer-Golderz: acb31c5b
+340 Redstoneerz: 16410ac4
+341 Schiefer-Redstoneerz: a3b3123f
+342 Lapislazulierz: fa55a726
+343 Schiefer-Lapislazulierz: a22482a5
+344 Smaragderz: 971faa91
+345 Schiefer-Smaragderz: 928ab9dd
+346 Diamanterz: 5e5d6f2e
+347 Schiefer-Diamanterz: af40a94c
+348 Netherquarzerz: 55fd2b9d
+349 Nethergolderz: 5cbc7f68
+350 Antiker Schrott: 77eb291d
+351 Kohleblock: 85db1493
+352 Eisenblock: e654373a
+353 Kupferblock: 3f39d7c9
+354 Goldblock: b94a2a9a
+355 Redstoneblock: 58fb5187
+356 Lapislazuliblock: cc346140
+357 Smaragdblock: 131186d7
+358 Diamantblock: 98d5db15
+359 Netheritblock: a7efb1c6
+360 Amethystblock: ef5552ce
+361 Kristallblock: 4986c46a
+362 Angelaufenes Kupfer: 2b19ab97
+363 Verwittertes Kupfer: c3209e5a
+364 Oxidiertes Kupfer: 35bcb670
+365 Kupferfliesen: b6884218
+366 Oxidierte Kupferfliesen: 034f7fca
+367 Goldziegel: 91342ad6
+368 Eisenplatten: d91418bf
+369 Grasblock: d50acbaf
+370 Verschneiter Grasblock: 0602aac4
+371 Podsol: 2325de8e
+372 Myzel: 6767bafe
+373 Savannengras: e0292747
+374 Dschungelgras: 9a6d17d9
+375 Grobe Erde: 7a6012c9
+376 Wurzelerde: 2935ca01
+377 Schlamm: e0f6e303
+378 Tonblock: 6b513f0c
+379 Sand: d3c15623
+380 Roter Sand: 7a691d4a
+381 Kies: 89e3c716
+382 Schneeblock: ae94a390
+383 Moosblock: 82e1a666
+384 Seelensand: 50170d46
+385 Seelenerde: 6c9e969b
+386 Karmesin-Nezel: fff620f4
+387 Wirr-Nezel: e81108ff
+388 Sculk: 904cd771
+389 Trampelpfad: 5a833297
+390 Eis: 5a25a192
+391 Packeis: f480fee4
+392 Blaueis: 712e4e2c
+393 Magmablock: 91e7cb2f
+394 Wasser: 138aecf2
+395 Lava: 8d33feaf
+396 Knochenblock: 40ff0083
+397 Terrakotta: 742f2341
+398 Mohn: d89142a3
+399 Löwenzahn: e9a1e429
+400 Kornblume: 0176388b
+401 Blaue Orchidee: 06eefb26
+402 Zierlauch: c1ccbcac
+403 Margerite: 135c10e9
+404 Rote Tulpe: de1dd729
+405 Orange Tulpe: d4a56ef2
+406 Weiße Tulpe: a97455fa
+407 Rosa Tulpe: 7450d3bb
+408 Maiglöckchen: b04a5d72
+409 Schattenrose: a9e8db86
+410 Sonnenblume: fd694bdb
+411 Flieder: 11228c74
+412 Rosenstrauch: fc214ab0
+413 Pfingstrose: 4846c276
+414 Lavendel: d2fb94be
+415 Enzian: e39815b6
+416 Hohes Gras: 56b21400
+417 Trockenes Gras: 665a1127
+418 Farn: 548956ea
+419 Toter Busch: 4606740d
+420 Brauner Pilz: 3a2f3ac5
+421 Roter Pilz: 0ff80711
+422 Karmesinpilz: e329abd6
+423 Wirrpilz: cd8fc987
+424 Zuckerrohr: 73cd1fec
+425 Beerenbusch: 97b9396f
+426 Junger Weizen: 62f11b94
+427 Reifer Weizen: ae4ca95d
+428 Leuchtflechte: 59bb33dc
+429 Spitzer Tropfstein: 1b944464
+430 Eiszapfen: 42bf8224
+431 Amethystknospe: 0c303be0
+432 Leuchtbeeren: e9f7dcc3
+433 Karmesinwurzeln: eebb7e3d
+434 Wirrwurzeln: 85a624f3
+435 Seegras: bff947ea
+436 Seetang: ada80928
+437 Seerose: 38b2e54f
+438 Kaktus: 6cd68233
+439 Kürbis: ef911e68
+440 Kürbislaterne: 60028a0b
+441 Melone: 750cf6e4
+442 Heuballen: 53f7eb20
+443 Brauner Pilzblock: 311cdf80
+444 Roter Pilzblock: 0f9af6e0
+445 Pilzstiel: eafa7417
+446 Leuchtpilz: 5fb66ecb
+447 Schwamm: ab23e91c
+448 Hirnkoralle: 6f848a9c
+449 Blasenkoralle: a0691e1d
+450 Feuerkoralle: dc1ed102
+451 Geweihkoralle: 4366d20f
+452 Orgelkoralle: d54dfe46
+453 Hirnkorallenfächer: 49e6e23f
+454 Blasenkorallenfächer: e19a46cd
+455 Feuerkorallenfächer: a53cf3f1
+456 Geweihkorallenfächer: 69df5563
+457 Orgelkorallenfächer: 0a2495d2
+458 Werkbank: 102999cc
+459 Ofen: 92da3c3b
+460 Amboss: 925def98
+461 Bett: fa726f6e
+462 Schatztruhe: 5112a8f7
+463 Bücherregal: 294f4eb9
+464 Leiter: 08868585
+465 TNT: dd58c097
+466 Holztür: 14e9e263
+467 Eisentür: 0ba00057
+468 Fass: 00f6fb42
+469 Blumentopf: e9b47dc8
+470 Schleimblock: 6ef784fb
+471 Honigblock: 535eef94
+472 Spinnennetz: 4c236f1c
+473 Eisengitter: 88d9abee
+474 Kette: 5713d0fa
+475 Wächteraltar: 387f61e0
+476 Leuchtfeuer: 570d6a6f
+477 Strohdach: 50bc60d8
+478 Ziegeldach: 62d03961
+479 Schieferdach: 5db9ea73
+480 Schindeldach: 8bef7e23
+481 Laterne: 9b0d1439
+482 Seelenlaterne: 0da5fa41
+483 Seelenfackel: 83320b8e
+484 Lagerfeuer: 64f9913c
+485 Leuchtstein: 8f1edc3b
+486 Seelaterne: 9e2d4732
+487 Ockerfroschlicht: 2379f0cc
+488 Grünes Froschlicht: f901c6be
+489 Perlfroschlicht: e42bdf97
+490 Endstab: 7e45330c
+491 Redstonelampe: 4981dc17
+492 Glas: bf87aa44
+493 Getöntes Glas: 6bda144a
+494 Backsteine: e0d76f8f
+495 Schlammziegel: e25e15c6
+496 Netherziegel: 8a710453
+497 Rote Netherziegel: e4ecf716
+498 Obsidian: 53011850
+499 Weinender Obsidian: 2c7a06b1
+500 Purpurblock: 0ba7822f
+501 Purpursäule: 481a8bf5
+502 Endziegel: 2f3af10a
+503 Mosaik: 374cd996
+504 Schachbrettboden: 63848050
+505 Papierwand: b7b918ae
+506 Bambusblock: a495b3a0
+507 Kork: 39830d44
+508 Blasseichenstamm: 5a4ecb49
+509 Blasseichenlaub: 71d9cda6
+510 Blasseichenbretter: 42436574
+511 Geschälter Blasseichenstamm: 8d4f84c3
+512 Blasseichenparkett: b252efe6
+513 Blasseichenfachwerk: d9513eba
+514 Blasseichenzaun: e79cf658
+515 Blasseichensetzling: c3d90ac1
+516 Kalzit: ce76d049
+517 Polierter Kalzit: 289ab750
+518 Kalzitziegel: b38b50c2
+519 Kalzitfliesen: 1cc28add
+520 Kalzitsäule: 922d8824
+521 Gemeißelter Kalzit: f0c5bcde
+522 Tropfstein: 862b8ece
+523 Polierter Tropfstein: 40ffdb3d
+524 Tropfsteinziegel: d4ebeba4
+525 Tropfsteinfliesen: 52ca0124
+526 Tropfsteinsäule: 11bbbe00
+527 Gemeißelter Tropfstein: 4b6c74f2
+528 Weißes Betonpulver: b0daf2c4
+529 Hellgraues Betonpulver: edeafc7a
+530 Graues Betonpulver: f9c27841
+531 Schwarzes Betonpulver: ac96d73b
+532 Braunes Betonpulver: cf5a5a74
+533 Rotes Betonpulver: fca9c99f
+534 Oranges Betonpulver: 6f5e4c67
+535 Gelbes Betonpulver: fe88e3b6
+536 Hellgrünes Betonpulver: 51a4fe7c
+537 Grünes Betonpulver: d8c4cea0
+538 Türkises Betonpulver: e22dd084
+539 Hellblaues Betonpulver: 4b1d9661
+540 Blaues Betonpulver: 8a64b7e7
+541 Lila Betonpulver: 8425c2cc
+542 Magenta Betonpulver: fbfa9ccd
+543 Rosa Betonpulver: 1beadbd6
+544 Weißer Teppich: 150d0dbb
+545 Hellgrauer Teppich: c336c0fb
+546 Grauer Teppich: 19183664
+547 Schwarzer Teppich: 084f5c29
+548 Brauner Teppich: 7279d4f6
+549 Roter Teppich: a7ea3b0b
+550 Oranger Teppich: f2ee42cf
+551 Gelber Teppich: 0a851fb0
+552 Hellgrüner Teppich: f69dedb2
+553 Grüner Teppich: 5ccd8632
+554 Türkiser Teppich: 7dcc169a
+555 Hellblauer Teppich: 80ca9833
+556 Blauer Teppich: 1cb65bae
+557 Lila Teppich: f2b42b34
+558 Magenta Teppich: 1e016d10
+559 Rosa Teppich: 70988adb
+560 Redstoneleitung: a462d398
+561 Redstoneleitung: b75da4ec
+562 Redstoneleitung: dad476c6
+563 Redstoneleitung: c48c782e
+564 Redstoneleitung: 24c096d7
+565 Redstoneleitung: b44adec3
+566 Redstoneleitung: d0278742
+567 Redstoneleitung: a8c4b7db
+568 Redstoneleitung: 3d237002
+569 Redstoneleitung: 41645795
+570 Redstoneleitung: a250d6a9
+571 Redstoneleitung: bb3b16be
+572 Redstoneleitung: e9222100
+573 Redstoneleitung: fbeba78b
+574 Redstoneleitung: da0a8027
+575 Redstoneleitung: c470cc34
+576 Redstonefackel: 0a565327
+577 Redstonefackel: 817759ff
+578 Hebel: bd2f0aca
+579 Hebel: 20b27692
+580 Steinknopf: 49587033
+581 Steinknopf: f0f9083d
+582 Holzknopf: 334e03fc
+583 Holzknopf: 14b6df7a
+584 Steindruckplatte: 429a2850
+585 Steindruckplatte: 3e532151
+586 Holzdruckplatte: ab110cf7
+587 Holzdruckplatte: 9c447be4
+588 Golddruckplatte: 72b43baf
+589 Golddruckplatte: 106af486
+590 Verstärker: c6f8fc0b
+591 Verstärker: 79b40b0e
+592 Verstärker: 78ffb8f7
+593 Verstärker: 0bf67534
+594 Verstärker: a9e68dcb
+595 Verstärker: dacf201a
+596 Verstärker: e1f557df
+597 Verstärker: 46357660
+598 Verstärker: 14a7284b
+599 Verstärker: 5b5bfbce
+600 Verstärker: 0bc4bd37
+601 Verstärker: 9ec793f4
+602 Verstärker: 1b204b0b
+603 Verstärker: 9697bdda
+604 Verstärker: cdf5211f
+605 Verstärker: a0690d20
+606 Beobachter: 26d1d28b
+607 Beobachter: 9153a741
+608 Beobachter: 90c06f91
+609 Beobachter: dd5f2a6f
+610 Beobachter: f6f601fe
+611 Beobachter: 99e4403f
+612 Beobachter: 881e61db
+613 Beobachter: bf35d67e
+614 Kolben: 847f0bd9
+615 Kolben: d4e1356d
+616 Kolben: e3d64483
+617 Kolben: 31193873
+618 Kolben: 20fdbe91
+619 Kolben: db924f36
+620 Kolben: 403855cd
+621 Kolben: 8fa1488f
+622 Klebriger Kolben: 63681765
+623 Klebriger Kolben: d91539b6
+624 Klebriger Kolben: d181e27c
+625 Klebriger Kolben: 8093e7b6
+626 Klebriger Kolben: d6329378
+627 Klebriger Kolben: c0b8a634
+628 Klebriger Kolben: a365fba7
+629 Klebriger Kolben: d1e636c4
+630 Kolbenkopf: 5301ac04
+631 Kolbenkopf: de093b9a
+632 Kolbenkopf: 3b126bc4
+633 Kolbenkopf: c05e73c4
+634 Kolbenkopf: 592c1b87
+635 Kolbenkopf: 019421cd
+636 Kolbenkopf: 192b5a47
+637 Kolbenkopf: 08633247
+638 Spender: 87712cc6
+639 Spender: 71996281
+640 Spender: a8250b30
+641 Spender: 619e1c8e
+642 Notenblock: 9c8983dc
+643 Notenblock: 6f1b515b
+644 Notenblock: 9482de97
+645 Notenblock: b739d0ac
+646 Notenblock: 82603910
+647 Notenblock: ba654dd3
+648 Notenblock: 4b914e5c
+649 Notenblock: 23e85f21
+650 Notenblock: 32b03115
+651 Notenblock: 8dd6a8a4
+652 Notenblock: d27b18d2
+653 Notenblock: 12c0f0ed
+654 Notenblock: d83141a8
+655 Notenblock: 838b2024
+656 Notenblock: 25f478a6
+657 Notenblock: 57662299
+658 Notenblock: 928172fc
+659 Notenblock: cd9c0cc6
+660 Notenblock: 14172143
+661 Notenblock: 3f7b13d0
+662 Notenblock: b91c4270
+663 Notenblock: 0492eeb2
+664 Notenblock: 49621455
+665 Notenblock: 10d2067e
+666 Notenblock: 24af58de
+667 Plattenspieler: f8c05985
+668 Tageslichtsensor: 4680c089
+669 Tageslichtsensor: 05e18828
+670 Glocke: 5da84892
+671 Kupferbirne: e77a3763
+672 Kupferbirne: 34d35ecc
+673 Sculk-Sensor: 0004f4f1
+674 Sculk-Sensor: aac71439
+675 Redstonelampe: 8febaf34
+676 Holzfalltür: d44c7de1
+677 Holzfalltür: 29bb075f
+678 Eisenfalltür: 9a405d86
+679 Eisenfalltür: 88c084f2
+680 Zauntor: 911a9c2e
+681 Zauntor: a55f8561
+682 Holztür: 2a91e735
+683 Eisentür: 049c63da
+684 Zaubertisch: 37a21a70
+685 Schleifstein: 91af9877
+686 Monsterspawner: 0219fb42
+687 Komposter: 63e1690e
+688 Webstuhl: 21e68d42
+689 Steinsäge: 253876d6
+690 Räucherofen: e28a8220
+691 Schmelzofen: 0de412ab
+692 Kartentisch: a399223c
+693 Schmiedetisch: a6a9d2bc
+694 Lesepult: 2203547a
+695 Kessel: d74694aa
+696 Bienenstock: 05ffedb3
+697 Bienennest: 5391e1c1
+698 Wabenblock: cd04ec0e
+699 Rüstungsständer: 4cf6db37
+700 Netherwarzenblock: 9122e012
+701 Wirrwarzenblock: b80daa42
+702 Golddurchzogener Schwarzstein: d1514973
+703 Seelenlagerfeuer: 64f9913c
+704 Azalee: def69aaa
+705 Blühende Azalee: e242ecac
+706 Azaleenlaub: 0651d11b
+707 Blühendes Azaleenlaub: 7d7a9ab2
+708 Moosteppich: 1cec2493
+709 Sculk-Kreischer: 93247343
+710 Sculk-Katalysator: 256cc507
+711 Verstärkter Tiefenschiefer: 520d3c1c
+712 Blasser Moosblock: 77b50a2e
+713 Blasser Moosteppich: 1d9c037d
+714 Knarzherz: d3f18572
+715 Harzblock: c776dad1
+716 Harzziegel: 9085c7a5
+717 Choruspflanze: e1cff274
+718 Chorusblüte: 3390e7ae
+719 Drachenei: 748b99b9
+720 Nasser Schwamm: c267903a
+721 Ackerboden: b19aa157
+722 Kupferlaterne: e00ea4ab
+723 Kupferfackel: efc4a99a
+724 Kupfergitter: 88d9abee
+725 Kupferkette: 5713d0fa
+726 Skelettschädel: ed8f4758
+727 Zombiekopf: 72d972bb
+728 Creeperkopf: 89345c7f
+729 Witherskelettschädel: a88cd93e
+730 Piglinkopf: 0136be3a
+731 Drachenkopf: d20d8819
+732 Blasses Hängemoos: 5f708b53
+733 Augenblüte: f6684091
+734 Ranken: 4bbbd217
+735 Hängende Wurzeln: 7bef4fd9
+736 Großes Tropfblatt: 496071b3
+737 Sporenblüte: bda08a7d
+738 Trauerranken: 7fa83dd3
+739 Zwirbelranken: a3c3a2e5
+740 Netherwarze: c1a49b87
+741 Bambus: fac56f26
+742 Fackellilie: fbd428a2
+743 Kannenpflanze: e7a9917f
+744 Wildblumen: b95ecdca
+745 Rosa Blütenblätter: a9823152
+746 Glühwürmchenbusch: 20c17277
+747 Laubstreu: 1c84d7e8
+748 Kaktusblüte: 6530b105
+749 Junge Karotten: 2ac4e3a1
+750 Reife Karotten: 57ab3d91
+751 Junge Kartoffeln: c9d3ebbb
+752 Reife Kartoffeln: 852ef9d2
+753 Junge Rote Bete: 6a698ba2
+754 Reife Rote Bete: 393ef032
+755 Endportalrahmen: da74f083
+756 Endportalrahmen: 4b344541
+757 Endportal: 5531deb3
+758 Endtransitportal: 8ce4d412
+759 Wasser: 138aecf2
+760 Wasser: 138aecf2
+761 Wasser: 138aecf2
+762 Wasser: 138aecf2
+763 Wasser: 138aecf2
+764 Wasser: 138aecf2
+765 Wasser: 138aecf2
+766 Wasser: 138aecf2
+767 Lava: 3783cb6e
+768 Lava: e1cba4f6
+769 Lava: 519be0d7
+770 Lava: 433e369b
+771 Lava: 7159863d
+772 Lava: 31a1c0c3
+773 Lava: 2c8a0499
+774 Lava: a27a384c
+1000 Kohle: ca7e8164
+1001 Stock: 758ae030
+1002 Eisenbarren: 3d2cdc35
+1003 Kupferbarren: ed5c5e7b
+1004 Goldbarren: bbc49eff
+1005 Netheritbarren: e0f651bc
+1006 Diamant: a16b596c
+1007 Smaragd: 38152c3b
+1008 Lapislazuli: 0c937ac2
+1009 Redstone: ec0b47cf
+1010 Netherquarz: 4ca7a261
+1011 Amethystsplitter: c75007cf
+1012 Faden: aa436df1
+1013 Leder: e67f268d
+1014 Feder: 19194e68
+1015 Knochen: 9006b556
+1016 Schwarzpulver: 76be19cf
+1017 Schleimball: 9b0a2986
+1018 Enderperle: b460f08a
+1019 Lohenrute: 536fe978
+1020 Magmacreme: 705f9688
+1021 Wächterstern: 3d6614b1
+1022 Tonklumpen: 898f164f
+1023 Ziegel: 50e89aba
+1024 Papier: bd8b5de8
+1025 Buch: 749ff3fc
+1026 Weizensamen: 045d8b06
+1027 Weizen: d31c51aa
+1028 Honigwabe: 6e59e806
+1029 Leuchtsteinstaub: b5a09f15
+1030 Rohes Fleisch: 0859e20e
+1031 Steak: 71f963d4
+1032 Roher Fisch: 2373137f
+1033 Bratfisch: 6ed4088a
+1034 Apfel: dd2a1387
+1035 Goldapfel: 29d8d1a5
+1036 Süßbeeren: 92b968ce
+1037 Melonenscheibe: f851017b
+1038 Brot: a62b2fb4
+1039 Pilzsuppe: 865b4fbd
+1040 Kürbiskuchen: 143dbe33
+1041 Knochenmehl: 1d278351
+1042 Tintenbeutel: 43f27de9
+1043 Weißer Farbstoff: 30fbff51
+1044 Hellgrauer Farbstoff: 951f7181
+1045 Grauer Farbstoff: aa25a374
+1046 Schwarzer Farbstoff: 6637e585
+1047 Brauner Farbstoff: 87f39377
+1048 Roter Farbstoff: a5b7c4ec
+1049 Oranger Farbstoff: 7b8f9255
+1050 Gelber Farbstoff: 054e27f4
+1051 Hellgrüner Farbstoff: a3aed0f5
+1052 Grüner Farbstoff: 8c9e7d71
+1053 Türkiser Farbstoff: 415a10a3
+1054 Hellblauer Farbstoff: a01a2b4e
+1055 Blauer Farbstoff: 77e67da0
+1056 Lila Farbstoff: 059294e4
+1057 Magenta Farbstoff: 63002a9b
+1058 Rosa Farbstoff: f02032ae
+1059 Eimer: 6810e981
+1060 Wassereimer: c06d44b0
+1061 Lavaeimer: 19e4b7ca
+1062 Enderauge: c660b979
+1063 Lohenstaub: c7e47bd8
+1064 Ghastträne: 02a120c5
+1065 Endkristall: 3acc5cd5
+1066 Phantomhaut: 750bf639
+1067 Karotte: 5170097e
+1068 Kartoffel: 872388e7
+1069 Ofenkartoffel: cb928dbb
+1070 Rote Bete: 9584a38d
+1071 Rote-Bete-Samen: 0a3fcc72
+1072 Borschtsch: 4d66a842
+1073 Goldene Karotte: a8e09fa4
+1074 Chorusfrucht: bfa5c48b
+1075 Geplatzte Chorusfrucht: e7c24e93
+1076 Shulkerschale: d19016f8
+1077 Prismarinscherbe: dc0ce55d
+1078 Prismarinkristalle: 9543277e
+1079 Harzklumpen: 22a578d7
+1080 Gürteltierschuppe: 257aea36
+1081 Schildkrötenschuppe: 1865c798
+1082 Windkugel: dd6d8d37
+1083 Erfahrungsfläschchen: 51064f82
+Werkzeug pick: 5a751a71
+Werkzeug axt: 3043f4fd
+Werkzeug schaufel: 37045e0d
+Werkzeug schwert: a546b2cc
+Werkzeug ruest: e6530f3d
+Hintergrund der Seite: 80fa5be3
+Eigene Figur: d1763020
+Tier schleim: 917d2c01
+Tier schaf: 2845862f
+Tier kuh: 31752084
+Tier schwein: 0551cf36
+Tier huhn: b0fcdf36
+Tier hase: bccc2ace
+Tier fuchs: 5da58957
+Tier ziege: 4457d6e5
+Tier kamel: 410c54e5
+Tier panda: d9b1b662
+Tier frosch: 7f67129b
+Tier biene: 3509893e
+Tier pilzkuh: a3d6d1e9
+Tier fledermaus: cc733397
+Tier kabeljau: b9f400c1
+Tier tintenfisch: e28e9128
+Tier wolf: f7ad42a3
+Tier eisbaer: 13730dff
+Tier enderman: f62e9cbe
+Tier zombie: 53590ec8
+Tier wuestenzombie: 26aec289
+Tier skelett: 59a956eb
+Tier spinne: a83512a4
+Tier creeper: dcf66715
+Tier hexe: 08686ebd
+Tier ertrunkener: 695f5d2f
+Tier magmawuerfel: 3e5f4f8d
+Tier lohe: ce00fce6
+Tier ghast: 8b52d549
+Tier witherskelett: c93d3c89
+Tier waechter: 1d4caf5a
+Tier pferd: 8ecac4ea
+Tier lama: 10b02b7a
+Tier katze: e5f4dfee
+Tier papagei: a4a1725f
+Tier schildkroete: 6a45b291
+Tier delfin: 61734ce2
+Tier lachs: 79cbc6fe
+Tier tropenfisch: ec534e42
+Tier kugelfisch: 684b99ae
+Tier leuchttinte: fcc20b22
+Tier axolotl: c5a18b04
+Tier dorfbewohner: 42a39b11
+Tier eisengolem: edefccb6
+Tier pluenderer: 5b4ce548
+Tier diener: 234c6c10
+Tier phantom: 7211a01f
+Tier streuner: a33c6452
+Tier moorskelett: 28700465
+Tier hoehlenspinne: ae58aa62
+Tier silberfisch: e8fc43e9
+Tier endermite: 482c0dbe
+Tier shulker: b8e9d6b6
+Tier piglin: 29cb92e9
+Tier zpiglin: 64a990c4
+Tier hoglin: f4990110
+Tier schreiter: 0724cd74
+Tier tiefwaechter: b964ff3d
+Tier knarz: f7fb51b5
+Tier guerteltier: aee5f1af
+Tier schnueffler: 750613e0
+Tier brise: a8de89c0
+Tier drache: e69535ea
+Tier kristallE: 81189a7c
+Tier pfeil: d0b4cbc4
+Tier trank: 64ee3eb5
+Tier feuerball: 670699c7
+Tier schall: 0710048a
+Tier spucke: fea4e30b
+Tier schwebe: 09cafd81
+Tier strahl: 5fac32df
+Tier wind: 3d46c179
+Tier drachenfeuer: 1937223b
+Tier atem: 787a191c

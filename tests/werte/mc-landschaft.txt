@@ -1,0 +1,8 @@
+Saat 1: nah 2f7574c1 fern be698b6771d6b644 Ende d9b30b6a | 30 Biome a7059ee8, 132 Bauwerke 2175ca62, Festung 802b1ad4
+Saat 5: nah c08f318a fern 943fcabef25db553 Ende 85674b71 | 31 Biome b39e4e97, 112 Bauwerke b7c4089d, Festung 59d0e076
+Saat 42: nah ee6d18ce fern 10f42372b69540f4 Ende 3b74004f | 31 Biome 4d958831, 116 Bauwerke 74d89a60, Festung 69af4ffe
+Saat 4711: nah 1ab30769 fern b40181d180d24d76 Ende 893d4af1 | 31 Biome b8242656, 121 Bauwerke 7a58c128, Festung 3d6888e7
+Saat 12345: nah 74065621 fern cac7874729eff14c Ende ba88691c | 31 Biome 178fa268, 119 Bauwerke 376174fe, Festung 4da5c505
+Saat -77: nah b5d6c767 fern e2935b8c3cf49c08 Ende b5d7b384 | 31 Biome ed3aedc5, 111 Bauwerke 58662e43, Festung e50d3a7d
+Saat 99999: nah 4dfb8ec1 fern b055e5de3bc37d8c Ende b1a102d0 | 31 Biome 1306b85c, 115 Bauwerke 9bf30e0d, Festung a6ad6145
+Saat 2147483647: nah 4b3865ec fern 2b7df812a754e675 Ende e398b547 | 30 Biome d1faf2b1, 128 Bauwerke d743bd8a, Festung c8c88db9

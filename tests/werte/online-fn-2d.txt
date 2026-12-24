@@ -1,0 +1,10 @@
+  0 s Server 22724956 | fly 48 übrig, ich 0/0 100+0 0 besiegt, Boss 644 2a00377d / fly 48 übrig, ich 0/0 100+0 0 besiegt, Boss 644 3fec5946 | Nachrichten 13/6d05d9c4
+ 10 s Server c0425f98 | run 48 übrig, ich 222/99 100+50 0 besiegt, Boss 644 8ffa3975 / run 48 übrig, ich -330/-233 100+0 0 besiegt, Boss 644 f09bbbe6 | Nachrichten 720/f304c6eb
+ 20 s Server 62eff043 | run 48 übrig, ich 436/124 100+50 0 besiegt, Boss 644 06372a3c / run 48 übrig, ich -611/-85 83+0 0 besiegt, Boss 644 babece97 | Nachrichten 1529/dc3a774a
+ 30 s Server aa81d31b | run 44 übrig, ich 967/423 80+0 0 besiegt, Boss 644 4f73ff04 / run 44 übrig, ich -832/208 80+0 0 besiegt, Boss 644 ec3b7fea | Nachrichten 2798/b45ed1fb
+ 40 s Server 05ac3ad7 | run 34 übrig, ich 906/441 80+0 0 besiegt, Boss 644 28d44560 / run 34 übrig, ich -777/-146 69+0 0 besiegt, Boss 644 584c55cb | Nachrichten 4012/dd9f3216
+ 50 s Server 3fb12c6a | run 31 übrig, ich 1464/493 100+50 0 besiegt, Boss 644 a29a267e / run 31 übrig, ich -1243/148 80+0 0 besiegt, Boss 644 834efbd2 | Nachrichten 5092/1a363a57
+ 60 s Server 677169f3 | run 27 übrig, ich 1260/411 100+50 0 besiegt, Boss 644 574440d1 / run 27 übrig, ich -1197/79 80+0 0 besiegt, Boss 644 1411958f | Nachrichten 6106/3d25d0c0
+ 70 s Server de3ea402 | run 24 übrig, ich 1600/104 100+50 0 besiegt, Boss 644 548254f2 / run 24 übrig, ich -2227/92 71+0 0 besiegt, Boss 644 cf3887a1 | Nachrichten 6977/f03fe4ca
+ 80 s Server e6c9452f | run 23 übrig, ich 1449/267 100+50 0 besiegt, Boss 644 efd0c26e / run 23 übrig, ich -2422/658 35+0 0 besiegt, Boss 644 8045bd73 | Nachrichten 7882/84c5dcb2
+ 90 s Server e5f47603 | run 21 übrig, ich 978/366 100+50 0 besiegt, Boss 644 35731947 / end 21 übrig, ich -2237/378 0+0 0 besiegt, Boss 644 e3761297 | Nachrichten 8869/087e7fe6

@@ -1,0 +1,173 @@
+klick: 2141da60 Bereich block 3528/f4dcc423
+ziel: 33e8c36b Bereich menue 48511/6721ecbd
+fortschritt: 75c9cd9d Bereich menue 83790/3c697087
+stufe: 29a79552 Bereich spieler 66150/d22afd62
+xp: 10837c30 Bereich spieler 17640/a2fd884f
+sieg: c7accc46 Bereich menue 149940/a34be772
+au: 832b669a Bereich spieler 12349/e2576f99
+tot: 706477a5 Bereich spieler 66150/c52d676c
+verbrannt: e24741a1 Bereich spieler 26460/1d1a85a6
+sturz: bd75de1f Bereich spieler 17640/2aa6bddd
+gluck: 79c8c3cf Bereich spieler 26460/93bb36f2
+plopp: 913d1ae4 Bereich spieler 5733/8fe19dd9
+truhe: 542dca78 Bereich block 33075/de9a4f47
+duenger: 89f7cab8 Bereich block 26460/7d1bfde9
+essen: 0165ff82 Bereich spieler 27342/31584e49
+blaettern: a7e4dd43 Bereich menue 19845/8e90d37a
+bett: b62270fc Bereich block 35280/034f7785
+werken: 077992c4 Bereich block 18522/034af82a
+amboss: 9f9e6136 Bereich block 57330/8d487d02
+ofen: 86f99df3 Bereich block 39690/2e071550
+schleif: 07feaac1 Bereich block 44100/3eb7f157
+zauber: 5a920ffa Bereich block 83790/3d21c04c
+hieb: f62f6470 Bereich spieler 10584/17bfdb0c
+dornen: 8f115e76 Bereich spieler 15435/d14c11cb
+sprung: e90c151c Bereich spieler 7056/37aa0fae
+feder: 9cae996f Bereich spieler 22050/a8e1e36c
+platsch: f6d87b27 Bereich spieler 44100/ce76a010
+schwimm: 79efd62d Bereich spieler 26460/2dc26592
+blubb: 25fcf6f6 Bereich spieler 30870/5fdcde49
+zisch: 82cfd0e4 Bereich block 39690/88a1ef94
+schoepf: 9803560b Bereich spieler 30870/f69505e0
+giess: b18bf93c Bereich spieler 35280/6fbb66dd
+glasbruch: c88f92cf Bereich block 26460/b6fdfa1e
+teleport: 0766a87c Bereich spieler 35280/92651022
+wind: d0b277c2 Bereich spieler 35280/d1ce2d56
+auge: e29543b6 Bereich spieler 48511/7d3d0aeb
+portalauf: 39d029e1 Bereich block 132300/2a976416
+portal: 75fc7cd8 Bereich block 114660/f097ead9
+drache_ruf: 66023979 Bereich monster 132300/8df777b2
+waechter_auf: 39d029e1 Bereich monster 132300/0d8df7bb
+zuender: a7a4980f Bereich block 83790/fa4beb0c
+knall: 7289dbb6 Bereich block 105840/343956de
+tuer: aee127b6 Bereich block 18522/41ac6d90
+eisentuer: 134d8e6e Bereich block 26460/56db5170
+kolben: 8a7253b6 Bereich block 18522/9f42f9f5
+spender: 81e9d92f Bereich block 13230/06abb201
+kaefig: b43b8652 Bereich block 39690/4e64d9e4
+sculk: d44e05f7 Bereich block 35280/f0b9f3b5
+glocke: ab390eec Bereich block 141120/4784dc1f
+vogel1: c5350f04 Bereich natur 30870/fe4e2c16
+vogel2: 2ace3d4c Bereich natur 39690/ff49a6fa
+vogel3: 1b750b66 Bereich natur 26460/11fc3f17
+eule: 25b92ea2 Bereich natur 66150/c31f8eea
+tropf: e19950ca Bereich natur 17640/c1f4b2c0
+hoehle1: 141d8d6f Bereich natur 220500/08288c20
+hoehle2: ea05fcb5 Bereich natur 194041/2abd4b21
+hoehle3: 1d6c2a34 Bereich natur 132300/0a70343d
+unter1: 0a6a03d5 Bereich natur 176400/3ae36262
+ende1: 2f6049fe Bereich natur 220500/53aa83f2
+lavap: 5cacefc9 Bereich natur 22050/14e45ca4
+flamme: 5704d795 Bereich natur 30870/eabbf240
+Stimme schleim: 0.26 monster 13230/ee1a4efc 13230/9976a311 24256/e8a2ddb0
+Stimme magmawuerfel: 0.28 monster 17640/09b50330 17640/9304dd27 30870/61469ee2
+Stimme schaf: 0.24 tier 35721/c8755830 16803/c9929b6e 47761/1455a7a5
+Stimme kuh: 0.34 tier 67473/29226210 27783/a7160a68 90626/a2bff7db
+Stimme schwein: 0.26 tier 27783/3c48c169 8379/7821c323 23373/6d604a8a
+Stimme huhn: 0.2 tier 26990/6fcfe1ef 8379/a177a35b 23373/b82e9672
+Stimme hase: 0.12 tier 11025/33d71d84 8379/aaf4eb95 23373/57deb416
+Stimme fuchs: 0.24 tier 27783/f5de87ed 8379/9aab57bc 23373/f9845f5a
+Stimme ziege: 0.26 tier 41013/a462f553 19184/682bbb21 54905/6d8dc1e0
+Stimme kamel: 0.32 tier 52038/a1041821 24145/8b140af0 69789/0ec66e5c
+Stimme panda: 0.22 tier 19845/7abf3d67 9658/98b36559 26328/f5628a66
+Stimme frosch: 0.3 tier 18522/7fcb7e30 7938/bb3f2833 26460/d13513ab
+Stimme biene: 0.14 monster 35280/7d0c7d8b 35280/30700d2d 30870/27e2c0ef
+Stimme pilzkuh: 0.34 tier 71883/c030f9a7 27783/87bf90ea 96579/f9ec6cdc
+Stimme fledermaus: 0.09 tier 9702/ae39c8da 9702/ae39c8da 17640/a4180815
+Stimme kabeljau: 0.16 tier 10584/17baf361 10584/17baf361 10584/cbc89dc9
+Stimme lachs: 0.17 tier 13230/d6c4bce3 13230/d6c4bce3 13230/d6c4bce3
+Stimme tropenfisch: 0.13 tier 11466/056898ec 11466/056898ec 11466/056898ec
+Stimme kugelfisch: 0.2 monster 22050/2d8a9e3b 22050/2d8a9e3b 22050/8e913aac
+Stimme tintenfisch: 0.18 tier 22050/e4330a61 22050/e4330a61 22050/e4330a61
+Stimme leuchttinte: 0.17 tier 30870/c1d865e8 30870/c1d865e8 30870/c1d865e8
+Stimme wolf: 0.28 monster 19405/efac2f78 8379/e0b435e6 32193/6ce95b0b
+Stimme eisbaer: 0.38 monster 52038/df841d51 24145/7a49e8ba 69789/2cea8343
+Stimme spinne: 0.24 monster 18522/aa1081f1 18522/aa1081f1 30870/4c4c0392
+Stimme hoehlenspinne: 0.2 monster 13230/ad6461be 13230/ad6461be 22050/5f8768d4
+Stimme creeper: 0.28 monster 26460/04211687 13230/9465fbdc 35280/85ba2dde
+Stimme hexe: 0.26 monster 36780/5c3c27e4 11907/7432373a 23373/b0b64610
+Stimme enderman: 0.3 monster 48511/34bafb6e 17640/ec51fdd1 61740/a1403670
+Stimme zombie: 0.3 monster 52038/582d730c 24145/e52fa870 69789/ca92e9d7
+Stimme wuestenzombie: 0.28 monster 43218/c137801c 20176/ba9d7adf 57882/eee486b7
+Stimme ertrunkener: 0.3 monster 52920/1c70078d 52920/cfc05f10 52920/502c4989
+Stimme skelett: 0.24 monster 17640/b07387e5 17640/51832ce0 33075/6760fc4e
+Stimme witherskelett: 0.28 monster 24256/9540eb4b 24256/fb4edabd 41895/38cc239d
+Stimme streuner: 0.24 monster 30870/123fc200 30870/123fc200 44100/55ed6205
+Stimme moorskelett: 0.24 monster 22050/2eed6ccd 22050/2eed6ccd 39690/0692f694
+Stimme lohe: 0.28 monster 52920/3d6ef376 17640/b3a7d4ff 57330/6547f237
+Stimme ghast: 0.3 monster 60859/f91e804d 27783/21f87ae1 81696/39da2b44
+Stimme waechter: 0.5 monster 74970/571285ae 22050/e81521dc 105840/0d2f6f72
+Stimme pferd: 0.28 tier 52038/f2bfba4c 18964/21ad6409 69789/eaee7936
+Stimme lama: 0.24 monster 33075/16cf01d7 15612/4d4e05ba 44189/8ca014ff
+Stimme katze: 0.22 tier 29547/ec9e3da7 14553/51c27677 39426/158a236e
+Stimme papagei: 0.2 tier 31091/f898e19a 8379/5f3e3bdd 23373/bcdb6bfa
+Stimme schildkroete: 0.13 tier 12349/61ba8f15 8379/5f7c1aef 23373/32402c15
+Stimme delfin: 0.18 tier 30870/08f1d3ec 30870/2ec676e3 30870/08f1d3ec
+Stimme axolotl: 0.15 tier 19845/2f94bbff 8379/f5dfb590 23373/f2a073bc
+Stimme dorfbewohner: 0.26 tier 21168/48dbe56b 13672/6e7e850d 28114/b563b989
+Stimme eisengolem: 0.34 monster 35280/40ac6890 35280/40ac6890 70560/26248c5c
+Stimme pluenderer: 0.27 monster 12790/4736d857 8379/57a05ab5 23373/f3cb5294
+Stimme diener: 0.28 monster 28665/0543a973 8468/491ed28b 23373/7b494a7f
+Stimme phantom: 0.27 monster 38808/5e0621cc 18192/9a961dc2 51928/d92065f2
+Stimme silberfisch: 0.15 monster 11466/639e0386 11466/639e0386 19845/744f883a
+Stimme endermite: 0.16 monster 13230/61959613 13230/61959613 22050/a86b55f4
+Stimme shulker: 0.26 monster 30870/057f82a9 30870/a09385d0 30870/961d2155
+Stimme piglin: 0.27 monster 24388/3e453cdd 8379/5fdaf604 23373/618e64db
+Stimme zpiglin: 0.28 monster 41895/cf5ccc9b 19581/4652a32a 56096/bd86439f
+Stimme hoglin: 0.36 monster 38368/96075317 11643/131e5316 32282/fe0c8715
+Stimme schreiter: 0.24 tier 34134/3bb99b16 8379/4a243621 23373/2f1ac330
+Stimme tiefwaechter: 0.27 monster 35280/d5adfedd 35280/12b94b36 52920/905a761e
+Stimme knarz: 0.45 monster 39690/12544d99 39690/0074d9f6 70560/f1ba695d
+Stimme guerteltier: 0.14 tier 23373/0b297a2c 8379/e9a97df5 23373/7e6cd95c
+Stimme schnueffler: 0.28 tier 48511/77b50fd0 21168/830fe970 60859/d296b45c
+Stimme brise: 0.27 monster 35280/b36f3b62 35280/54ac4ae9 52920/efb8ca5a
+Stimme drache: 0.62 monster 97021/de8cd6aa 30870/9eba7535 149940/2bbc9669
+Geschoss pfeil: 0.22 17640/ff4350ca
+Geschoss trank: 0.16 15435/17d04bcd
+Geschoss feuerball: 0.3 39690/76fe05ff
+Geschoss schall: 0.3 61740/df07d8a0
+Geschoss spucke: 0.16 8820/a17a489a
+Geschoss schwebe: 0.2 30870/bce53579
+Geschoss strahl: 0.2 35280/2e393ed8
+Geschoss wind: 0.27 22050/34abf781
+Geschoss drachenfeuer: 0.28 52920/6be17325
+Geschoss atem: 0.16 26460/ea7ba7bf
+Stoff stein: 8820/ccd1103b 18522/abe5c3bb
+Stoff schiefer: 8820/582e35c2 18522/25843769
+Stoff holz: 8820/3942e430 18522/146c089d
+Stoff gras: 8820/73fb8c83 18522/c27d9327
+Stoff blatt: 8820/dfa90876 18522/9e6965e3
+Stoff erde: 8820/2f9ad683 18522/be38003e
+Stoff sand: 8820/e3640fae 18522/65596fab
+Stoff kies: 8820/519aacfe 18522/9221eb8e
+Stoff schnee: 8820/177d2b77 18522/c0e850a8
+Stoff wolle: 8820/c211e792 18522/fb10d385
+Stoff metall: 8820/10879068 18522/ef974587
+Stoff glas: 8820/282ee731 18522/0e1c6fb6
+Stoff nass: 8820/00ef2378 18522/d6066f97
+Stoff sculk: 8820/28c5ce4c 18522/dd8d5eef
+Stoff nether: 8820/ab369aec 18522/81550786
+Stoff seele: 8820/d18b93b8 18522/de42b0b5
+Umgebung wind: be0a022d 22050/77eb3196
+Umgebung meer: ccd102b5 22050/79c81213
+Umgebung nacht: d2ede46e 22050/905b807d
+Umgebung hoehle: be0a022d 22050/aac1115f
+Umgebung glut: 75f90434 22050/ad1dab5b
+Umgebung ende: 941f55cb 22050/97dab6fa
+Umgebung tauch: e276b623 22050/546ea31b
+Umgebung bach: a79c4f7e 22050/e32ed12b
+Umgebung lava: a79c4f7e 22050/2149de8f
+Instrument klavier: 3 44100/c3af6ee2
+Instrument flaeche: 4 44100/1294b402
+Instrument spieluhr: 1.8 44100/82a71194
+Instrument bass: 1 44100/1a311192
+Instrument pling: 1 44100/3c16202f
+Instrument floete: 0.9 39690/e094380a
+Instrument gitarre: 1.2 44100/f262165e
+Instrument xylo: 0.6 26460/f816c35e
+Instrument glocke: 2 44100/f5188158
+Instrument kick: 0.4 17640/406d7b3e
+Instrument snare: 0.3 13230/6e88af1e
+Instrument hut: 0.12 5292/fa9ca0cd
+Welcher Block wie klingt: c60c78f1
+Was in welchem Biom klingt: 6b720d3e

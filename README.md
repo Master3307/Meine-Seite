@@ -41,6 +41,16 @@ python3 -m http.server 8000
 
 Dann <http://localhost:8000> im Browser öffnen.
 
+## Tests
+
+```bash
+node --test
+```
+
+Braucht ein aktuelles Node (geprüft mit Version 26), sonst nichts. Die Tests laden die ganze Seite und den Server ohne Browser, spielen alle drei Spiele allein und online mit festem Zufall durch und vergleichen Spielstand, Bild, Anzeige und Klang mit den Prüfwerten in `tests/werte/`. Dazu prüfen sie, ob die Dateilisten und die Fassung von Seite und Server zusammenpassen und ob jeder Text eine englische Fassung hat. Bei jedem Push laufen sie auch auf GitHub.
+
+Ändert sich etwas mit Absicht, schreibt `PRUEFWERTE=neu node --test` die Prüfwerte neu. Welche Runden sich geändert haben, zeigt danach `git diff tests/werte`. Texte, die auf Englisch gleich bleiben, stehen in `tests/namen.txt`.
+
 ## Aufbau
 
 ```
@@ -68,8 +78,10 @@ app.js                      Weltwechsel, Menüs, Statistik, Essensrechner, Quiz
 altbrowser.js               Hinweis, wenn der Browser zu alt für die Seite ist
 stats.json                  Aktuelle Fortnite-Werte
 server/                     Spielserver für den Online-Modus, läuft nicht auf GitHub
+tests/                      Prüfungen für Seite und Server, starten mit: node --test
 .github/scripts/update_stats.py   Holt neue Werte von fortnite-api.com
 .github/workflows/stats.yml       Startet das Skript täglich
+.github/workflows/tests.yml       Startet die Tests bei jedem Push
 ```
 
 Jedes Spiel meldet sich in `core.js` über das gemeinsame Objekt `GAMES` an. Ein neues Spiel braucht also nur eine eigene Datei, die `GAMES.<kürzel>` setzt, und einen Knopf in `index.html`.

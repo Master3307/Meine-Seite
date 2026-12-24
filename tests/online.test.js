@@ -1,0 +1,110 @@
+'use strict';
+/* Online: zwei echte Seiten spielen über den echten Server zusammen, alles in einem Prozess und ohne Netz.
+   Festgehalten werden der Stand auf dem Server, der Stand auf beiden Seiten und jede Nachricht dazwischen. */
+const test = require('node:test');
+const assert = require('node:assert');
+const { seite, server, verbinde, abdruck, vergleiche } = require('./werkzeug.js');
+const { knopf, fn, bf, mc } = require('./mensch.js');
+
+const DT = 1 / 30;
+
+/* Zwei Seiten melden sich über das Menü an. welt: Knopf im Minecraft-Menü (Überleben oder Kreativ) */
+function treffen(spiel, stand, { saat = 1, dateien = {}, welt = {} } = {}) {
+  const s = server({ saat, dateien });
+  const seiten = ['Anna', 'Ben'].map((name, i) => seite({ welt: spiel, saat: saat * 10 + i, stand: { ...stand, name } }));
+  const leitung = verbinde(s, seiten);
+  for (const q of seiten) {
+    knopf(q, 'online');
+    q.js('document').getElementById('nzN').value = q.S.name;
+    knopf(q, 'nz-los', welt);
+  }
+  for (let i = 0; i < 5; i++) leitung.weiter(30);
+  return { s, seiten, leitung };
+}
+function pruefe({ s, seiten }) { for (const r of [s, ...seiten]) assert.deepEqual(r.TEST.fehler, []); }
+
+/* Bis eine halbe Minute vor Schluss bekommen die Menschen auf dem Server immer wieder Leben, sonst wäre die Runde zu früh vorbei */
+function insel({ saat, d3, team, sekunden }) {
+  const t = treffen('fn', { fn3: d3, f3q: 1, fnM: team }, { saat }), { s, seiten, leitung } = t, zeilen = [];
+  for (const q of seiten) knopf(q, 'nz-bereit', { an: 1 });
+  for (let i = 0; i < 30 * 30 && !leitung.letzte[1].start; i++) leitung.weiter(1000 * DT);
+  assert.ok(leitung.letzte[0].start && leitung.letzte[1].start, 'die Runde startet');
+  const tue = seiten.map((q, i) => fn.steuere(q, saat + i, d3, true));
+  for (let i = 0; i <= sekunden * 30; i++) {
+    const g = s.js('GAMES.fn.regeln.g'), aus = seiten.every(q => q.ST.mode === 'over');
+    if (i % 300 === 0 || aus) {
+      const blick = seiten.map(q => `${fn.kurz(q.spiel.regeln.g)} ${abdruck(fn.stand(q.spiel.regeln.g))}`).join(' / ');
+      zeilen.push(`${String(i / 30 | 0).padStart(3)} s Server ${abdruck(fn.stand(g))} | ${blick} | Nachrichten ${leitung.netz()}`);
+    }
+    if (aus) break;
+    if (i < (sekunden - 30) * 30) for (const e of g.all) if (e.mensch && !e.dead) e.hp = Math.max(e.hp, 80);
+    seiten.forEach((q, n) => { if (q.ST.mode === 'play') { tue[n](q.spiel.regeln.g, i); q.spiel.update(DT); } });
+    leitung.weiter(1000 * DT);
+  }
+  pruefe(t);
+  return zeilen;
+}
+test('Online: Letzte Insel in 2D, zwei allein', () =>
+  vergleiche('online-fn-2d', insel({ saat: 31, d3: false, team: 1, sekunden: 90 })));
+test('Online: Letzte Insel in 2D im Squad', () =>
+  vergleiche('online-fn-2d-squad', insel({ saat: 33, d3: false, team: 4, sekunden: 90 })));
+test('Online: Letzte Insel in 3D im Duo', () =>
+  vergleiche('online-fn-3d', insel({ saat: 32, d3: true, team: 2, sekunden: 90 })));
+
+test('Online: Battlefront im Trupp', () => {
+  const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }), { s, seiten, leitung } = t, [anna, ben] = seiten, zeilen = [];
+  knopf(anna, 'kg');
+  leitung.weiter(30);
+  knopf(ben, 'kb', { c: leitung.letzte[0].trupp[1].c });
+  leitung.weiter(30);
+  for (const q of seiten) knopf(q, 'kr', { an: 1 });
+  for (let i = 0; i < 30 * 30 && !leitung.letzte[1].start; i++) leitung.weiter(1000 * DT);
+  assert.ok(leitung.letzte[0].start && leitung.letzte[1].start, 'die Runde startet');
+  for (let i = 0; i <= 210 * 30; i++) {
+    const g = s.js('GAMES.bf.regeln.g'), aus = seiten.every(q => q.ST.mode === 'over');
+    if (i % 300 === 0 || aus) {
+      const blick = seiten.map(q => abdruck(bf.stand(q.spiel.regeln.g))).join(' ');
+      zeilen.push(`${String(i / 30 | 0).padStart(3)} s ${bf.kurz(g)} ${abdruck(bf.stand(g))} | Seiten ${blick}`
+        + ` | Nachrichten ${leitung.netz()}`);
+    }
+    if (aus) break;
+    if (g.hp < 60 && i < 150 * 30) g.hp = 60;
+    for (const q of seiten) {
+      if (q.ST.mode === 'pick') { if (i % 20 === 0) q.spiel.pickKey('Digit' + (1 + i / 20 % 3)); }
+      else if (q.ST.mode === 'play') bf.schuetze(q, q.spiel.regeln.g, i);
+      if (q.ST.mode === 'play') q.spiel.update(DT); else q.spiel.idle(DT);
+    }
+    leitung.weiter(1000 * DT);
+  }
+  pruefe(t);
+  vergleiche('online-bf', zeilen);
+});
+
+function tiefbau(k, saat, sekunden) {
+  const t = treffen('mc', {}, { saat, welt: { w: k } }), { s, seiten, leitung } = t, zeilen = [];
+  assert.ok(leitung.letzte[0].welt && leitung.letzte[1].welt, 'beide sind in der Welt');
+  const tue = seiten.map((q, i) => mc.steuere(q, saat + i));
+  for (let i = 0; i <= sekunden * 30; i++) {
+    if (i % 300 === 0) {
+      const gebaut = abdruck(Object.keys(s.TEST.dateien).sort().map(n => [n, s.TEST.dateien[n]]));
+      zeilen.push(`${String(i / 30).padStart(3)} s ${seiten.map(q => `${mc.kurz(q.js('MCW.g'))} ${abdruck(mc.stand(q))}`).join(' / ')}`
+        + ` | gespeichert ${gebaut} | Nachrichten ${leitung.netz()}`);
+    }
+    seiten.forEach((q, n) => {
+      const g = q.js('MCW.g');
+      assert.ok(g.on, 'die Verbindung hält');
+      tue[n](g, i);
+      if (g.p.y < 0) { q.ST.keys.delete('Space'); q.ST.keys.add('KeyS'); } // oben hinaus: der Server nimmt nur Höhen bis -40 an
+      if (q.ST.mode !== 'play') q.js('setMode')('play');
+      q.spiel.update(DT);
+    });
+    leitung.weiter(1000 * DT);
+    if (i % 60 === 0) s.dienst.pflege();
+  }
+  s.dienst.ende();
+  pruefe(t);
+  zeilen.push(`Dateien: ${Object.keys(s.TEST.dateien).sort().map(n => n + ' ' + abdruck(s.TEST.dateien[n])).join(', ')}`);
+  return zeilen;
+}
+test('Online: Minecraft-Überlebenswelt zu zweit', () => vergleiche('online-mc-ueberleben', tiefbau('u', 51, 60)));
+test('Online: Minecraft-Kreativwelt zu zweit', () => vergleiche('online-mc-kreativ', tiefbau('k', 52, 60)));

@@ -1,0 +1,15 @@
+  0 s Welle 1 kampf, Schild 100, 0 Gegner, 0 Punkte | stand 83702b82 klang 1/76af64fe anzeige 526ca525 bild b95d052a
+ 20 s Welle 2 kampf, Schild 74, 3 Gegner, 520 Punkte | stand d403522e klang 56/56f88909 anzeige 0acb3782
+ 40 s Welle 3 kampf, Schild 59, 2 Gegner, 1475 Punkte | stand e4992c22 klang 196/a32e6bde anzeige d92f9729 bild b645155c
+ 60 s Welle 5 kampf, Schild 93, 1 Gegner, 3295 Punkte | stand d26b14a3 klang 324/5c6f1b34 anzeige 8c84ae4a
+ 80 s Welle 5 kampf, Schild 98, 3 Gegner, 3768 Punkte | stand 89556c79 klang 598/c44ada03 anzeige 048c1016 bild 083686ce
+100 s Welle 6 kampf, Schild 77, 2 Gegner, 6002 Punkte | stand 6958f881 klang 749/eb2dc22e anzeige 5b82e5ce
+120 s Welle 7 kampf, Schild 56, 7 Gegner, 8172 Punkte | stand 35326261 klang 999/738a6dbe anzeige f1fc15a9 bild f4ea4ef0
+140 s Welle 8 kampf, Schild 56, 1 Gegner, 11817 Punkte | stand f55b23d5 klang 1241/b25a4b49 anzeige 1ab35c1a
+160 s Welle 9 kampf, Schild 66, 9 Gegner, 16910 Punkte | stand 63258f69 klang 1456/b62d2835 anzeige 9ed652b0 bild d4725f31
+180 s Welle 9 kampf, Schild 51, 8 Gegner, 18320 Punkte | stand b137f26e klang 1803/c6fe4b31 anzeige d03f17e0
+200 s Welle 10 kampf, Schild 54, 2 Gegner, 20615 Punkte | stand 2b40b479 klang 2100/f3acf153 anzeige 76bfe9cc bild 257e370d
+220 s Welle 10 kampf, Schild 52, 1 Gegner, 21103 Punkte | stand 3e3a4c81 klang 2446/b7ec7676 anzeige 59a8427b
+240 s Welle 11 kampf, Schild 51, 35 Gegner, 25899 Punkte | stand 060c9c6f klang 2689/6220b167 anzeige 74fae011 bild 8ae5d53f
+260 s Welle 12 kampf, Schild 53, 3 Gegner, 32742 Punkte | stand 3d5010f6 klang 3030/d628b857 anzeige 8d2127e4
+273 s Welle 12 aus, Schild 0, 16 Gegner, 34923 Punkte | stand a765d962 klang 3373/a8f39c04 anzeige dbfd282a

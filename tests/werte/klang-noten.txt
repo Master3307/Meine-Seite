@@ -1,0 +1,34 @@
+Battlefront, Karte 1, Akt 1: 2864 Noten 637cc52d
+Battlefront, Karte 1, Akt 2: 2864 Noten 97510160
+Battlefront, Karte 1, Akt 3: 2864 Noten 20fed97e
+Battlefront, Karte 2, Akt 1: 2872 Noten 1ffc7d55
+Battlefront, Karte 2, Akt 2: 2872 Noten c9edaa15
+Battlefront, Karte 2, Akt 3: 2872 Noten 01496c54
+Battlefront, Karte 3, Akt 1: 2856 Noten b88da1c6
+Battlefront, Karte 3, Akt 2: 2856 Noten 9dff2840
+Battlefront, Karte 3, Akt 3: 2856 Noten 0b5a49ac
+Battlefront, Karte 4, Akt 1: 2864 Noten 32c337be
+Battlefront, Karte 4, Akt 2: 2864 Noten c790c6d2
+Battlefront, Karte 4, Akt 3: 2864 Noten e52869b5
+Battlefront, Karte 5, Akt 1: 2856 Noten 72b74da2
+Battlefront, Karte 5, Akt 2: 2856 Noten 86788f00
+Battlefront, Karte 5, Akt 3: 2856 Noten e061a56b
+Battlefront, Karte 6, Akt 1: 2872 Noten 232a3dbf
+Battlefront, Karte 6, Akt 2: 2872 Noten f1306762
+Battlefront, Karte 6, Akt 3: 2872 Noten 965e54f6
+Minecraft ruhig 1: 248 Noten 001264a2
+Minecraft ruhig 2: 253 Noten e64cd618
+Minecraft ruhig 3: 212 Noten 6ebd13c5
+Minecraft ruhig 4: 229 Noten 0352d2c6
+Minecraft ende 1: 248 Noten d501386a
+Minecraft ende 2: 253 Noten 34956370
+Minecraft ende 3: 212 Noten 56801edb
+Minecraft ende 4: 229 Noten bd22e224
+Minecraft kampf 1: 736 Noten 85d67bd3
+Minecraft kampf 2: 736 Noten 88fd1656
+Minecraft kampf 3: 736 Noten 7404b3b0
+Minecraft kampf 4: 736 Noten 30518537
+Minecraft platte 1: 606 Noten 532fcb22
+Minecraft platte 2: 588 Noten 9e770e1f
+Minecraft platte 3: 594 Noten c5e5446a
+Minecraft platte 4: 583 Noten e5c9fbd1

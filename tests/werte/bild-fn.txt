@@ -1,0 +1,14 @@
+Beim Laden: 275d84b8
+Streifen -3600: c830b6b0
+Streifen -3000: 69f6bef9
+Streifen -2400: 464e0097
+Streifen -1800: f5a9aea1
+Streifen -1200: eaade963
+Streifen -600: 54ee3020
+Streifen 0: 2d1ace9d
+Streifen 600: 835749f9
+Streifen 1200: 8bc77042
+Streifen 1800: cd168a54
+Streifen 2400: 43f7752f
+Streifen 3000: 8f5fc857
+Streifen 3600: ed80496b

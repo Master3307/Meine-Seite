@@ -1,0 +1,17 @@
+  0 s Welle 1 kampf, Schild 100, 0 Gegner, 0 Punkte bd464612 | Seiten 2f73b9bb 2f73b9bb | Nachrichten 18/573f0c58
+ 10 s Welle 2 kampf, Schild 100, 1 Gegner, 766 Punkte 722ff518 | Seiten f3ef3690 12ce417e | Nachrichten 568/3fbbec44
+ 20 s Welle 2 kampf, Schild 60, 12 Gegner, 1151 Punkte 59ee789d | Seiten 4d378dc6 eff4196b | Nachrichten 1105/2fa85603
+ 30 s Welle 2 kampf, Schild 60, 1 Gegner, 2071 Punkte cee36539 | Seiten ae3203fc 238bd35b | Nachrichten 1722/84931631
+ 40 s Welle 3 kampf, Schild 60, 5 Gegner, 3546 Punkte c2aa6b03 | Seiten 576872b4 9b3e4541 | Nachrichten 2340/f3054dea
+ 50 s Welle 3 kampf, Schild 60, 0 Gegner, 6265 Punkte 3a55cecf | Seiten 940cc9ce acd552c2 | Nachrichten 2961/25e92077
+ 60 s Welle 4 kampf, Schild 60, 15 Gegner, 6869 Punkte 9d70c525 | Seiten e101df14 5b83f7e7 | Nachrichten 3564/bdb64856
+ 70 s Welle 4 kampf, Schild 60, 19 Gegner, 7867 Punkte 7112638d | Seiten 2e00991b a2672934 | Nachrichten 4197/c71b5bf2
+ 80 s Welle 4 kampf, Schild 60, 5 Gegner, 9245 Punkte 015fcbb2 | Seiten 8d991f4d 4d638919 | Nachrichten 4831/a5ed37cd
+ 90 s Welle 4 kampf, Schild 60, 5 Gegner, 9565 Punkte 197cef5a | Seiten 95fd8c96 ce0d7a4c | Nachrichten 5395/4a61b93e
+100 s Welle 5 kampf, Schild 60, 1 Gegner, 10706 Punkte 975819d9 | Seiten 4f1e38c1 3c7d5fd6 | Nachrichten 6015/6228efe7
+110 s Welle 5 kampf, Schild 53, 2 Gegner, 11061 Punkte db11becf | Seiten 5100b8ca bce4e783 | Nachrichten 6603/0ddb686b
+120 s Welle 5 kampf, Schild 60, 10 Gegner, 11559 Punkte 84e1912a | Seiten 255b9ce1 d1f1fc0f | Nachrichten 7232/65fb3a2c
+130 s Welle 5 kampf, Schild 60, 7 Gegner, 12177 Punkte 6372a829 | Seiten ac1435c1 b571f734 | Nachrichten 7833/e1b87355
+140 s Welle 5 kampf, Schild 60, 1 Gegner, 12301 Punkte bd179edd | Seiten aba1d9a6 6166c5a5 | Nachrichten 8466/50db983b
+150 s Welle 5 kampf, Schild 60, 1 Gegner, 12391 Punkte f1fbd3ed | Seiten cafa4d73 005136a5 | Nachrichten 9082/f441e179
+157 s Welle 5 aus, Schild 0, 1 Gegner, 12396 Punkte ddf2597f | Seiten 786e363c a6f77b80 | Nachrichten 9490/75493c62

@@ -1,0 +1,12 @@
+Insel 7919: quer -1621799808, 825 Hindernisse, 104 Truhen | b9611baf
+Insel 15838: quer -1706575128, 825 Hindernisse, 104 Truhen | fbec760e
+Insel 23757: quer 525824319, 814 Hindernisse, 104 Truhen | 6a8a8493
+Insel 31676: quer -1718377133, 825 Hindernisse, 104 Truhen | 60a0e86b
+Insel 39595: quer -1242053410, 818 Hindernisse, 104 Truhen | 3d3f16e9
+Insel 47514: quer 313982015, 825 Hindernisse, 104 Truhen | 90b59fce
+Insel 55433: quer -2122795542, 825 Hindernisse, 104 Truhen | 75b7c77d
+Insel 63352: quer 1054807071, 825 Hindernisse, 104 Truhen | 871778f5
+Insel 71271: quer 775009773, 825 Hindernisse, 104 Truhen | 33fc0c52
+Insel 79190: quer -621317328, 820 Hindernisse, 104 Truhen | 32f18ad1
+Insel 87109: quer 212554781, 825 Hindernisse, 104 Truhen | eda4e645
+Insel 95028: quer 833520944, 825 Hindernisse, 104 Truhen | bbb953f5

@@ -1,6 +1,6 @@
 Welt in 3D: bild 143ad8f6
-  0 s fly 48 übrig, ich 0/0 100+0 0 besiegt, Boss 644 | stand fd74154d klang 0/00000000 anzeige 0e7ae120 bild 393376f4
- 10 s run 48 übrig, ich -1132/421 100+0 0 besiegt, Boss 644 | stand 2d63997a klang 229/79bb661c anzeige 8d125d98
+  0 s fly 48 übrig, ich 0/0 100+0 0 besiegt, Boss 644 | stand ad3b44a9 klang 0/00000000 anzeige 0e7ae120 bild 393376f4
+ 10 s run 48 übrig, ich -1132/421 100+0 0 besiegt, Boss 644 | stand b24f90a2 klang 229/79bb661c anzeige 8d125d98
  20 s run 48 übrig, ich -1974/556 100+0 0 besiegt, Boss 644 | stand eb290d56 klang 1725/9337616d anzeige 75949fb0
  30 s run 43 übrig, ich -2528/1206 100+50 0 besiegt, Boss 644 | stand 9ec121ea klang 3532/4a084479 anzeige 9600ce55 bild 82d0b9eb
  40 s run 33 übrig, ich -2257/1826 100+50 0 besiegt, Boss 644 | stand 4476d78f klang 4629/a7993865 anzeige 0600a357

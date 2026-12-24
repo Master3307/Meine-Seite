@@ -77,6 +77,8 @@ function hoere(r) {
         r.klaenge = (r.klaenge || 0) + 1;
         return alt.apply(o, a);
       };
+      // klang.test.js erkennt daran, ob ein Klang einen Ort will
+      Object.defineProperty(o[k], 'length', { value: alt.length });
     }
   };
   const zahlen = a => a.map(v => (typeof v === 'number' ? v.toFixed(2) : typeof v === 'string' ? v : '')).join();

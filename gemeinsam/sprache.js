@@ -1467,7 +1467,8 @@ const SPRACHE = (() => {
     'Eine endlose Welt mit über {n} Landschaften und {n} Blöcken. Fäll Bäume, bau Werkzeug, grab dich bis in die Unterwelt. Oder bau einfach drauflos.':
       'An endless world with over {} biomes and {} blocks. Chop trees, craft tools, dig down to the Nether. Or just start building.',
     'Runter': 'Down',
-    '+{n} {}': '{} {}',
+    '+{n} {}': '+{} {}',
+    '+{n} %': '+{}%',
     'Laubboden': 'Leafy Soil',
     'Erde': 'Dirt',
     'Stein': 'Stone',

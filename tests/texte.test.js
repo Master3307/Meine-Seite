@@ -155,6 +155,11 @@ test('Zahlen, Daten und Namen werden richtig übertragen', () => {
   for (const [de, en] of Object.entries(soll)) assert.equal(t(de), en);
 });
 
+test('Das Plus vor einer Zahl bleibt auf Englisch stehen', () => {
+  const t = englisch();
+  assert.deepEqual(['+50 %', '+3 Erde', '+5 Holz'].map(s => t(s)), ['+50%', '+3 Dirt', '+5 wood']);
+});
+
 test('Minecraft: Blöcke, Tiere, Landschaften und Rezepte haben einen englischen Namen', () => {
   const r = seite({ welt: 'mc', speicher: { 'was-justus-zockt-sprache': 'en' } }),
     M = r.js('MCW'),

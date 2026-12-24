@@ -824,7 +824,11 @@ const dienst = (() => {
       const d = Math.hypot(x - e.x, y - e.y), luft = e.air > 0, T = uhr(), z = { x, y };
       e.a = a / 1000;
       if (!luft) F.shove(z);
-      if (!(luft ? p.flug : e.down ? p.kriech : p.weg).nimm(d) || Math.hypot(z.x - x, z.y - y) > 17) {
+      if (
+        !(luft ? p.flug : e.down ? p.kriech : p.weg).nimm(d) ||
+        Math.hypot(z.x - x, z.y - y) > 17 ||
+        !(luft || frei2(e, x, y))
+      ) {
         if (T - (p.korr || 0) > 0.15) {
           p.korr = T;
           an(e, 'zurueck', G(e.x), G(e.y));
@@ -924,6 +928,17 @@ const dienst = (() => {
             q = { z: i === n ? h : Math.min(z, Math.max(w, F3.oben(u, v)) + SPRUNG), jung };
           if (F3.drin3(q, u, v, 17).some(o => !schon.includes(o))) return false;
         }
+        return true;
+      },
+      /* Dasselbe in 2D, ohne Höhe. -2 heißt: tiefer als 17 im Hindernis, denn die Figur ist 15 breit. Das Ziel selbst
+         prüft gehe */
+      frei2 = (e, x, y) => {
+        const n = Math.ceil(Math.hypot(x - e.x, y - e.y) / 8),
+          jung = uhr() - JUNG,
+          drin = (u, v) => F.at(u, v).filter(o => !(o.ab > jung) && F.hitBox(o, u, v, -2)),
+          schon = drin(e.x, e.y);
+        for (let i = 1; i < n; i++)
+          if (drin(e.x + ((x - e.x) * i) / n, e.y + ((y - e.y) * i) / n).some(o => !schon.includes(o))) return false;
         return true;
       };
     const TIEF = -1.5; // so tief liegt kein Boden auf der Insel (gemessen: -1 in Senken)

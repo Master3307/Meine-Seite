@@ -98,6 +98,23 @@ beide('Wer die Waffe wechselt, fliegt nicht raus', t => {
   pruefe(t);
 });
 
+beide('Niemand geht quer durch ein Haus', t => {
+  const { g, e, frei, stelle, sag } = t;
+  let n = 0;
+  for (const o of g.I.ob.filter(o => o.t === 'house')) {
+    const links = o.x - o.w / 2 - 17, rechts = o.x + o.w / 2 + 17;
+    if (rechts - links > 190 || !frei(links, o.y) || !frei(rechts, o.y)) continue;
+    n++;
+    stelle(links, o.y);
+    for (let i = 0; i < 8; i++) sag('p', links, o.y, 0); // so lange stehen, dass die Strecke allein erlaubt wäre
+    assert.ok(Math.abs(e.x - links) < 1, 'davor stehen geht');
+    sag('p', rechts, o.y, 0);
+    assert.ok(e.x < o.x, `durch das Haus bei ${Math.round(o.x)}/${Math.round(o.y)}`);
+  }
+  assert.ok(n > 2, 'genug Häuser geprüft');
+  pruefe(t);
+});
+
 test('Online: Battlefront im Trupp', () => {
   const t = treffen('bf', { bfK: 1, bfF: 3 }, { saat: 41 }),
     { s, seiten, leitung } = t,

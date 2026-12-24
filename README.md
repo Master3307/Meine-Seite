@@ -24,7 +24,7 @@ Dazu kommen:
 - **Eigene Klänge und Musik** in Battlefront und Minecraft: alles im Browser berechnet. In Battlefront ein Stück je Karte, das mit der Lage lauter und dichter wird, in Minecraft eine eigene Stimme für jedes Tier und Monster. Die Musik lässt sich einzeln ausschalten
 - **Steuerung in „Letzte Insel“**: `WASD` laufen, `Umschalt` sprinten, `C` ducken (im Sprint rutschen), linke Maustaste feuern, rechte genau zielen, `Leertaste` springen (3D), `Q` Wand, `E` nehmen und aufhelfen, `R` nachladen, `1`–`3` Waffe, `M` Karte. Auf dem Handy gibt es dafür Knöpfe
 - **Einstellungen in Minecraft**, in Reitern: automatisch springen und rennen, FOV, Helligkeit, weiche Kamera, Teilchen, Anzeigen, Mausrad und acht Lautstärkeregler
-- **Skins in Minecraft**: Du spielst mit dem Skin von Justus, im Winter in der Winterfassung, oder lädst deinen eigenen hoch (PNG mit 64 × 64 oder 64 × 32 Pixeln, breite oder schmale Arme). Online sehen ihn auch die anderen in der Welt
+- **Skins in Minecraft**: Du spielst mit dem Skin von Justus, im Winter in der Winterfassung, oder lädst deinen eigenen hoch (PNG mit 64 × 64 oder 64 × 32 Pixeln, breite oder schmale Arme, HD-Skins bis 2048 Pixel). Online sehen ihn auch die anderen in der Welt
 - **Erfolge**: 53 in Battlefront, 16 in Fortnite, 56 in Minecraft, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.

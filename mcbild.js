@@ -1591,9 +1591,9 @@ const MCB = (() => {
   }
 
   /* ---------- Figuren ---------- */
-  const leer = () => {
+  const leer = (n = 64) => {
     const c = document.createElement('canvas');
-    c.width = c.height = 64;
+    c.width = c.height = n;
     const x = c.getContext('2d');
     return [
       c,
@@ -1645,7 +1645,7 @@ const MCB = (() => {
   /* Macht aus einem geladenen Bild einen Skin für doll(). Alte Skins (64×32) haben nur einen Arm und ein Bein, die
      andere Seite ist ihr Spiegelbild. schmal: drei statt vier Pixel breite Arme, ohne Angabe sagt es der Skin selbst */
   function skinVon(bild, schmal) {
-    const [c] = leer(), x = c.getContext('2d'), alt = bild.height < 64;
+    const f = bild.width / 64, [c] = leer(bild.width), x = c.getContext('2d'), alt = bild.height < bild.width;
     x.drawImage(bild, 0, 0);
     if (alt)
       for (const [u, v, U, V] of [[0, 16, 16, 48], [40, 16, 32, 48]])
@@ -1653,21 +1653,33 @@ const MCB = (() => {
           [4, 0, 4, 4, 4], [8, 0, 4, 4, 8], [0, 4, 4, 12, 8], [4, 4, 4, 12, 4], [8, 4, 4, 12, 0], [12, 4, 4, 12, 12],
         ]) {
           x.save();
-          x.translate(U + A + w, V + b);
+          x.translate((U + A + w) * f, (V + b) * f);
           x.scale(-1, 1);
-          x.drawImage(bild, u + a, v + b, w, h, 0, 0, w, h);
+          x.drawImage(bild, (u + a) * f, (v + b) * f, w * f, h * f, 0, 0, w * f, h * f);
           x.restore();
         }
     // bei schmalen Armen bleiben die letzten zwei Spalten leer
-    const rand = x.getImageData(54, 20, 2, 12).data;
+    const rand = x.getImageData(54 * f, 20 * f, 2 * f, 12 * f).data;
     c.schmal = schmal === undefined ? !alt && !rand.some((v, i) => i % 4 === 3 && v) : !!schmal;
     // die unterste Schicht ist wie im Original nie durchsichtig, nur die leeren Spalten bleiben als Merkmal stehen
     x.globalCompositeOperation = 'destination-over';
     x.fillStyle = '#000';
-    for (const q of [[0, 0, 32, 16], [0, 16, c.schmal ? 54 : 56, 16], [16, 48, 32, 16]]) x.fillRect(...q);
+    for (const q of [[0, 0, 32, 16], [0, 16, c.schmal ? 54 : 56, 16], [16, 48, 32, 16]]) x.fillRect(...q.map(n => n * f));
     x.globalCompositeOperation = 'source-over';
     return c;
   }
+  /* HD-Skins (128 bis 2048 Pixel) sind ein Vielfaches davon. halb: dieselbe Haut halb so fein */
+  const halbe = new WeakMap(),
+    halb = s => {
+      let c = halbe.get(s);
+      if (!c) {
+        [c] = leer(s.width / 2);
+        c.getContext('2d').drawImage(s, 0, 0, c.width, c.width);
+        c.schmal = s.schmal;
+        halbe.set(s, c);
+      }
+      return c;
+    };
   /* Ein Skin, zerlegt in Haut und zweite Schicht, je hell und im Schatten für die Seitenflächen. Auf einem Blatt würde
      am Rand einer Fläche der Nachbar aus der anderen Schicht aufblitzen */
   const HAUTPLATZ = [[0, 0, 32, 16], [0, 16, 56, 16], [16, 48, 32, 16]],
@@ -1678,11 +1690,11 @@ const MCB = (() => {
       if (!l) {
         l = [HUELLPLATZ, HAUTPLATZ].map(weg =>
           [0, 1].map(dunkel => {
-            const [c, f] = leer(), x = c.getContext('2d');
+            const [c, f] = leer(s.width), x = c.getContext('2d');
             x.drawImage(s, 0, 0);
-            for (const q of weg) x.clearRect(...q);
+            for (const q of weg) x.clearRect(...q.map(n => (n * s.width) / 64));
             x.globalCompositeOperation = 'source-atop';
-            if (dunkel) f(0, 0, 64, 64, '#14081048');
+            if (dunkel) f(0, 0, s.width, s.width, '#14081048');
             return c;
           })
         );
@@ -1694,7 +1706,12 @@ const MCB = (() => {
      Füße bei (x,y), k Pixel je Skin-Pixel. flip: schaut nach rechts (1) oder links (-1), arm: Schlag, unter 0 beide
      Arme vor. dreh: Drehung in rad, 0 schaut her. hoch: so weit blickt man von oben darauf */
   function doll(c, s, x, y, k, walk = 0, flip = 1, arm = 0, dreh = 0.85 * flip, hoch = 0) {
-    const sw = Math.sin(walk) * 0.62, blatt = schichten(s), S = Math.sin(dreh), C = Math.cos(dreh), N = Math.sin(hoch),
+    // feiner als der Bildschirm bringt nichts und flimmert
+    if (s.width > 64) {
+      const m = c.getTransform(), px = k * Math.hypot(m.a, m.b) * 1.4;
+      while (s.width > 64 && s.width / 64 > px) s = halb(s);
+    }
+    const F = s.width / 64, sw = Math.sin(walk) * 0.62, blatt = schichten(s), S = Math.sin(dreh), C = Math.cos(dreh), N = Math.sin(hoch),
       H = Math.cos(hoch), A = s.schmal ? 3 : 4;
     // Skin-Koordinaten (rechts, unten, vorn) auf den Bildschirm, das Dritte ist die Nähe
     const wohin = (X, Y, Z) => {
@@ -1723,7 +1740,7 @@ const MCB = (() => {
               if (ax * by - ay * bx < 0.01) continue; // schaut weg
               c.save();
               c.transform(ax, ay, bx, by, P[0], P[1]);
-              c.drawImage(bild, tx, ty, tw, th, 0, 0, tw + 0.04, th + 0.04);
+              c.drawImage(bild, tx * F, ty * F, tw * F, th * F, 0, 0, tw + 0.04, th + 0.04);
               c.restore();
             }
           }
@@ -2494,5 +2511,5 @@ const MCB = (() => {
       t + (e.id % 7)
     );
   }
-  return { tex, url, wzUrl, wand, ton, start, own, SKINS, skinVon, doll, tier, HAUT, TIER, STOFF, DING };
+  return { tex, url, wzUrl, wand, ton, start, own, SKINS, skinVon, halb, doll, tier, HAUT, TIER, STOFF, DING };
 })();

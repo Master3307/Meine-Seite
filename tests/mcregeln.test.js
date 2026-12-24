@@ -144,4 +144,16 @@ test('Minecraft online: Skins gehen an alle in der Welt, auch an Spätere, Unfug
   };
   assert.equal(sende('<img src=x>'), undefined);
   assert.equal(sende('winter'), 'winter');
+
+  /* HD: 128 × 128 geht durch, 256 × 256 nicht. Geprüft wird der Anfang des PNG */
+  const png = n => {
+    const b = Buffer.alloc(60);
+    b.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]);
+    b.writeUInt32BE(n, 16);
+    b.writeUInt32BE(n, 20);
+    return b.toString('base64');
+  };
+  for (let i = 0; i < 400; i++) leitung.weiter(100); // der Server nimmt nur alle paar Sekunden einen neuen
+  assert.equal(sende(png(256)), undefined);
+  assert.equal(sende(png(128)), png(128));
 });

@@ -1501,8 +1501,8 @@ const SPRACHE = (() => {
     'Hauptmenü': 'Main menu',
     'Werkbank': 'Crafting table',
     'Zurück ins Spiel': 'Back to the game',
-    'Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln.':
-      'That is not a skin. Use a PNG file with 64 × 64 pixels.',
+    'Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln oder einen HD-Skin.':
+      'That is not a skin. Use a PNG file with 64 × 64 pixels or an HD skin.',
     '{n} andere sind gerade in der Welt': '{} others are in the world right now',
     '{} ist gerade in der Welt': '{} is in the world right now',
     'Noch ist keiner da. Die Welt bleibt für alle gespeichert.':

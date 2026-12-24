@@ -2629,9 +2629,11 @@ GAMES.mc = (() => {
   /* S.mcs.skin: justus, winter oder eigen (die Datei liegt unter SKEY). Ohne Wahl der eigene, falls es ihn gibt, sonst
      der von Justus, im Winter die Winterfassung. S.mcs.arme: 0 breit, 1 schmal, ohne Angabe sagt es der Skin selbst */
   const SKEY = 'was-justus-zockt-skin',
-    // online gehen Skins durch viele Hände: nur PNG mit 64 × 64 Pixeln. So prüft es auch der Server
-    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAAEAAAABA[A-Za-z0-9+/]+={0,2}$/,
-    HAUTMAX = 16000,
+    // online gehen Skins durch viele Hände: nur PNG mit 64 × 64 oder 128 × 128 Pixeln. So prüft es auch der Server
+    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAA(?:EAAAABA|IAAAACA)[A-Za-z0-9+/]+={0,2}$/,
+    HAUTMAX = { 64: 16000, 128: 24000 },
+    // so viel darf ein HD-Skin vom Speicher des Browsers nehmen, dort liegen auch die Welten
+    HAUTLAGER = 600000,
     HAUTTEIL = 1800,
     skinWahl = () => {
       const k = wahl('skin');
@@ -2646,7 +2648,7 @@ GAMES.mc = (() => {
     }
     const i = new Image();
     i.onload = () =>
-      fertig(i.width === 64 && (i.height === 64 || i.height === 32) ? MCB.skinVon(i, schmal) : null);
+      fertig([64, 128, 256, 512, 1024, 2048].includes(i.width) && (i.height === i.width || i.height === i.width / 2) ? MCB.skinVon(i, schmal) : null);
     i.onerror = () => fertig(null);
     i.src = u;
   }
@@ -2672,8 +2674,12 @@ GAMES.mc = (() => {
       Netz.sag(['skin', 0, 1, arme, k]);
       return;
     }
-    const d = skin.toDataURL('image/png').split(',')[1] || '', n = Math.ceil(d.length / HAUTTEIL);
-    if (!PNG64.test(d) || d.length > HAUTMAX) {
+    /* HD: so fein, wie es der Server nimmt, sonst die halbe Größe */
+    let s = skin, d;
+    const zuViel = () => s.width > g.haut || (d = s.toDataURL('image/png').split(',')[1] || '').length > HAUTMAX[g.haut];
+    while (zuViel() && s.width > 64) s = MCB.halb(s);
+    const n = Math.ceil(d.length / HAUTTEIL);
+    if (!PNG64.test(d) || d.length > HAUTMAX[g.haut]) {
       note('Dein Skin ist zu groß, um ihn online zu zeigen.', 4000);
       return;
     }
@@ -2688,10 +2694,12 @@ GAMES.mc = (() => {
     r.onload = () =>
       hautAus(r.result, undefined, c => {
         if (!c) {
-          sage('Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln.');
+          sage('Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln oder einen HD-Skin.');
           return;
         }
         // neu gemalt gespeichert: ohne alles, was sonst noch in der Datei steckt
+        const arme = c.schmal;
+        while (c.width > 512 || (c.width > 64 && c.toDataURL('image/png').length > HAUTLAGER)) c = MCB.halb(c);
         if (!lege(SKEY, c.toDataURL('image/png'))) {
           sage('Speichern ging nicht: Der Speicher deines Browsers ist voll.');
           return;
@@ -2700,7 +2708,7 @@ GAMES.mc = (() => {
         waehle('arme', undefined);
         setSkin();
         if ($('mcArme')) einstellungen('skin');
-        sage(c.schmal ? 'Skin geladen, mit schmalen Armen.' : 'Skin geladen.');
+        sage(arme ? 'Skin geladen, mit schmalen Armen.' : 'Skin geladen.');
       });
     r.readAsDataURL(file);
   }
@@ -2879,8 +2887,8 @@ GAMES.mc = (() => {
             });
         },
         /* Der Server kennt Skins und möchte unseren */
-        skins() {
-          g.haut = true;
+        skins(n) {
+          g.haut = n === 128 ? 128 : 64;
           hautSenden();
         },
         /* Skin eines anderen: einer von der Seite oder ein PNG. Was hier ankommt, wird noch einmal geprüft */

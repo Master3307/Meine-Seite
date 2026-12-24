@@ -58,10 +58,11 @@ const dienst = (() => {
     WELTVOLL = 20,
     WEIT = M.WEIT,
     NAH = 5,
-    // Skins: höchstens 12 KB als Base64. Der feste Anfang steht für ein PNG mit genau 64 × 64 Pixeln
-    HAUTMAX = 16000,
-    HAUTTEILE = 9,
-    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAAEAAAABA[A-Za-z0-9+/]+={0,2}$/;
+    // Skins: höchstens 18 KB als Base64, sonst wird es bei 20 Leuten zu viel auf einmal (Grenzen.stau). Der feste
+    // Anfang steht für ein PNG mit genau 64 × 64 oder 128 × 128 Pixeln
+    HAUTMAX = 24000,
+    HAUTTEILE = 14,
+    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAA(?:EAAAABA|IAAAACA)[A-Za-z0-9+/]+={0,2}$/;
   /* shortcut: höchstens so viele geänderte Blöcke je Welt (rund 2 MB, werden beim Sichern am Stück geschrieben); je
      Stück eine Datei, falls das einmal knapp wird */
   const VOLL = 500000;
@@ -313,7 +314,7 @@ const dienst = (() => {
         for (const o of [e, ...M.mitGetroffen(e, V)])
           if (M.treffer(o, p, frei ? 5 : o === e ? st : Math.max(0, st - 2), o === e ? V : {})) tot(p, o, V.pluendern);
       },
-      /* Der eigene Skin, in Stücken: i von n. Entweder einer der Seite (nur der Name) oder ein PNG mit 64 × 64 Pixeln.
+      /* Der eigene Skin, in Stücken: i von n. Entweder einer der Seite (nur der Name) oder ein PNG, siehe PNG64.
          Er bleibt im Speicher, solange man da ist, und geht nur an die anderen in derselben Welt */
       skin(p, i, n, arme, text) {
         ganz(n, 1, HAUTTEILE);
@@ -387,7 +388,7 @@ const dienst = (() => {
         );
         alle(ps.values(), ['da', p.id, p.name, p.c, Math.round(p.x * C), Math.round(p.y * C)]);
         for (const q of ps.values()) if (q.haut) sag(p, 'skin', q.id, ...q.haut);
-        sag(p, 'skins'); // eine Seite von früher überliest das, eine neue schickt darauf ihren Skin
+        sag(p, 'skins', 128); // eine Seite von früher überliest das, eine neue schickt darauf ihren Skin
         ps.set(p.id, p);
       },
       raus(p) {

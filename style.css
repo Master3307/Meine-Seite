@@ -1326,13 +1326,6 @@ dt { font-size: 0.88em; }
   .lvl b { font-size: 40px; }
 }
 .profile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: center; }
-.profile canvas {
-  width: 150px;
-  height: 230px;
-  background: linear-gradient(#f39a45, #ffe0a0 70%, #8a5a36 70%);
-  border: 4px solid #1a0f08;
-  image-rendering: pixelated;
-}
 .profile h2 { font-size: clamp(40px, 5vw, 60px); overflow-wrap: anywhere; }
 .profile .btn { width: 100%; margin-top: 12px; }
 #skinMsg { font-size: 21px; }
@@ -1446,6 +1439,34 @@ input[type='range']::-moz-range-thumb {
 .vol b { font-weight: 400; }
 .vol input { margin: 0; }
 .vol ~ h3 { margin-top: 16px; }
+
+/* Minecraft: Einstellungen mit Reitern */
+.einst { width: min(100%, 720px); }
+.einst [role='tabpanel'] { min-height: 330px; }
+@media (max-width: 1060px) {
+  [data-mode='menu'] .einst { margin-top: 44px; } /* Platz für die Knöpfe oben rechts, und der Kasten springt beim Wechseln nicht */
+}
+.einst .tog { font-size: 24px; }
+.einst .tog small { display: block; margin-top: 3px; font-size: 19px; opacity: 0.85; }
+.einst .tog b { font-weight: 400; min-width: 52px; text-align: center; }
+[data-w='mc'] .einst .tog b { background: #5a2418; }
+[data-w='mc'] .einst .tog[aria-pressed='true'] b { background: #2f7a24; }
+.tasten { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 22px; margin: 16px 0 0; }
+.tasten div { display: flex; gap: 12px; align-items: baseline; }
+.tasten dt { flex: none; }
+.tasten dd { margin: 0; }
+.skinw { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 16px; }
+.skinw .seg { margin-top: 0; }
+.skinw .btn { width: 100%; margin-top: 12px; }
+:is(.profile, .skinw) canvas {
+  width: 150px;
+  height: 230px;
+  background: linear-gradient(#f39a45, #ffe0a0 78%, #8a5a36 78%);
+  border: 4px solid #1a0f08;
+}
+@media (max-width: 520px) {
+  .skinw { grid-template-columns: 1fr; justify-items: center; }
+}
 
 /* Quiz */
 #qs { display: grid; gap: 26px 44px; margin: 26px 0 32px; }
@@ -1708,7 +1729,7 @@ footer.band { padding-block: 26px; font-size: 0.88em; color: var(--dim); }
 [data-w='mc'] .rang .p2 b { color: #55606b; }
 [data-w='mc'] .rang .p3 b { color: #8b4513; }
 [data-w='mc'] #eListe i { background: linear-gradient(90deg, #0f8f83 var(--p), #2a1a0f22 var(--p)); }
-[data-w='mc'] .konto .tog {
+[data-w='mc'] :is(.konto, .einst) .tog {
   background: #75695c;
   font-weight: 400;
   text-shadow: 2px 2px 0 #1a0f08;

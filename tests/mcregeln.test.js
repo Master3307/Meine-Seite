@@ -1,0 +1,147 @@
+'use strict';
+/* Minecraft: behobene Fehler und die Einstellungen. Hier steht, was gelten soll, ohne Prüfwerte: Boden bei jeder
+   Bildrate, ruhige Monster, Rennen über Stufen, Höhengrenze, die Schalter und das Weiterreichen der Skins. */
+const test = require('node:test');
+const assert = require('node:assert');
+const { seite, server, verbinde } = require('./werkzeug.js');
+const { knopf } = require('./mensch.js');
+
+/* Eine Welt mit ebenem Steinboden auf Höhe 40 und freiem Himmel, die Figur steht bei x = 0.5 darauf */
+function ebene({ m = 'überleben', mcs } = {}) {
+  const r = seite({ welt: 'mc', saat: 5, stand: { mcs } });
+  knopf(r, 'neu');
+  const $ = k => r.js('document').getElementById(k);
+  $('wN').value = 'Probe';
+  $('wS').value = '42';
+  knopf(r, 'anlegen', { m });
+  const M = r.js('MCW'), g = M.g;
+  for (let x = -30; x <= 60; x++) for (let y = 20; y <= 44; y++) M.set(x, y, y >= 40 ? 3 : 0);
+  Object.assign(g.p, { x: 0.5, y: 40, vx: 0, vy: 0 });
+  g.crit = [];
+  M.critters = () => {};
+  const lauf = (s, hz = 60, je = () => {}) => {
+    for (let i = 0; i < s * hz; i++) {
+      r.spiel.update(1 / hz);
+      je(g.p);
+    }
+  };
+  lauf(0.5);
+  return { r, M, g, p: g.p, keys: r.ST.keys, lauf };
+}
+
+test('Minecraft: Wer steht, steht bei jeder Bildrate', () => {
+  for (const hz of [30, 60, 144, 165, 240]) {
+    const { p, lauf } = ebene();
+    let luft = 0;
+    lauf(1, hz, q => (luft += !q.gr));
+    assert.equal(luft, 0, `${hz} Bilder je Sekunde`);
+    assert.equal(p.y, 40);
+  }
+});
+
+test('Minecraft: Ein Monster am Spieler dreht sich nicht ständig um', () => {
+  const r = seite({ welt: 'mc', saat: 5 }), M = r.js('MCW');
+  M.g = M.neueWelt('überleben', 42);
+  M.g.day = 0.75;
+  const y = M.oben(0), p = { x: 0.5, y: y - 0.01, vx: 0, vy: 0, f: 1, hp: 10, inv: 0 }, e = M.neuTier('zombie', 3.5, y - 1);
+  let drehungen = 0, f = e.f;
+  for (let i = 0; i < 600; i++) {
+    M.g.crit = [e];
+    M.critters(1 / 60, [p]);
+    if (i > 300 && e.f !== f) drehungen++;
+    f = e.f;
+  }
+  assert.ok(drehungen <= 5, `${drehungen} Drehungen in fünf Sekunden`);
+});
+
+/* Eine Stufe nach oben bei x = 12 */
+const stufe = M => {
+  for (let x = 12; x <= 60; x++) M.set(x, 39, 3);
+};
+test('Minecraft: Automatisch springen lässt sich abschalten, eine Stufe bremst das Rennen nicht', () => {
+  const an = ebene();
+  stufe(an.M);
+  an.keys.add('KeyD');
+  let vorher = 0, abbruch = 0;
+  an.lauf(4, 60, p => {
+    if (vorher > 1 && p.lauf < vorher - 0.1) abbruch++;
+    vorher = p.lauf;
+  });
+  assert.ok(an.p.x > 14 && an.p.y <= 39, 'die Stufe geht von allein');
+  assert.equal(abbruch, 0, 'das Rennen läuft weiter');
+  const aus = ebene({ mcs: { sprung: 0 } });
+  stufe(aus.M);
+  aus.keys.add('KeyD');
+  aus.lauf(4);
+  assert.ok(aus.p.x < 12 && aus.p.y === 40, 'ohne den Schalter bleibt man davor stehen');
+});
+
+test('Minecraft: Automatisch rennen lässt sich abschalten, Umschalt rennt trotzdem', () => {
+  const weit = (mcs, taste) => {
+    const { p, keys, lauf } = ebene({ mcs });
+    keys.add('KeyD');
+    if (taste) keys.add(taste);
+    lauf(4);
+    return p.x;
+  };
+  const geht = weit({ renn: 0 });
+  assert.ok(weit() > geht + 2, 'mit dem Schalter kommt man weiter');
+  assert.ok(weit({ renn: 0 }, 'ShiftLeft') > geht + 2, 'mit Umschalt auch');
+});
+
+test('Minecraft: Mausrad umkehren und Teilchen', () => {
+  for (const [rad, platz] of [[0, 1], [1, 8]]) {
+    const { r, g } = ebene({ mcs: { rad } });
+    g.sel = 0;
+    r.spiel.wheel(1);
+    assert.equal(g.sel, platz);
+  }
+  const { g, lauf } = ebene({ mcs: { teile: 0 } });
+  g.fx.push({ x: 0, y: 30, vx: 0, vy: 0, t: 9, l: 9, c: '#fff' });
+  lauf(0.1);
+  assert.equal(g.fx.length, 0);
+});
+
+test('Minecraft: Wer in Kreativ hoch hinausfliegt, bleibt über der Grenze des Servers', () => {
+  const { p, keys, lauf } = ebene({ m: 'kreativ' });
+  p.fly = true;
+  p.y = -30;
+  keys.add('Space');
+  let hoch = 0;
+  lauf(4, 60, q => (hoch = Math.min(hoch, q.y)));
+  assert.ok(hoch >= -38 && hoch < -30, `höchster Punkt ${hoch}`);
+});
+
+test('Minecraft online: Skins gehen an alle in der Welt, auch an Spätere, Unfug nicht', () => {
+  const s = server({ saat: 7 }),
+    seiten = ['Anna', 'Ben'].map((name, i) =>
+      seite({ welt: 'mc', saat: 70 + i, stand: { name, mcs: { skin: ['winter', 'justus'][i] } } })
+    ),
+    leitung = verbinde(s, seiten),
+    rein = s.dienst.rein,
+    nr = {};
+  s.dienst.rein = (id, wer) => {
+    nr[wer] = id;
+    rein(id, wer);
+  };
+  /* Erst Anna, dann Ben: Er kommt dazu, wenn ihr Skin schon da ist */
+  for (const q of seiten) {
+    knopf(q, 'online');
+    q.js('document').getElementById('nzN').value = q.S.name;
+    knopf(q, 'nz-los', { w: 'k' });
+    for (let i = 0; i < 20; i++) leitung.weiter(30);
+  }
+  const [anna, ben] = leitung.letzte;
+  assert.deepEqual([anna.skin[3], ben.skin[3]], ['justus', 'winter']);
+  for (const q of seiten) assert.deepEqual(q.TEST.fehler, []);
+
+  /* Was kein Skin ist, reicht der Server nicht weiter, den nächsten richtigen schon */
+  const sende = text => {
+    delete anna.skin;
+    s.dienst.text(nr.test1, JSON.stringify(['skin', 0, 1, 0, text]));
+    leitung.weiter(30);
+    return anna.skin && anna.skin[3];
+  };
+  assert.equal(sende('<img src=x>'), undefined);
+  assert.equal(sende('winter'), 'winter');
+});

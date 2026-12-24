@@ -46,7 +46,7 @@ Regeln für den Umbau:
 ## Grundsätze
 
 - Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Pakete, auch nicht für die Tests. Auch 3D ist selbst geschrieben (WebGL2): C++/WebAssembly und three.js wurden geprüft und verworfen.
-- Keine Bild- und Klangdateien: Grafik, Klänge und Musik entstehen im Browser aus Code.
+- Keine Bild- und Klangdateien: Grafik, Klänge und Musik entstehen im Browser aus Code. Einzige Ausnahme sind die zwei Skins von Justus, sie stehen als Text in `SKINS` in `mcbild.js`.
 - Jede Welt hat ihr eigenes Aussehen, gesteuert über `data-w` (`bf`, `fn`, `mc`) am `<html>`.
 - Schriften: nur freie, nie die Originale aus den Spielen. Sie kommen von Google Fonts und jsDelivr, das hat Justus so entschieden. Minecraft behält Jersey, Monocraft war fehlerhaft und wurde zurückgenommen.
 - Texte, Kommentare, Dokumentation und Commits sind auf Deutsch, mit echten Umlauten. Namen im Code sind oft deutsch und kurz.
@@ -60,7 +60,7 @@ Regeln für den Umbau:
 - **Klang:** geschichtete, moderne Klänge statt 8-Bit-Piepsen, passend zum Spiel. Keine Dauergeräusche, die knistern oder rauschen.
 - **Battlefront:** Wellen im Koop sind schwerer als allein, Bosse sollen fordern. Der Tages-Einsatz ist für alle gleich, also nur der eigene Zufall mit fester Saat, `Math.random` höchstens für Optik. Ein verpasster Tag beendet die Serie, Frist ist 0 Uhr deutscher Zeit.
 - **Letzte Insel:** 2D bleibt, wie es ist, 3D kommt dazu. Beide haben eigene Online-Räume, aber dieselbe Bestenliste und dieselben Erfolge. Die Bewegungswerte stehen nur in `GANG` in `fn.js`, 2D, 3D und Server lesen sie dort. Wer zu dritt Squad spielt, trifft trotzdem auf volle Squads. Bäume sparsam setzen, sie stören im Kampf. Jedes neue Ding auf der Insel braucht auch ein 3D-Modell. In 3D sind Licht und die FPS-Anzeige Justus besonders wichtig.
-- **Minecraft:** Es orientiert sich am Original. Umgebungsgeräusche laufen nur in der passenden Landschaft, Brandung nur am offenen Meer. Jedes Tier und Monster hat eine eigene Stimme, jeder Klang gehört zu genau einem Lautstärkeregler. Kein Starthaus und kein „Zuhause“ mehr, stattdessen X und Y. Fortschritte zählen je Welt.
+- **Minecraft:** Es orientiert sich am Original. Umgebungsgeräusche laufen nur in der passenden Landschaft, Brandung nur am offenen Meer. Jedes Tier und Monster hat eine eigene Stimme, jeder Klang gehört zu genau einem Lautstärkeregler. Kein Starthaus und kein „Zuhause“ mehr, stattdessen X und Y. Fortschritte zählen je Welt. Auf Deutsch heißt das Spiel „Meine Kraft“, auf Englisch „Minecraft“, der Titel des Tabs bleibt. Einstellungen stehen in Reitern (`EINST` in `mc.js`), Vorgaben in `VOR`, abgefragt mit `wahl()`.
 - **Online:** Pause oder ein Tab-Wechsel hält das Spiel nicht an, der Server läuft weiter.
 - **Server aus:** Er läuft nur, wenn Justus' Mac an ist. Allein spielen muss immer gehen, die Seite sagt verständlich, was gerade fehlt.
 - **Konten:** Name und Passwort reichen. Keine E-Mail, keine IP-Adresse speichern oder protokollieren. Gelöscht heißt überall gelöscht, auch in den Sicherungen.
@@ -120,12 +120,12 @@ Die Tests spielen mit festem Zufall und vergleichen Spielstand, Bild, Anzeige un
 - **Hintergrund-Tab:** Ist das Fenster verdeckt, rechnet der Browser kaum Bilder. Das sieht im Test wie ein Spielfehler aus.
 - **Nur ein Rechner gleich:** Zufall und Landschaft müssen in Node, Chrome, Safari und im Server (JavaScriptCore) dasselbe ergeben. Ein grüner Test in Node beweist das nicht allein.
 - **Test statt Spiel kaputt:** Viele rote Prüfungen lagen am Prüfaufbau (alter Testserver, Zufall ohne Saat, nachgebauter Browser). Erst nachweisen, dann das Spiel ändern. Umgekehrt muss eine neue Prüfung an einem eingebauten Fehler zeigen, dass sie anschlägt.
+- **Hohe Bildraten:** Bei 144 bis 240 Bildern je Sekunde sind die Schritte so klein, dass Vergleiche mit festen Grenzen kippen (Figur flackert zwischen Boden und Luft). Neue Bewegung bei 30, 60 und 240 prüfen, siehe `tests/mcregeln.test.js`.
+- **Klang am Regler vorbei:** Auch der Nachhall muss hinter dem Lautstärkeregler abzweigen. `tests/klang.test.js` verfolgt dafür jeden Klang bis zum Ausgang.
 - **CSS-Klassen** gelten für die ganze Seite. Gleiche Namen in zwei Bereichen haben schon das Layout zerschossen.
 
 ## Bekannte Fehler, noch nicht behoben
 
-- Minecraft online, Kreativ: Wer sehr hoch über den oberen Rand fliegt, wird vom Server getrennt.
-- Minecraft auf Englisch: Ein einzelner Schleimwürfel heißt „Slime cubes“.
 - Letzte Insel 3D: Wer sich an einer Kante neben Haus oder Wand hochzieht, rutscht in die Wand, wird herausgeschoben und online vom Server zurückgesetzt. Das liegt an den Regeln, nicht an der Prüfung.
 - Letzte Insel 3D: Nahe an Bäumen oder Wänden verdeckt die Kamera die Figur. Dafür ist ein eigener Auftrag geplant.
 

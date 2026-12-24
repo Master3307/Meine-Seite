@@ -203,7 +203,7 @@ function inputs() {
     e => {
       if (ST.mode === 'play' && ST.g.wheel) {
         e.preventDefault();
-        ST.g.wheel(Math.sign(e.deltaY));
+        ST.g.wheel(Math.sign(e.deltaY || e.deltaX)); // mit Umschalt meldet der Browser das Rad quer
       }
     },
     { passive: false }

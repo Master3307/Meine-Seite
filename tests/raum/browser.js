@@ -385,14 +385,17 @@ var window = globalThis, self = window, devicePixelRatio = 1, scrollY = 0;
      Jeder Baustein schreibt mit, was mit ihm geschieht: Einstellungen, Verläufe, Verbindungen, Anfang und Ende */
   TEST.ton = () => {
     TEST.tonNr = 0; // damit man sieht, was woran hängt
+    TEST.wege = []; // jede Verbindung als [von, nach]
     const baustein = (art, da = {}) =>
       new Proxy(da, {
-        get(o, k) {
+        get(o, k, selbst) {
           if (k in o || typeof k === 'symbol') return o[k];
           if (k === 'kennung') return art;
           if (/^(connect|disconnect|start|stop|set|linear|exponential|cancel|resume|suspend)/.test(k))
             return (...a) => {
               TEST.merke('klang', art + '.' + k + '(' + a.map(kurz).join() + ')');
+              if (k === 'connect') TEST.wege.push([selbst, a[0]]);
+              if (k === 'setTargetAtTime') o.value = a[0];
               return a[0];
             };
           return (o[k] = baustein(art + '.' + k));

@@ -159,3 +159,37 @@ test('Minecraft: jeder Klang am Mischpult, dazu die Lautstärkeregler', () => {
   assert.deepEqual(r.TEST.fehler, []);
   vergleiche('klang-pult-mc', zeilen);
 });
+
+/* Von jeder Quelle bis zum Ausgang: So laut kommt sie an, wenn man alle Regler auf dem Weg malnimmt */
+function lautester(wege) {
+  const nach = new Map();
+  for (const [a, b] of wege) nach.set(a, [...(nach.get(a) || []), b]);
+  const pegel = q =>
+    q.kennung === 'Ausgang'
+      ? 1
+      : (nach.get(q) || []).reduce((s, z) => s + pegel(z), 0) * (/^Gain/.test(q.kennung) ? Math.abs(q.gain.value) : 1);
+  return Math.max(0, ...[...nach.keys()].filter(q => /^BufferSource/.test(q.kennung)).map(pegel));
+}
+test('Minecraft: Steht ein Regler auf 0, bleibt es still, auch im Nachhall', () => {
+  const laut = vol => {
+    const { r } = mitTon('mc'), K = r.js('MCK'), M = r.js('MCW');
+    r.js('S').vol = vol;
+    M.g = M.neueWelt('überleben', 5);
+    K.hoert({ x: 0, y: 50 });
+    for (const n of ['vogel1', 'truhe', 'essen', 'ziel', 'drache_ruf']) K.ton(n, 3, 49);
+    for (const k of ['schaf', 'zombie']) K.tier(k, 'au', -4, 50);
+    K.block(3, 'brich', 2, 50);
+    // der erste Schritt überspringt die Pause vor der Musik, im Kampf spielt sie dicht genug für den Test
+    for (let i = 0; i < 240; i++) {
+      K.takt(i ? 1 / 30 : 30, { b: 0, tief: 0, meer: 0.6, nacht: 0, bach: 0, lava: 0, kampf: 1 });
+      r.weiter(33);
+    }
+    assert.deepEqual(r.TEST.fehler, []);
+    return lautester(r.TEST.wege);
+  };
+  const alle = ['musik', 'natur', 'block', 'tier', 'monster', 'spieler', 'menue'];
+  assert.ok(laut({}) > 0.1, 'mit vollen Reglern ist etwas zu hören');
+  assert.equal(laut({ alles: 0 }), 0, 'Gesamt auf 0');
+  assert.equal(laut(Object.fromEntries(alle.map(k => [k, 0]))), 0, 'jeder Bereich auf 0');
+  assert.ok(laut({ ...Object.fromEntries(alle.map(k => [k, 0])), musik: 100 }) > 0, 'die Musik spielt im Test mit');
+});

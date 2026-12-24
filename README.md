@@ -10,7 +10,7 @@ Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Abhä
 |---|---|---|
 | Battlefront 2 | **Stellung halten** | Geschützstellung gegen Drohnenwellen: sechs Karten, die sich während der Runde verändern, sechs Fähigkeiten, 18 Arten von Gegnern, vier Bosse, elf Naturkatastrophen, Hitze, EMP, Railgun, Kombo- und Risiko-Verbesserungen. Dazu ein täglicher Einsatz mit Serie und Koop für bis zu drei mit härteren Wellen |
 | Fortnite | **Letzte Insel** | Battle Royale auf einer großen Insel mit Bergen, Flüssen und Seen, allein oder im Team (Duo, Trio, Squad). Wahlweise von oben (2D) oder in 3D mit eigener Licht-Engine, Schatten, Tageszeiten und FPS-Anzeige. Sprinten mit Ausdauer, ducken, rutschen, springen (3D) und an Kanten hochziehen |
-| Minecraft | **Tiefbau** | Endlose Blockwelt von der Seite: 41 Landschaften, Höhlen, Unterwelt und Ende mit Enderdrache, über 600 Blöcke, rund 600 Rezepte, 62 Tiere und Monster. Fließendes Wasser, Redstone, Verzauberungen, Bauwerke mit Monsterspawnern. Überleben oder Kreativ, beliebig viele eigene Welten mit je 66 eigenen Fortschritten, die sich speichern und als Datei mitnehmen lassen |
+| Minecraft | **Meine Kraft** (auf Englisch „Minecraft“) | Endlose Blockwelt von der Seite: 41 Landschaften, Höhlen, Unterwelt und Ende mit Enderdrache, über 600 Blöcke, rund 600 Rezepte, 62 Tiere und Monster. Fließendes Wasser, Redstone, Verzauberungen, Bauwerke mit Monsterspawnern. Überleben oder Kreativ, beliebig viele eigene Welten mit je 66 eigenen Fortschritten, die sich speichern und als Datei mitnehmen lassen |
 
 Dazu kommen:
 
@@ -23,6 +23,8 @@ Dazu kommen:
 - **Freunde**: Mit Konto kannst du Anfragen verschicken, sehen, wer online ist, dich mit Freunden vergleichen und direkt in ihren Battlefront-Trupp springen. Wer nicht gesehen werden will, schaltet das aus oder sperrt andere
 - **Eigene Klänge und Musik** in Battlefront und Minecraft: alles im Browser berechnet. In Battlefront ein Stück je Karte, das mit der Lage lauter und dichter wird, in Minecraft eine eigene Stimme für jedes Tier und Monster. Die Musik lässt sich einzeln ausschalten
 - **Steuerung in „Letzte Insel“**: `WASD` laufen, `Umschalt` sprinten, `C` ducken (im Sprint rutschen), linke Maustaste feuern, rechte genau zielen, `Leertaste` springen (3D), `Q` Wand, `E` nehmen und aufhelfen, `R` nachladen, `1`–`3` Waffe, `M` Karte. Auf dem Handy gibt es dafür Knöpfe
+- **Einstellungen in Minecraft**, in Reitern: automatisch springen und rennen, FOV, Helligkeit, weiche Kamera, Teilchen, Anzeigen, Mausrad und acht Lautstärkeregler
+- **Skins in Minecraft**: Du spielst mit dem Skin von Justus, im Winter in der Winterfassung, oder lädst deinen eigenen hoch (PNG mit 64 × 64 oder 64 × 32 Pixeln, breite oder schmale Arme). Online sehen ihn auch die anderen in der Welt
 - **Erfolge**: 53 in Battlefront, 16 in Fortnite, 56 in Minecraft, von leicht bis schwer. Ohne Konto zählen sie im Browser
 
 Fortschritt, Rekorde und Einstellungen (z. B. Ton an/aus) speichert die Seite im `localStorage` des Browsers.
@@ -40,6 +42,14 @@ python3 -m http.server 8000
 ```
 
 Dann <http://localhost:8000> im Browser öffnen.
+
+### Mit Online-Modus
+
+```bash
+node tests/testserver.js
+```
+
+Startet Seite und Spielserver zusammen auf diesem Rechner, auch ohne Mac. Es braucht nur Node. Das Programm nennt die Adresse, die man im Browser öffnet. Mit dem echten Server auf Justus' Mac hat es nichts zu tun: Welten und Testkonten liegen im Ordner `.testserver/`, den Git nicht mitnimmt. Wer ihn löscht, fängt von vorne an. Ein anderer Port geht mit `--port 9000`, ein anderer Ordner mit `--daten`.
 
 ## Tests
 
@@ -75,12 +85,13 @@ fn3d.js                     Fortnite 3D: Kamera, Steuerung, Anzeige und FPS-Anze
 mcwelt.js                   Minecraft: Regeln, Blöcke, Rezepte, Tiere und die Landschaft aus der Saat, auch auf dem Server
 mcbild.js                   Minecraft: malt Blöcke, Dinge, Werkzeug, Tiere und Figuren
 mcklang.js                  Minecraft: Stimmen, Schritte, Umgebungsgeräusche und Musik, alles aus Code
-mc.js                       Minecraft-Welt: „Tiefbau“
+mc.js                       Minecraft-Welt: „Meine Kraft“, mit Einstellungen und Skins
 app.js                      Weltwechsel, Menüs, Statistik, Essensrechner, Quiz
 altbrowser.js               Hinweis, wenn der Browser zu alt für die Seite ist
 stats.json                  Aktuelle Fortnite-Werte
 server/                     Spielserver für den Online-Modus, läuft nicht auf GitHub
 tests/                      Prüfungen für Seite und Server, starten mit: node --test
+tests/testserver.js         Seite und Spielserver zusammen auf dem eigenen Rechner
 .github/scripts/update_stats.py   Holt neue Werte von fortnite-api.com
 .github/workflows/stats.yml       Startet das Skript täglich
 .github/workflows/tests.yml       Startet die Tests bei jedem Push

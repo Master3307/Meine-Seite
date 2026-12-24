@@ -25,7 +25,7 @@
     document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === w));
     $('cv').setAttribute(
       'aria-label',
-      { bf: 'Spielfeld „Stellung halten“', fn: 'Spielfeld „Letzte Insel“', mc: 'Spielfeld „Tiefbau“' }[w]
+      { bf: 'Spielfeld „Stellung halten“', fn: 'Spielfeld „Letzte Insel“', mc: 'Spielfeld „Meine Kraft“' }[w]
     );
     if (GAMES[w].report) GAMES[w].report();
     if (window.Konto) Konto.zeige(true);

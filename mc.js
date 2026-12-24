@@ -1,5 +1,5 @@
 'use strict';
-/* Minecraft-Welt: „Tiefbau“. Seitenansicht zum Graben, Bauen und Werken in einer endlosen Landschaft. Die Welten liegen
+/* Minecraft-Welt: „Meine Kraft“. Seitenansicht zum Graben, Bauen und Werken in einer endlosen Landschaft. Die Welten liegen
    im Browser des Besuchers.
    Regeln stehen in mcwelt.js (gelten auch auf dem Spielserver), Bilder in mcbild.js, Klänge in mcklang.js. */
 GAMES.mc = (() => {
@@ -51,6 +51,7 @@ GAMES.mc = (() => {
     OKEY = 'was-justus-zockt-online',
     HERZEN = 10,
     LUFT = 15,
+    HOCH = -38,
     ARTEN = Object.keys(MOB);
   let w = 800, h = 500, T = 48, g = null, t = 0, skin = null, ptr = null, act_ = null, lc = null, keyb = {}, zs = null;
   const nimm = n => {
@@ -850,6 +851,7 @@ GAMES.mc = (() => {
   const have = z => (frei() ? 999 : z > 0 ? g.inv[z] || 0 : GR[z].ids.reduce((a, n) => a + (g.inv[n] || 0), 0));
   /* In die Leiste kommt von selbst, was man setzen, essen oder pflanzen kann */
   const leiste = n => {
+    if (!wahl('leiste')) return;
     const q = B[n];
     if (g.hot.includes(n) || !(setzbar(n) || q.iss || q.pflanzt || q.duengt || q.nutzt || q.setzt)) return;
     const i = g.hot.indexOf(0);
@@ -1456,6 +1458,7 @@ GAMES.mc = (() => {
   const left = () => ST.keys.has('KeyA') || ST.keys.has('ArrowLeft') || keyb.l,
     right = () => ST.keys.has('KeyD') || ST.keys.has('ArrowRight') || keyb.r,
     up = () => ST.keys.has('KeyW') || ST.keys.has('ArrowUp') || ST.keys.has('Space') || keyb.u,
+    renn = () => ST.keys.has('ShiftLeft') || ST.keys.has('ShiftRight'),
     down_ = () => ST.keys.has('KeyS') || ST.keys.has('ArrowDown') || keyb.d;
   function laufe(dt) {
     const p = g.p,
@@ -1490,16 +1493,19 @@ GAMES.mc = (() => {
     p.kb = (p.kb || 0) - dt;
     p.inv -= dt;
     p.arm = Math.max(0, (p.arm || 0) - dt);
-    p.lauf = X && X === p.lx && !p.wall ? (p.lauf || 0) + dt : 0;
+    // eine Stufe hinauf bremst nicht, erst wer länger vor einer Wand steht
+    p.steht = p.wall && X ? (p.steht || 0) + dt : 0;
+    p.lauf = X && X === p.lx && p.steht < 0.25 ? (p.lauf || 0) + dt : 0;
     p.lx = X;
     const v =
-      (fly ? 9 : 4.7 + clamp(p.lauf - 0.8, 0, 1.6) * 1.3) *
+      (fly ? 9 : 4.7 + (renn() ? 1.6 : wahl('renn') ? clamp(p.lauf - 0.8, 0, 1.6) : 0) * 1.3) *
       (netz ? 0.25 : nass && !fly ? (nass === ID.lava ? 0.38 : Math.min(1, 0.62 + 0.13 * (rs.wasserlauf || 0))) : 1);
     if (p.kb <= 0) p.vx = lerp(p.vx, X * v + zug * (nass === ID.lava ? 0.7 : 1.7), Math.min(1, dt * (nass ? 7 : 14)));
     if (X) {
       p.f = X;
-      p.walk += dt * (8 + v * 0.7);
-    } else p.walk = lerp(p.walk, Math.round(p.walk / Math.PI) * Math.PI, Math.min(1, dt * 12));
+    }
+    if (X && p.steht < 0.25) p.walk += dt * (8 + v * 0.7);
+    else p.walk = lerp(p.walk, Math.round(p.walk / Math.PI) * Math.PI, Math.min(1, dt * 12));
     if (fly) p.vy = lerp(p.vy, ((down_() ? 1 : 0) - (up() ? 1 : 0)) * 8, Math.min(1, dt * 12));
     else if (p.hebt > 0) {
       p.hebt -= dt;
@@ -1527,6 +1533,11 @@ GAMES.mc = (() => {
     const weit = Math.abs(p.x - x0);
     if (zs && !fly && weit < 2) zs.weg += weit;
     if (fly && p.y > WY + 6) p.y = WY + 6;
+    // höher geht es nicht: Der Server trennt ab -40, und beim Laden zählt so ein Platz nicht mehr
+    if (p.y < HOCH) {
+      p.y = HOCH;
+      p.vy = Math.max(0, p.vy);
+    }
     if ((p.gr || leiter) && (p.tr = (p.tr || 0) + (leiter ? Math.abs(p.vy) * dt : weit)) > 1.7) {
       p.tr = 0;
       MCK.block(leiter ? mitte : at(px, Math.floor(p.y + 0.1)) || at(px, Math.floor(p.y - 0.1)), 'tritt', p.x, p.y);
@@ -1535,7 +1546,7 @@ GAMES.mc = (() => {
       laut('schwimm');
     }
     /* Stufen von einem Block nimmt man von allein */
-    if (p.wall && X && p.gr && !fly) {
+    if (p.wall && X && p.gr && !fly && wahl('sprung')) {
       const a = Math.floor(p.x + X * 0.8), y = Math.floor(p.y - 0.5);
       if (fest(a, y) && !fest(a, y - 1) && !fest(a, y - 2) && !fest(px, y - 2)) p.vy = -8.6;
     }
@@ -1656,6 +1667,7 @@ GAMES.mc = (() => {
     }
     for (const b of g.tnt) if ((b.t -= dt) <= 0) knall(b.x + 0.5, b.y + 0.5, 3, true);
     g.tnt = g.tnt.filter(b => b.t > 0);
+    if (!wahl('teile')) g.fx = [];
     for (const f of g.fx) {
       f.l -= dt;
       f.vy += 18 * dt;
@@ -1669,7 +1681,7 @@ GAMES.mc = (() => {
     }
     g.tx = g.tx.filter(x => x.l > 0);
     MCK.takt(dt, g.lage);
-    cam(Math.min(1, dt * 8));
+    cam(wahl('kamera') ? Math.min(1, dt * 8) : 1);
     if ((g.lt = (g.lt || 0) - dt) <= 0) {
       g.lt = 0.4;
       umschau();
@@ -1761,6 +1773,8 @@ GAMES.mc = (() => {
     put('mcGoal', g.goal < GOAL.length ? GOAL[g.goal][0] : 'Geschafft! Bau, was du willst.');
   }
   const cam = k => {
+    const p = g.p;
+    if (k < 1 && !p.gr && !frei() && Math.abs(p.y - 1.2 - g.cy) < 2.5) k *= 0.4; // kleine Sprünge wackeln nicht mit
     const Y = Math.min(WY - h / 2 / T, g.p.y - 1.2 - (h < 480 ? 0.6 : 0));
     g.cx = g.cx === undefined ? g.p.x : lerp(g.cx, g.p.x, k);
     g.cy = g.cy === undefined ? Y : lerp(g.cy, Y, k);
@@ -2135,22 +2149,75 @@ GAMES.mc = (() => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(u), 4000);
   }
-  /* Einstellungen, aus dem Hauptmenü und aus der Pause: FOV und die Lautstärke der Bereiche */
+  /* Einstellungen, aus dem Hauptmenü und aus der Pause. Was man umschaltet, liegt in S.mcs, FOV in S.fov und die
+     Lautstärken in S.vol. VOR: was gilt, solange man nichts gewählt hat */
+  const VOR = { sprung: 1, renn: 1, leiste: 1, rad: 0, hell: 0, kamera: 1, teile: 1, ziel: 1, ort: 1 },
+    wahl = k => (S.mcs && S.mcs[k] !== undefined ? S.mcs[k] : VOR[k]),
+    waehle = (k, v) => {
+      S.mcs = { ...S.mcs, [k]: v };
+      save();
+    };
   const REGLER = [
     ['alles', 'Gesamt'], ['musik', 'Musik'], ['natur', 'Umgebung'], ['block', 'Blöcke'], ['tier', 'Tiere'],
     ['monster', 'Monster'], ['spieler', 'Spieler'], ['menue', 'Menü und Ziele'],
-  ];
-  function einstellungen() {
-    const fm = fovMax();
+  ],
+    EREITER = [['spiel', 'Spiel'], ['bild', 'Bild'], ['klang', 'Klang'], ['tasten', 'Steuerung'], ['skin', 'Skin']];
+  const togText = an => (an ? 'An' : 'Aus'),
+    schalter = (e, an) => {
+      e.setAttribute('aria-pressed', !!an);
+      e.lastElementChild.textContent = togText(an);
+    },
+    tog = (k, n, was, an = wahl(k)) =>
+      `<button class="tog" ${k === 'arme' ? 'id="mcArme" ' : ''}data-act="ew" data-i="${k}" aria-pressed="${!!an}"><span><span>${n}</span><small>${was}</small></span><b>${togText(an)}</b></button>`,
+    schieber = (id, n, wert, zeigt, max, schritt = 5, min = 0) =>
+      `<div><label for="${id}"><span>${n}</span><b>${zeigt}</b></label><input type="range" id="${id}" min="${min}" max="${max}" step="${schritt}" value="${wert}"></div>`;
+  const EINST = {
+    spiel: () =>
+      tog('sprung', 'Automatisch springen', 'Stufen von einem Block nimmst du ohne Sprungtaste.') +
+      tog('renn', 'Automatisch rennen', 'Wer eine Weile geradeaus läuft, wird schneller.') +
+      tog('leiste', 'Neues in die Leiste legen', 'Was du aufhebst, kommt auf den nächsten freien Platz.'),
+    bild: () =>
+      `<div class="vol">${schieber('mcFov', 'FOV', fov(), fov() + ' Blöcke', fovMax(), 1, FOVMIN)}${schieber('mcHell', 'Helligkeit', wahl('hell'), `+${wahl('hell')} %`, 100)}</div><p class="nzh">Je kleiner das FOV, desto näher bist du an deiner Figur.</p>` +
+      tog('kamera', 'Weiche Kamera', 'Die Kamera gleitet hinterher. Aus: Sie bleibt fest an deiner Figur.') +
+      tog('teile', 'Teilchen', 'Splitter beim Abbauen, Funken und Spritzer.') +
+      tog('ziel', 'Ziel anzeigen', 'Links oben steht, was als Nächstes kommt.') +
+      tog('ort', 'Koordinaten anzeigen', 'Rechts oben stehen Landschaft, X, Y und Tiefe.'),
+    klang: () =>
+      `<div class="vol">${REGLER.map(([k, n]) => schieber('v-' + k, n, MCK.regel(k), MCK.regel(k) + ' %', 100)).join('')}</div>`,
+    tasten: () =>
+      tog('rad', 'Mausrad umkehren', 'Dreht die Richtung, in der du durch die Leiste blätterst.') +
+      `<dl class="tasten">${[
+        ['A D', 'laufen'], ['W', 'springen, klettern, auftauchen'], ['S', 'durch Laub fallen, abtauchen'],
+        ['Umschalt', 'rennen'], ['Linke Maustaste', 'abbauen und kämpfen'],
+        ['Rechte Maustaste', 'setzen, essen und benutzen'], ['Q', 'Block vor dir setzen'],
+        ['F', 'Block vor dir abbauen'], ['R', 'benutzen, was vor dir steht'], ['1 bis 9', 'Platz in der Leiste'],
+        ['E', 'Inventar'], ['P', 'Pause'],
+      ]
+        .map(([k, n]) => `<div><dt><kbd>${k}</kbd></dt><dd>${n}</dd></div>`)
+        .join('')}</dl>`,
+    skin: () =>
+      `<div class="skinw"><canvas id="mcSkin" role="img" aria-label="Deine Spielfigur"></canvas><div><div class="seg" role="group" aria-label="Skin">${[
+        ['justus', 'Justus'], ['winter', 'Justus im Winter'], ...(load(SKEY) ? [['eigen', 'Eigener']] : []),
+      ]
+        .map(([k, n]) => `<button data-act="eskin" data-i="${k}" aria-pressed="${k === skinWahl()}">${n}</button>`)
+        .join(
+          ''
+        )}</div><label class="btn file">Eigenen Skin laden<input type="file" id="mcSkinF" accept="image/png"></label>${tog('arme', 'Schmale Arme', 'Für Skins mit drei statt vier Pixel breiten Armen.', skin && skin.schmal)}<p id="mcSkinM" class="nzh" aria-live="polite">Online sehen auch die anderen in der Welt deinen Skin.</p></div></div>`,
+  };
+  function einstellungen(tab = ui.einst || 'spiel') {
+    ui.einst = tab;
     menu(
-      `<div class="box"><h2>Einstellungen</h2><div class="vol"><div><label for="mcFov"><span>FOV</span><b>${fov()} Blöcke</b></label><input type="range" id="mcFov" min="${FOVMIN}" max="${fm}" step="1" value="${fov()}"></div></div><p class="nzh">Je kleiner, desto näher bist du an deiner Figur.</p><h3>Lautstärke</h3><div class="vol">${REGLER.map(([k, n]) => `<div><label for="v-${k}"><span>${n}</span><b translate="no">${MCK.regel(k)} %</b></label><input type="range" id="v-${k}" min="0" max="100" step="5" value="${MCK.regel(k)}"></div>`).join('')}</div><div class="stack">${g.demo ? '<button class="btn" data-act="menu">Zurück</button>' : '<button class="btn" data-act="close">Zurück ins Spiel</button>'}</div></div>`
+      `<div class="box einst"><h2>Einstellungen</h2><div class="seg" role="tablist" aria-label="Einstellungen">${EREITER.map(([k, n]) => `<button role="tab" id="et-${k}" data-act="et" data-i="${k}" aria-controls="mcE" aria-selected="${k === tab}" aria-pressed="${k === tab}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join('')}</div><div id="mcE" role="tabpanel" aria-labelledby="et-${tab}">${EINST[tab]()}</div><div class="stack">${g.demo ? '<button class="btn" data-act="menu">Zurück</button>' : '<button class="btn" data-act="close">Zurück ins Spiel</button>'}</div></div>`
     );
-    const an = (e, f, z) => {
+    const an = (id, f, zeigt, zuletzt) => {
+      const e = $(id);
+      if (!e) return;
       e.oninput = () => {
         f(+e.value);
         save();
-        e.previousElementSibling.lastElementChild.textContent = e.value + z;
+        e.previousElementSibling.lastElementChild.textContent = zeigt(e.value);
       };
+      e.onchange = zuletzt || null;
       e.onkeydown = q => {
         if (q.key === 'Escape' && !g.demo) {
           q.preventDefault();
@@ -2158,27 +2225,55 @@ GAMES.mc = (() => {
         }
       };
     };
-    an(
-      $('mcFov'),
-      v => {
-        S.fov = v < fm ? v : undefined;
-        resize();
-      },
-      ' Blöcke'
-    );
-    for (const [k] of REGLER) {
-      const e = $('v-' + k);
+    if (tab === 'bild') {
+      const fm = fovMax();
       an(
-        e,
+        'mcFov',
         v => {
-          S.vol = { ...S.vol, [k]: v };
+          S.fov = v < fm ? v : undefined;
+          resize();
         },
-        ' %'
+        v => v + ' Blöcke'
       );
-      e.onchange = () => MCK.hoerprobe(k);
+      an(
+        'mcHell',
+        v => waehle('hell', v),
+        v => `+${v} %`
+      );
     }
-    $('menu').querySelector('.btn').focus({ preventScroll: true });
+    if (tab === 'klang')
+      for (const [k] of REGLER)
+        an(
+          'v-' + k,
+          v => {
+            S.vol = { ...S.vol, [k]: v };
+          },
+          v => v + ' %',
+          () => MCK.hoerprobe(k)
+        );
+    if (tab === 'skin') {
+      $('mcSkinF').onchange = e => {
+        const f = e.target.files[0];
+        if (f) readSkin(f);
+        e.target.value = '';
+      };
+      show();
+    }
+    /* Reiter wechselt man wie üblich mit den Pfeiltasten */
+    for (const [i, [k]] of EREITER.entries())
+      $('et-' + k).onkeydown = e => {
+        const n = EREITER.length,
+          z = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+        if (z === undefined) return;
+        e.preventDefault();
+        einstellungen(EREITER[z][0]);
+      };
+    $('et-' + tab).focus({ preventScroll: true });
   }
+  /* Ziel und Koordinaten lassen sich ausblenden */
+  const anzeige = () => {
+    for (const [id, k] of [['mcZiel', 'ziel'], ['mcOrt', 'ort']]) if ($(id)) $(id).hidden = !wahl(k);
+  };
   function nenne(id) {
     const q = welten().find(q => q.id === id);
     if (!q) return;
@@ -2198,13 +2293,15 @@ GAMES.mc = (() => {
   function resize() {
     w = ST.w;
     h = ST.h;
-    T = fov() < fovMax() ? Math.round(h / fov()) : block0();
+    // ganze Bildpunkte, sonst blitzen auf Bildschirmen mit 125 oder 150 % Größe Fugen zwischen den Blöcken auf
+    T = Math.round((fov() < fovMax() ? h / fov() : block0()) * ST.dpr) / ST.dpr;
     if (!resize.an) {
       resize.an = 1;
       MCB.start();
     }
-    if (!skin) setSkin(load('was-justus-zockt-skin'));
-    if (g) {
+    if (!skin) setSkin();
+    // die Kamerafahrt hinter dem Menü läuft einfach weiter
+    if (g && g.kx === undefined) {
       g.cx = undefined;
       cam(1);
     }
@@ -2225,8 +2322,13 @@ GAMES.mc = (() => {
       Y0 = Math.floor(g.cy - h / 2 / T),
       cols = Math.ceil(w / T) + 2,
       rows = Math.ceil(h / T) + 2,
-      sx = x => Math.round((x - g.cx) * T + w / 2),
-      sy = y => Math.round((y - g.cy) * T + h / 2),
+      /* Alles liegt auf demselben Raster aus Bildpunkten, die Kamera auch. Einzeln gerundet zitterten Figuren und Tiere
+         gegen die Blöcke. Die Kamera richtet sich nach der eigenen Figur, damit auch die ruhig bleibt */
+      px = v => Math.round(v * ST.dpr) / ST.dpr,
+      OX = px(p.x * T) - px((p.x - g.cx) * T + w / 2),
+      OY = px(p.y * T) - px((p.y - g.cy) * T + h / 2),
+      sx = x => px(x * T) - OX,
+      sy = y => px(y * T) - OY,
       L = g.li;
     if (g.relight || !L || X0 - 2 < L.x0 || Y0 - 2 < L.y0 || X0 + cols + 2 > L.x0 + L.w || Y0 + rows + 2 > L.y0 + L.h) {
       g.relight = false;
@@ -2281,13 +2383,16 @@ GAMES.mc = (() => {
       c.fillRect(mx - q * 0.2, my - q * 0.1, q * 0.25, q * 0.25);
       c.globalAlpha = 0.75 * n + 0.12;
       c.fillStyle = '#fff8ea';
+      // in einem Zug, sonst sieht man, wo sich die durchscheinenden Teile überlappen
+      c.beginPath();
       for (let i = 0; i < 6; i++) {
         const x = ((((i * 260 + t * 9 - g.cx * T * 0.12) % (w + 420)) + w + 420) % (w + 420)) - 210,
           y = hz * 0.12 + ((i * 67) % 90);
-        c.fillRect(x, y + 14, 170, 16);
-        c.fillRect(x + 26, y, 96, 16);
-        c.fillRect(x + 62, y - 12, 44, 14);
+        c.rect(x, y + 14, 170, 16);
+        c.rect(x + 26, y, 96, 16);
+        c.rect(x + 62, y - 12, 44, 14);
       }
+      c.fill();
       c.globalAlpha = 1;
       const F = BIOM[hb].fern.map(rgb);
       g.fa = g.fa ? g.fa.map((f, i) => f.map((v, j) => lerp(v, F[i][j], 0.03))) : F;
@@ -2409,7 +2514,7 @@ GAMES.mc = (() => {
         if (Math.abs(q.x - g.cx) < cols)
           MCB.doll(
             c,
-            tracht(q.c),
+            q.skin || tracht(q.c),
             sx(q.x),
             sy(q.y),
             (T * 1.8) / 32,
@@ -2449,7 +2554,7 @@ GAMES.mc = (() => {
       lc.width = cols + 2;
       lc.height = rows + 2;
     }
-    const x = lc.getContext('2d'), I = x.createImageData(cols + 2, rows + 2);
+    const heller = 1 - wahl('hell') * 0.006, x = lc.getContext('2d'), I = x.createImageData(cols + 2, rows + 2);
     for (let j = 0; j < rows + 2; j++)
       for (let i = 0; i < cols + 2; i++) {
         const X = X0 - 1 + i, Y = Y0 - 1 + j, k = (j * (cols + 2) + i) * 4;
@@ -2460,7 +2565,7 @@ GAMES.mc = (() => {
         I.data[k] = ende ? 18 : Y > GLUT ? 26 : 10;
         I.data[k + 1] = 5;
         I.data[k + 2] = ende ? 34 : Y > GLUT ? 8 : 20;
-        I.data[k + 3] = Y < 0 && !ende ? (1 - s) * 120 : Math.round((1 - Math.pow(l, 0.58)) * 238);
+        I.data[k + 3] = (Y < 0 && !ende ? (1 - s) * 120 : Math.round((1 - Math.pow(l, 0.58)) * 238)) * heller;
       }
     x.putImageData(I, 0, 0);
     c.imageSmoothingEnabled = true;
@@ -2521,54 +2626,88 @@ GAMES.mc = (() => {
   }
 
   /* ---------- Skin ---------- */
-  function setSkin(u) {
-    skin = skin || MCB.own();
-    const done = () => {
-      const c = $('skin');
-      if (c) show();
+  /* S.mcs.skin: justus, winter oder eigen (die Datei liegt unter SKEY). Ohne Wahl der eigene, falls es ihn gibt, sonst
+     der von Justus, im Winter die Winterfassung. S.mcs.arme: 0 breit, 1 schmal, ohne Angabe sagt es der Skin selbst */
+  const SKEY = 'was-justus-zockt-skin',
+    // online gehen Skins durch viele Hände: nur PNG mit 64 × 64 Pixeln. So prüft es auch der Server
+    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAAEAAAABA[A-Za-z0-9+/]+={0,2}$/,
+    HAUTMAX = 16000,
+    HAUTTEIL = 1800,
+    skinWahl = () => {
+      const k = wahl('skin');
+      if (k === 'eigen' || (!k && load(SKEY))) return 'eigen';
+      return MCB.SKINS[k] !== undefined ? k : [11, 0, 1].includes(new Date().getMonth()) ? 'winter' : 'justus';
     };
+  /* Lädt ein Bild als Skin. Falsche Größe oder kaputt: null */
+  function hautAus(u, schmal, fertig) {
     if (!u) {
-      skin = MCB.own();
-      done();
+      fertig(null);
       return;
     }
     const i = new Image();
-    i.onload = () => {
-      if (i.width === 64 && (i.height === 64 || i.height === 32)) {
-        const c = document.createElement('canvas');
-        c.width = 64;
-        c.height = i.height;
-        c.getContext('2d').drawImage(i, 0, 0);
-        skin = c;
-        done();
-      }
-    };
+    i.onload = () =>
+      fertig(i.width === 64 && (i.height === 64 || i.height === 32) ? MCB.skinVon(i, schmal) : null);
+    i.onerror = () => fertig(null);
     i.src = u;
   }
+  function setSkin() {
+    skin = skin || MCB.own();
+    const k = skinWahl();
+    hautAus(k === 'eigen' ? load(SKEY) : MCB.SKINS[k], wahl('arme'), c => {
+      if (k !== skinWahl()) return; // inzwischen anders gewählt
+      skin = c || MCB.own();
+      if (!c) skin.schmal = !!wahl('arme');
+      if ($('skin')) show();
+      const e = $('mcArme');
+      if (e) schalter(e, skin.schmal);
+      hautSenden();
+    });
+  }
+  /* Alle in der Welt sehen den Skin. Er geht in Stücken hinaus, eine Nachricht darf nur 2 KB haben. Kennt der Server
+     das noch nicht, fragt er nicht danach (g.haut), und wir schicken nichts */
+  function hautSenden() {
+    if (!g || !g.on || !g.haut) return;
+    const k = skinWahl(), arme = skin.schmal ? 1 : 0;
+    if (k !== 'eigen') {
+      Netz.sag(['skin', 0, 1, arme, k]);
+      return;
+    }
+    const d = skin.toDataURL('image/png').split(',')[1] || '', n = Math.ceil(d.length / HAUTTEIL);
+    if (!PNG64.test(d) || d.length > HAUTMAX) {
+      note('Dein Skin ist zu groß, um ihn online zu zeigen.', 4000);
+      return;
+    }
+    for (let i = 0; i < n; i++) Netz.sag(['skin', i, n, arme, d.slice(i * HAUTTEIL, (i + 1) * HAUTTEIL)]);
+  }
   function readSkin(file) {
-    const r = new FileReader();
-    r.onload = () => {
-      const i = new Image();
-      i.onload = () => {
-        if (i.width !== 64 || (i.height !== 64 && i.height !== 32)) {
-          put('skinMsg', 'Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln.');
+    const r = new FileReader(),
+      sage = m => {
+        put('skinMsg', m);
+        put('mcSkinM', m);
+      };
+    r.onload = () =>
+      hautAus(r.result, undefined, c => {
+        if (!c) {
+          sage('Das ist kein Skin. Nimm eine PNG-Datei mit 64 × 64 Pixeln.');
           return;
         }
-        setSkin(r.result);
-        try {
-          localStorage.setItem('was-justus-zockt-skin', JSON.stringify(r.result));
-        } catch (e) {}
-        put('skinMsg', 'Skin geladen. Deine Figur trägt ihn jetzt in der Höhle.');
-      };
-      i.onerror = () => put('skinMsg', 'Diese Datei ist kein Bild.');
-      i.src = r.result;
-    };
+        // neu gemalt gespeichert: ohne alles, was sonst noch in der Datei steckt
+        if (!lege(SKEY, c.toDataURL('image/png'))) {
+          sage('Speichern ging nicht: Der Speicher deines Browsers ist voll.');
+          return;
+        }
+        waehle('skin', 'eigen');
+        waehle('arme', undefined);
+        setSkin();
+        if ($('mcArme')) einstellungen('skin');
+        sage(c.schmal ? 'Skin geladen, mit schmalen Armen.' : 'Skin geladen.');
+      });
     r.readAsDataURL(file);
   }
-  function show() {
-    const v = $('skin');
+  /* Die Figur auf der Seite dreht sich langsam */
+  function zeigeSkin(v) {
     if (!v || !skin) return;
-    const q = Math.min(2, devicePixelRatio || 1), W = 150, H = 230;
+    const q = Math.min(2, devicePixelRatio || 1), W = 150, H = 230, j = performance.now();
     if (v.width !== W * q || v.height !== H * q) {
       v.width = W * q;
       v.height = H * q;
@@ -2576,10 +2715,16 @@ GAMES.mc = (() => {
     const c = v.getContext('2d');
     c.setTransform(q, 0, 0, q, 0, 0);
     c.clearRect(0, 0, W, H);
-    c.fillStyle = '#0006';
-    c.fillRect(W / 2 - 44, H - 14, 88, 8);
-    MCB.doll(c, skin, W / 2, H - 12, 6, calm ? 0.3 : performance.now() / 190);
+    c.fillStyle = '#0004';
+    c.beginPath();
+    c.ellipse(W / 2, H - 20, 46, 12, 0, 0, TAU);
+    c.fill();
+    MCB.doll(c, skin, W / 2, H - 26, 5.6, calm ? 0.4 : j / 260, 1, 0, calm ? 0.5 : j / 2600, 0.2);
   }
+  const show = () => {
+    zeigeSkin($('skin'));
+    zeigeSkin($('mcSkin'));
+  };
 
   /* ---------- Online: eine gemeinsame Welt auf dem Server ---------- */
   /* Werkzeug, Inventar und Ziele bleiben im Browser, die Blöcke verwaltet der Server. Er schickt die Saat, die
@@ -2733,6 +2878,18 @@ GAMES.mc = (() => {
               return e;
             });
         },
+        /* Der Server kennt Skins und möchte unseren */
+        skins() {
+          g.haut = true;
+          hautSenden();
+        },
+        /* Skin eines anderen: einer von der Seite oder ein PNG. Was hier ankommt, wird noch einmal geprüft */
+        skin(id, arme, d) {
+          const q = g.leute.get(id);
+          if (!q || typeof d !== 'string') return;
+          const u = MCB.SKINS[d] !== undefined ? MCB.SKINS[d] : PNG64.test(d) && 'data:image/png;base64,' + d;
+          hautAus(u, arme === 1, c => (q.skin = c));
+        },
         da(id, n, c, x, y) {
           neuer(id, n, c, x / 100, y / 100);
           liste();
@@ -2820,6 +2977,8 @@ GAMES.mc = (() => {
   function kulisse() {
     ptr = act_ = null;
     const l = welten()[0];
+    // schon da: Zurück aus einem Untermenü darf keine andere Welt zeigen
+    if (g && g.demo && (!l || l.id === g.id)) return;
     if (!(l && lies(l.id))) frisch('überleben', '');
     g.demo = true;
     g.cx = undefined;
@@ -2849,10 +3008,10 @@ GAMES.mc = (() => {
     menu() {
       umzug();
       const l = welten(), e = l[0], r = S.rec.mc;
-      return `<div class="box title"><h2>Tiefbau</h2><p>Eine endlose Welt mit 41 Landschaften und über 600 Blöcken. Fäll Bäume, verzaubere dein Werkzeug, bau Schaltungen und besiege den Enderdrachen.</p><div class="stack">${e ? `<button class="btn big" data-act="go" data-id="${e.id}"><span>Weiterspielen</span><small translate="no">${esc(txt(e.n) || 'Welt')}</small></button>` : ''}<button class="btn${e ? '' : ' big'}" data-act="neu">Neue Welt</button><button class="btn" data-act="welten">Meine Welten</button></div>${Netz.knopf('mc')}<div class="stack"><button class="btn" data-act="einst">Einstellungen</button></div>${r && r.time < 1e8 ? `<p class="rec">Bestzeit: ${Math.floor(r.time / 60)}:${String(r.time % 60).padStart(2, '0')}</p>` : ''}${ST.touch ? '<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>' : hint([['WASD', 'laufen, springen'], ['Halten', 'abbauen'], ['Rechtsklick', 'setzen'], ['E', 'Inventar']])}</div>`;
+      return `<div class="box title"><h2>Meine Kraft</h2><p>Eine endlose Welt mit 41 Landschaften und über 600 Blöcken. Fäll Bäume, verzaubere dein Werkzeug, bau Schaltungen und besiege den Enderdrachen.</p><div class="stack">${e ? `<button class="btn big" data-act="go" data-id="${e.id}"><span>Weiterspielen</span><small translate="no">${esc(txt(e.n) || 'Welt')}</small></button>` : ''}<button class="btn${e ? '' : ' big'}" data-act="neu">Neue Welt</button><button class="btn" data-act="welten">Meine Welten</button></div>${Netz.knopf('mc')}<div class="stack"><button class="btn" data-act="einst">Einstellungen</button></div>${r && r.time < 1e8 ? `<p class="rec">Bestzeit: ${Math.floor(r.time / 60)}:${String(r.time % 60).padStart(2, '0')}</p>` : ''}${ST.touch ? '<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>' : hint([['WASD', 'laufen, springen'], ['Halten', 'abbauen'], ['Rechtsklick', 'setzen'], ['E', 'Inventar']])}</div>`;
     },
     hud: () =>
-      `<div class="tl"><div class="goal"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep"><span id="mcBio"></span><span>X <b id="mcX">0</b>&ensp;Y <b id="mcY">0</b></span><span>Tiefe <b id="mcDep">0</b></span></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch ? '<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="d" aria-label="Runter"><svg viewBox="0 0 8 8"><path d="M1 3h6v1H6v1H5v1H3V5H2V4H1z"/></svg></button><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>' : ''}<div class="bot"><div class="over"><div class="lebl"><div id="mcLuft" role="img" hidden></div><div id="mcHp" role="img"></div></div><span id="mcSel"></span><button class="wb" data-hud="craft">Inventar${ST.touch ? '' : ' <kbd>E</kbd>'}</button></div><div id="mcXp" role="img"><i></i><b></b></div><div id="mcBar"></div></div>`,
+      `<div class="tl"><div class="goal" id="mcZiel"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep" id="mcOrt"><span id="mcBio"></span><span>X <b id="mcX">0</b>&ensp;Y <b id="mcY">0</b></span><span>Tiefe <b id="mcDep">0</b></span></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch ? '<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="d" aria-label="Runter"><svg viewBox="0 0 8 8"><path d="M1 3h6v1H6v1H5v1H3V5H2V4H1z"/></svg></button><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>' : ''}<div class="bot"><div class="over"><div class="lebl"><div id="mcLuft" role="img" hidden></div><div id="mcHp" role="img"></div></div><span id="mcSel"></span><button class="wb" data-hud="craft">Inventar${ST.touch ? '' : ' <kbd>E</kbd>'}</button></div><div id="mcXp" role="img"><i></i><b></b></div><div id="mcBar"></div></div>`,
     pausen: () =>
       `<button class="btn" data-act="tab" data-i="fort">Fortschritte: ${fertige()} von ${FORT.length}</button><button class="btn" data-act="einst">Einstellungen</button>` +
       (g.on ? '' : '<button class="btn" data-act="sichern">Welt speichern</button>'),
@@ -2869,6 +3028,7 @@ GAMES.mc = (() => {
       hearts();
       leisteXp();
       luftleiste();
+      anzeige();
       umschau();
       melde();
       zs = zneu();
@@ -2882,7 +3042,21 @@ GAMES.mc = (() => {
         if (lies(id)) play();
         else weltenMenue('Diese Welt lässt sich nicht mehr öffnen.');
       }
-      if (a === 'einst') einstellungen();
+      if (a === 'einst') einstellungen('spiel');
+      if (a === 'et') einstellungen(el.dataset.i);
+      if (a === 'ew') {
+        const k = el.dataset.i, an = k === 'arme' ? !skin.schmal : !wahl(k);
+        waehle(k, an ? 1 : 0);
+        schalter(el, an);
+        if (k === 'arme') setSkin();
+        anzeige();
+      }
+      if (a === 'eskin') {
+        waehle('skin', el.dataset.i);
+        waehle('arme', undefined);
+        setSkin();
+        einstellungen('skin');
+      }
       if (a === 'neu') neuMenue();
       if (a === 'welten') weltenMenue();
       if (a === 'nenne') nenne(id);
@@ -3025,7 +3199,7 @@ GAMES.mc = (() => {
       if (e.pointerType === 'touch') ptr = null;
     },
     wheel(d) {
-      g.sel = (g.sel + d + 9) % 9;
+      g.sel = (g.sel + (wahl('rad') ? -d : d) + 9) % 9;
       bar();
     },
     key(c) {

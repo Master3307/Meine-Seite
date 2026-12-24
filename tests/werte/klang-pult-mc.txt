@@ -1,4 +1,4 @@
-klick: 632f85fb
+klick: d3cfd3cf
 ziel: be12784c
 fortschritt: 9e9b79ea
 stufe: 1a52a374

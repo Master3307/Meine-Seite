@@ -3217,9 +3217,11 @@ const MCW = (() => {
     const alt = Math.floor(p.y - 0.001);
     p.y += p.vy * dt;
     p.gr = false;
-    if (hits(p.x, p.y, W, H, tier)) {
+    // bei vielen Bildern je Sekunde sinkt man je Bild weniger, als hits() merkt: Der Boden zählt schon knapp darüber
+    const fuss = p.vy > 0 ? p.y + 0.002 : p.y;
+    if (hits(p.x, fuss, W, H, tier)) {
       if (p.vy > 0) {
-        p.y = Math.floor(p.y - 0.001);
+        p.y = Math.floor(fuss - 0.001);
         for (let i = 0; i < 3 && hits(p.x, p.y, W, H, tier); i++) p.y--;
         p.gr = true;
       } else {
@@ -3228,7 +3230,7 @@ const MCW = (() => {
       p.fall = p.vy;
       p.vy = 0;
     } else if (p.vy > 0 && !runter) {
-      const Y = Math.floor(p.y - 0.001);
+      const Y = Math.floor(fuss - 0.001);
       if (Y > alt)
         for (let X = Math.floor(p.x - W); X <= Math.floor(p.x + W - 0.001); X++)
           if (trag(X, Y)) {
@@ -4274,8 +4276,10 @@ const MCW = (() => {
       }
       const boese = g.mode !== 'kreativ' && (M.feind === 1 || e.zorn > 0) && d < (M.boss ? 40 : e.zorn > 0 ? 22 : 13),
         nass = fluessig(Math.floor(e.x), Math.floor(e.y - 0.3)),
-        flucht = !M.feind && e.zorn > 0;
-      if (boese || flucht) e.f = dx > 0 === boese ? 1 : -1;
+        flucht = !M.feind && e.zorn > 0,
+        // wer schon beim Spieler steht, bleibt stehen, sonst dreht er sich in jedem Bild um
+        da = boese && Math.abs(dx) < 0.25;
+      if ((boese || flucht) && !da) e.f = dx > 0 === boese ? 1 : -1;
       if (e.typ === 'eisengolem' && (e.s = (e.s || 0) - dt) <= 0) {
         const z = g.crit.find(
           q => MOB[q.typ].feind === 1 && !MOB[q.typ].boss && Math.abs(q.x - e.x) < 2.4 && Math.abs(q.y - e.y) < 2
@@ -4295,7 +4299,7 @@ const MCW = (() => {
         e.r = pick([-1, 0, 0, 1]);
         if (e.r) e.f = e.r;
       }
-      const w = boese || flucht ? e.f : e.r || 0, schnell = flucht ? 1.7 : boese ? 1 : 0.6;
+      const w = da ? 0 : boese || flucht ? e.f : e.r || 0, schnell = flucht ? 1.7 : boese ? 1 : 0.6;
       const zg_ = nass ? zug(Math.floor(e.x), Math.floor(e.y - 0.3)) : 0;
       if (M.art === 'fest') {
         e.vx = e.vy = 0;
@@ -4309,13 +4313,14 @@ const MCW = (() => {
             clamp((zy - e.y) * 1.5, -3, 3) + (solid(Math.floor(e.x), Math.floor(e.y + 0.6)) ? -2 : 0),
             dt * 3
           );
-        if (e.wall) e.f = e.r = -e.f;
+        // umdrehen nur, wer noch auf die Wand zufliegt: Der Schwung hält länger an als ein Bild
+        if (e.wall && !boese && !flucht && e.vx * e.f > 0) e.f = e.r = -e.f;
       } else if (M.art === 'schwimm') {
         if (nass) {
           e.vx = lerp(e.vx, w * M.v * schnell || e.f * 0.5, dt * 3);
           e.vy = lerp(e.vy, boese ? clamp(dy, -2, 2) : Math.sin(e.p) * 0.5, dt * 3);
           if (!fluessig(Math.floor(e.x), Math.floor(e.y - M.h)) && e.vy < 0) e.vy = 0.6;
-          if (e.wall) e.r = e.f = -e.f;
+          if (e.wall && !boese && !flucht && e.vx * e.f > 0) e.r = e.f = -e.f;
         } else {
           e.vy = Math.min(16, e.vy + 26 * dt);
           if (e.gr && Math.random() < dt * 3) {

@@ -57,7 +57,11 @@ const dienst = (() => {
     TIER = Object.keys(M.MOB),
     WELTVOLL = 20,
     WEIT = M.WEIT,
-    NAH = 5;
+    NAH = 5,
+    // Skins: höchstens 12 KB als Base64. Der feste Anfang steht für ein PNG mit genau 64 × 64 Pixeln
+    HAUTMAX = 16000,
+    HAUTTEILE = 9,
+    PNG64 = /^iVBORw0KGgoAAAANSUhEUgAAAEAAAABA[A-Za-z0-9+/]+={0,2}$/;
   /* shortcut: höchstens so viele geänderte Blöcke je Welt (rund 2 MB, werden beim Sichern am Stück geschrieben); je
      Stück eine Datei, falls das einmal knapp wird */
   const VOLL = 500000;
@@ -309,6 +313,23 @@ const dienst = (() => {
         for (const o of [e, ...M.mitGetroffen(e, V)])
           if (M.treffer(o, p, frei ? 5 : o === e ? st : Math.max(0, st - 2), o === e ? V : {})) tot(p, o, V.pluendern);
       },
+      /* Der eigene Skin, in Stücken: i von n. Entweder einer der Seite (nur der Name) oder ein PNG mit 64 × 64 Pixeln.
+         Er bleibt im Speicher, solange man da ist, und geht nur an die anderen in derselben Welt */
+      skin(p, i, n, arme, text) {
+        ganz(n, 1, HAUTTEILE);
+        ganz(i, 0, n - 1);
+        ganz(arme, 0, 1);
+        if (typeof text !== 'string' || text.length > 1800) throw UNFUG;
+        if (i === 0) p.neueHaut = p.haeute.nimm() ? '' : null;
+        if (typeof p.neueHaut !== 'string') return;
+        p.neueHaut += text;
+        if (i < n - 1) return;
+        const d = p.neueHaut;
+        p.neueHaut = null;
+        if (d.length > HAUTMAX || (d !== 'justus' && d !== 'winter' && !PNG64.test(d))) throw UNFUG;
+        p.haut = [arme, d];
+        for (const q of ps.values()) if (q !== p) sag(q, 'skin', p.id, ...p.haut);
+      },
     };
     const tot = (p, e, pl) => {
       const A = M.MOB[e.typ], id = e.id;
@@ -348,7 +369,7 @@ const dienst = (() => {
         }
         Object.assign(p, s, {
           f: 1, arm: 0, aktiv: uhr(), weg: vorrat(26, 24), sprung: vorrat(2, 0.1), tor: vorrat(3, 0.4),
-          karte: vorrat(30, 5), kraft: vorrat(1.6, 1), bau: vorrat(8, 9), hieb: vorrat(3, 4), mz: zahl(),
+          karte: vorrat(30, 5), kraft: vorrat(1.6, 1), bau: vorrat(8, 9), hieb: vorrat(3, 4), haeute: vorrat(4, 0.1), mz: zahl(),
         });
         sag(
           p,
@@ -365,6 +386,8 @@ const dienst = (() => {
           g.dr
         );
         alle(ps.values(), ['da', p.id, p.name, p.c, Math.round(p.x * C), Math.round(p.y * C)]);
+        for (const q of ps.values()) if (q.haut) sag(p, 'skin', q.id, ...q.haut);
+        sag(p, 'skins'); // eine Seite von früher überliest das, eine neue schickt darauf ihren Skin
         ps.set(p.id, p);
       },
       raus(p) {

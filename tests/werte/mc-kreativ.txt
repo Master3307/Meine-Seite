@@ -1,15 +1,15 @@
-  0 s bei 0.5/60.0, Leben 10, Werkzeug 44444, 0 Tiere, 0 Blöcke geändert | stand 1a894638 klang 0/00000000 anzeige b913df8f bild 1d42e76e
- 10 s bei 11.1/29.9, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand 0a6870f3 klang 17/e346c934 anzeige d2e01048
- 20 s bei 71.1/3.3, Leben 10, Werkzeug 44444, 4 Tiere, 8 Blöcke geändert | stand d0a1b8b5 klang 23/3d05c1d3 anzeige 202790a9 bild 1e4963ea
- 30 s bei 723.0/13.4, Leben 10, Werkzeug 44444, 7 Tiere, 8 Blöcke geändert | stand a2d2f940 klang 28/69b6ce06 anzeige ac4413f3
- 40 s bei 760.8/-33.3, Leben 10, Werkzeug 44444, 0 Tiere, 8 Blöcke geändert | stand cfa423e5 klang 30/95a1cd01 anzeige 28b085e6 bild f0463102
- 50 s bei -1469.2/28.3, Leben 10, Werkzeug 44444, 3 Tiere, 8 Blöcke geändert | stand 0b4df339 klang 31/2e8f1e5a anzeige 836566c2
- 60 s bei -1447.3/15.0, Leben 10, Werkzeug 44444, 5 Tiere, 8 Blöcke geändert | stand 6da9f8fc klang 35/8c6b2c78 anzeige a3f3bc98 bild c128287d
- 70 s bei 45.3/171.8, Leben 10, Werkzeug 44444, 3 Tiere, 28 Blöcke geändert | stand 23b58fe0 klang 80/9a4bbdf8 anzeige e22b2de7
- 80 s bei 46.6/169.2, Leben 10, Werkzeug 44444, 3 Tiere, 46 Blöcke geändert | stand fe239a50 klang 134/b8c78bf7 anzeige 8c3e010f bild 7670da33
- 90 s bei 63.2/241.7, Leben 8, Werkzeug 44444, 1 Tiere, 46 Blöcke geändert | stand d9ce4199 klang 168/46132b7f anzeige d97ca6a7
-100 s bei 68.3/243.5, Leben 9, Werkzeug 44444, 1 Tiere, 49 Blöcke geändert | stand f6470ca4 klang 199/9fe32a4c anzeige 6ea6e937 bild 7ef393c3
-110 s bei 20000004.8/118.6, Leben 10, Werkzeug 44444, 6 Tiere, 49 Blöcke geändert | stand 5acf4ef2 klang 240/6c5cc087 anzeige 28b27cee
-120 s bei 20000023.8/118.2, Leben 10, Werkzeug 44444, 18 Tiere, 50 Blöcke geändert | stand e0aff4d9 klang 283/a3dc198d anzeige cc177603 bild 90db168e
-130 s bei 5005.5/55.2, Leben 10, Werkzeug 44444, 6 Tiere, 59 Blöcke geändert | stand 4c5ab5df klang 340/53f2973a anzeige 605adfdf
-140 s bei 5002.4/55.8, Leben 10, Werkzeug 44444, 6 Tiere, 68 Blöcke geändert | stand c07d8854 klang 377/5961b1c2 anzeige 1af4473c bild bbf25fb3
+  0 s bei 0.5/60.0, Leben 10, Werkzeug 44444, 0 Tiere, 0 Blöcke geändert | stand 1a894638 klang 0/00000000 anzeige 5b30d400 bild 1749309e
+ 10 s bei 11.1/29.9, Leben 10, Werkzeug 44444, 6 Tiere, 8 Blöcke geändert | stand 0a6870f3 klang 17/e346c934 anzeige c7e47533
+ 20 s bei 71.1/3.3, Leben 10, Werkzeug 44444, 4 Tiere, 8 Blöcke geändert | stand d0a1b8b5 klang 23/3d05c1d3 anzeige 1d37a174 bild 26359683
+ 30 s bei 723.0/13.4, Leben 10, Werkzeug 44444, 7 Tiere, 8 Blöcke geändert | stand a2d2f940 klang 28/69b6ce06 anzeige 32783048
+ 40 s bei 760.8/-33.3, Leben 10, Werkzeug 44444, 0 Tiere, 8 Blöcke geändert | stand cfa423e5 klang 30/95a1cd01 anzeige a59bad87 bild 4686b97a
+ 50 s bei -1469.2/28.3, Leben 10, Werkzeug 44444, 3 Tiere, 8 Blöcke geändert | stand 0b4df339 klang 31/2e8f1e5a anzeige 7f1af689
+ 60 s bei -1447.3/15.0, Leben 10, Werkzeug 44444, 5 Tiere, 8 Blöcke geändert | stand 6da9f8fc klang 35/8c6b2c78 anzeige d4e758dd bild cbd0fd50
+ 70 s bei 45.3/171.8, Leben 10, Werkzeug 44444, 3 Tiere, 28 Blöcke geändert | stand 23b58fe0 klang 80/9a4bbdf8 anzeige 3016dc00
+ 80 s bei 46.6/169.2, Leben 10, Werkzeug 44444, 3 Tiere, 46 Blöcke geändert | stand fe239a50 klang 134/b8c78bf7 anzeige ba4d4f26 bild 7735acb9
+ 90 s bei 63.2/241.7, Leben 8, Werkzeug 44444, 1 Tiere, 46 Blöcke geändert | stand e4d3ff10 klang 168/45ee4e1d anzeige 7766f2a6
+100 s bei 68.3/243.5, Leben 9, Werkzeug 44444, 1 Tiere, 49 Blöcke geändert | stand 58411f62 klang 199/b3df12b4 anzeige 022de98c bild 46734059
+110 s bei 20000004.8/118.6, Leben 10, Werkzeug 44444, 13 Tiere, 49 Blöcke geändert | stand e5b43e5c klang 243/ada9c579 anzeige 9de12f4e
+120 s bei 20000024.6/118.2, Leben 10, Werkzeug 44444, 13 Tiere, 51 Blöcke geändert | stand db691f9f klang 309/20967484 anzeige 6a0aa7f7 bild c90ff284
+130 s bei 5005.5/55.2, Leben 10, Werkzeug 44444, 6 Tiere, 59 Blöcke geändert | stand 335adde9 klang 363/008f5cd3 anzeige ed3070ab
+140 s bei 4998.7/57.0, Leben 10, Werkzeug 44444, 6 Tiere, 69 Blöcke geändert | stand b5b2c8a7 klang 405/83f6d270 anzeige 0c32979a bild a7702d08

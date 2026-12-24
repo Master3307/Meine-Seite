@@ -1,5 +1,5 @@
 'use strict';
-/* Klänge und Musik für „Tiefbau“. Wie in bfklang.js gibt es keine Klangdateien: Alles wird aus Schwingungen, Rauschen
+/* Klänge und Musik für „Meine Kraft“. Wie in bfklang.js gibt es keine Klangdateien: Alles wird aus Schwingungen, Rauschen
    und Filtern gerechnet.
    Jedes Tier und jedes Monster hat seine eigene Stimme, jedes Material seinen eigenen Klang. Läuft nur im Browser.
    Die Bausteine und das Mischpult stehen in gemeinsam/klang.js, hier nur die Klänge selbst und wann sie spielen. */
@@ -1805,6 +1805,8 @@ const MCK = (() => {
     if (!P || P.c !== q.c) {
       const c = q.c, dumpf = sieb('lowpass', 18000, q.summe);
       P = { c, dumpf, fx: regler(0.95, dumpf), natur: regler(1, dumpf), musik: regler(0, dumpf), hall: q.hall };
+      // der Nachhall der Musik hängt hinter ihrem Regler, sonst klingt sie bei 0 % noch nach
+      P.musik.connect(regler(0.33, q.hall));
     }
     return P;
   }
@@ -1945,7 +1947,7 @@ const MCK = (() => {
           P.musik,
           l * v,
           max(-1, min(1, s + x)),
-          0.18,
+          0,
           2 ** ((m - Math.round(m / 2) * 2) / 12),
           stand.t
         );

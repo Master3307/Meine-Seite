@@ -178,7 +178,7 @@ const F3W = (() => {
     for (const q of I.floor)
       try {
         c.save();
-        q.f(c);
+        x.stueck(c, q);
         c.restore();
       } catch (e) {
         c.restore();

@@ -681,7 +681,7 @@ GAMES.fn = (() => {
     const add = o => (I.ob.push(o), join(I, o), o),
       kiste = (x, y, o) => I.chests.push({ x, y, p: 0, ...o }),
       ort = (n, x, y, R, b, o) => I.poi.push({ n, x, y, R, b, ...o }),
-      boden = (x, y, r, f) => I.floor.push({ x, y, r, f });
+      boden = (x, y, r, art, o) => I.floor.push({ x, y, r, art, ...o }); // gemalt wird es in stueck
     const box = (s, x, y, w, h, c = 0) => add({ t: 'box', s, x, y, w, h, c, r: Math.max(w, h) / 2 }),
       haus = (x, y, w, h, st, c) => add({ t: 'house', st, x, y, w, h, c, r: 60 }),
       rund = (t, x, y, r, o) => add({ t, x, y, r, ...o });
@@ -736,13 +736,7 @@ GAMES.fn = (() => {
     {
       const [x, y] = polar(A0 + TAU / 8 + Math.PI, 912);
       ort('Mühlenhof', x, y, 250, 0);
-      for (const [u, v, k] of [[-82, 96, 0], [92, 62, 1]])
-        boden(x + u, y + v, 110, c => {
-          c.fillStyle = k ? '#e8c34a' : '#8a5f33';
-          c.fillRect(x + u - 74, y + v - 46, 148, 92);
-          c.fillStyle = k ? '#cfa52f' : '#5fae3c';
-          for (let i = -38; i < 44; i += 15) c.fillRect(x + u - 70, y + v + i, 140, 6);
-        });
+      for (const [u, v, korn] of [[-82, 96, false], [92, 62, true]]) boden(x + u, y + v, 110, 'acker', { korn });
       rund('mill', x - 96, y - 62, 36);
       haus(x + 72, y - 92, 132, 88, 'holz', 7);
       [[-8, -40], [24, -26], [-14, 4], [176, -30], [-182, 40]].forEach(([u, v]) => box('heu', x + u, y + v, 38, 28));
@@ -780,26 +774,10 @@ GAMES.fn = (() => {
         hg = hill(x, y, 405, 1, 4, [Math.atan2(gy, gx)], { rw: 72, rl: 112, n: 14 });
       ort('Königsburg', x, y, 440, 4);
       huegel(I, hg);
-      const rot = [W(-30, -V + 70), W(30, -V + 70), W(30, V + 96), W(-30, V + 96)],
-        kante = k => path([W(k * 30, -V + 70), W(k * 25, -V + 70), W(k * 25, V + 96), W(k * 30, V + 96)]),
-        tp = path(rot),
-        k1 = kante(1),
-        k2 = kante(-1);
-      boden(x, y, 440, c => {
-        c.fillStyle = '#7a7194';
-        c.fill(hof);
-        c.fillStyle = '#857c9f';
-        for (let i = -4; i < 5; i++)
-          for (let j = -3; j < 4; j++)
-            if ((i + j) % 2 === 0) {
-              const [a, b] = W(i * 50, j * 56);
-              c.fillRect(a - 24, b - 24, 48, 48);
-            }
-        c.fillStyle = '#b81f45';
-        c.fill(tp);
-        c.fillStyle = '#ffd21f';
-        c.fill(k1);
-        c.fill(k2);
+      const kante = k => path([W(k * 30, -V + 70), W(k * 25, -V + 70), W(k * 25, V + 96), W(k * 30, V + 96)]);
+      boden(x, y, 440, 'burghof', {
+        hof, W, teppich: path([W(-30, -V + 70), W(30, -V + 70), W(30, V + 96), W(-30, V + 96)]),
+        kanten: [kante(1), kante(-1)],
       });
       mauer(0, -V, 2 * U, 26);
       mauer(U, 0, 26, 2 * V);
@@ -886,20 +864,7 @@ GAMES.fn = (() => {
         kiste(...off(st[1].x, st[1].y, zu - 1, 345));
         haus(...off(st[1].x, st[1].y, zu - 1.9, 345), 86, 70, 'schnee', 4);
         ort('Frostdorf', u, v, 250, 1);
-        const eis = path(blob(u, v, 66, 9));
-        boden(u, v, 70, c => {
-          c.fillStyle = '#a5d8ff';
-          c.fill(eis);
-          c.strokeStyle = '#e9f8ff';
-          c.lineWidth = 3;
-          c.beginPath();
-          c.moveTo(u - 34, v + 10);
-          c.lineTo(u - 6, v - 12);
-          c.lineTo(u + 30, v - 4);
-          c.moveTo(u - 6, v - 12);
-          c.lineTo(u + 4, v + 26);
-          c.stroke();
-        });
+        boden(u, v, 70, 'eis', { p: path(blob(u, v, 66, 9)) });
         for (let i = 0; i < 4; i++)
           haus(...off(u, v, zv + ((i + 0.5) * TAU) / 4, 146), irnd(84, 106), irnd(72, 88), 'schnee', 4);
         rund('mann', ...off(u, v, zv + 1.57, 104), 15);
@@ -975,18 +940,7 @@ GAMES.fn = (() => {
         /* Kürbishof: Felder, Scheune, Heu */
         if (dr) {
           ort('Kürbishof', m, n, 240, 3);
-          for (const [i, j] of [[-80, -60], [70, -70], [-60, 90]])
-            boden(m + i, n + j, 90, c => {
-              c.fillStyle = '#8a5f33';
-              c.fillRect(m + i - 62, n + j - 40, 124, 80);
-              for (let r = 0; r < 4; r++)
-                for (let s = 0; s < 5; s++) {
-                  const X = m + i - 48 + s * 24, Y = n + j - 28 + r * 19;
-                  disc(c, X, Y, 6.5, '#ff8a1f');
-                  disc(c, X - 2, Y - 2, 2.5, '#ffc26b');
-                  rect(c, X - 1, Y - 9, 2.5, 4, '#4b7a1f');
-                }
-            });
+          for (const [i, j] of [[-80, -60], [70, -70], [-60, 90]]) boden(m + i, n + j, 90, 'kuerbisse');
           haus(m + 92, n + 60, 118, 84, 'holz', 7);
           box('heu', m - 2, n - 4, 38, 28);
           box('heu', m + 30, n + 18, 38, 28);
@@ -1032,20 +986,7 @@ GAMES.fn = (() => {
         const c = Math.cos(aus),
           q = Math.sin(aus),
           W = (u, v) => [x + c * u - q * v, y + q * u + c * v];
-        for (const v of [-90, 10, 110]) {
-          const d = [W(40, v - 16), W(400, v - 16), W(400, v + 16), W(40, v + 16)];
-          boden(x, y, 420, cx => {
-            poly(cx, d, '#9a6230');
-            cx.strokeStyle = '#c48a4a';
-            cx.lineWidth = 3;
-            cx.beginPath();
-            for (let u = 50; u < 400; u += 22) {
-              cx.moveTo(...W(u, v - 16));
-              cx.lineTo(...W(u, v + 16));
-            }
-            cx.stroke();
-          });
-        }
+        for (const v of [-90, 10, 110]) boden(x, y, 420, 'steg', { v, W });
         [[-120, -80, 0], [-120, -30, 1], [-60, -110, 2], [-30, 90, 3], [-120, 70, 1]].forEach(([u, v, k]) =>
           box('cont', ...W(u, v), k % 2 ? 110 : 44, k % 2 ? 44 : 110, k)
         );
@@ -2214,6 +2155,66 @@ GAMES.fn = (() => {
     rect(c, -b.l, 24, b.l * 2, 6, '#6b3d1a');
     c.restore();
   }
+  /* Was an den Orten auf dem Boden liegt: Felder, der Hof der Königsburg, Eis und Stege. q steht in I.floor */
+  const STUECK = {
+    acker(c, { x, y, korn }) {
+      c.fillStyle = korn ? '#e8c34a' : '#8a5f33';
+      c.fillRect(x - 74, y - 46, 148, 92);
+      c.fillStyle = korn ? '#cfa52f' : '#5fae3c';
+      for (let i = -38; i < 44; i += 15) c.fillRect(x - 70, y + i, 140, 6);
+    },
+    kuerbisse(c, { x, y }) {
+      c.fillStyle = '#8a5f33';
+      c.fillRect(x - 62, y - 40, 124, 80);
+      for (let r = 0; r < 4; r++)
+        for (let s = 0; s < 5; s++) {
+          const X = x - 48 + s * 24, Y = y - 28 + r * 19;
+          disc(c, X, Y, 6.5, '#ff8a1f');
+          disc(c, X - 2, Y - 2, 2.5, '#ffc26b');
+          rect(c, X - 1, Y - 9, 2.5, 4, '#4b7a1f');
+        }
+    },
+    burghof(c, { hof, W, teppich, kanten }) {
+      c.fillStyle = '#7a7194';
+      c.fill(hof);
+      c.fillStyle = '#857c9f';
+      for (let i = -4; i < 5; i++)
+        for (let j = -3; j < 4; j++)
+          if ((i + j) % 2 === 0) {
+            const [a, b] = W(i * 50, j * 56);
+            c.fillRect(a - 24, b - 24, 48, 48);
+          }
+      c.fillStyle = '#b81f45';
+      c.fill(teppich);
+      c.fillStyle = '#ffd21f';
+      for (const k of kanten) c.fill(k);
+    },
+    eis(c, { x, y, p }) {
+      c.fillStyle = '#a5d8ff';
+      c.fill(p);
+      c.strokeStyle = '#e9f8ff';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x - 34, y + 10);
+      c.lineTo(x - 6, y - 12);
+      c.lineTo(x + 30, y - 4);
+      c.moveTo(x - 6, y - 12);
+      c.lineTo(x + 4, y + 26);
+      c.stroke();
+    },
+    steg(c, { v, W }) {
+      poly(c, [W(40, v - 16), W(400, v - 16), W(400, v + 16), W(40, v + 16)], '#9a6230');
+      c.strokeStyle = '#c48a4a';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (let u = 50; u < 400; u += 22) {
+        c.moveTo(...W(u, v - 16));
+        c.lineTo(...W(u, v + 16));
+      }
+      c.stroke();
+    },
+  };
+  const stueck = (c, q) => STUECK[q.art](c, q);
 
   function house(c, o) {
     const { x, y } = o, W = o.w / 2, H = o.h / 2, p = ROOF[o.c], z = ((Math.floor(x * 13 + y * 7) % 97) + 97) % 97;
@@ -3467,7 +3468,7 @@ GAMES.fn = (() => {
     muendung: e => e.z, // Höhe, in der die Kugel startet
     ring: e => e.z, // Höhe, in der der Kugelring des Königs fliegt
     streu: () => 0, // Streuung nach oben und unten
-    sende: (e, s) => schuss(e, s), // eigenen Schuss an den Server melden
+    sende() {}, // eigenen Schuss an den Server melden, das setzt im Browser der Online-Teil ein
     neige() {}, // die Waffe beim Zielen heben oder senken
     haelt: (o, x, y) => !o.low && hitBox(o, x, y, 1), // hält das Hindernis o hier eine Kugel auf?
     imBoden: () => false, // liegt die Stelle im Gelände?
@@ -3684,7 +3685,7 @@ GAMES.fn = (() => {
       e.ra = Math.atan2(e.ly, e.lx);
       e.zr = e.z;
       e.slow = false;
-      sfx.rutsch(e);
+      melde('rutscht', e);
     }
     if (e.hal === 3) {
       const r = e.rv;
@@ -3764,8 +3765,8 @@ GAMES.fn = (() => {
   /* Haltung einer Figur, die der Server meldet */
   const stellt = (e, h) => {
     if (h !== e.hal) {
-      if (h === 3) sfx.rutsch(e);
-      else if (h === 4) sfx.climb(e);
+      if (h === 3) melde('rutscht', e);
+      else if (h === 4) melde('klettert', e);
     }
     e.hal = h;
   };
@@ -4871,6 +4872,7 @@ GAMES.fn = (() => {
       if (rutscht || e.hal === 1) staub(e);
     },
     klettert: e => sfx.climb(e),
+    rutscht: e => sfx.rutsch(e),
     springt: e => sfx.step(e),
     schirm: () => sfx.jump(),
     landet: e => sfx.land(e),
@@ -5537,7 +5539,7 @@ GAMES.fn = (() => {
     I.lakes.forEach(q => vis(q.x, q.y, q.R) && lake(c, q));
     I.rivers.forEach(r => vis(r.cx, r.cy, r.cr) && fluss(c, r));
     I.bridges.forEach(b => vis(b.x, b.y, b.l) && bruecke(c, b));
-    I.floor.forEach(q => vis(q.x, q.y, q.r) && q.f(c));
+    I.floor.forEach(q => vis(q.x, q.y, q.r) && stueck(c, q));
     if (nah) I.dec.forEach(([x, y, b, k]) => vis(x, y) && DEC[b](c, x, y, k));
     g.zone.forEach(z => warnung(c, z));
     I.chests.forEach(o => vis(o.x, o.y) && chest(c, o));
@@ -5955,6 +5957,7 @@ GAMES.fn = (() => {
     if (haltung(e) !== g.mh) melden(0);
     Netz.sag(['f', ...ort(e), Math.round(Netz.sicht() * 1000), ...s.map(d => Math.round(d * 1000))]);
   };
+  flach.sende = schuss;
   function beitritt(d) {
     const I = saat(d.saat, island);
     if (quer(I) !== d.quer) {
@@ -6553,6 +6556,7 @@ GAMES.fn = (() => {
       edge,
       slope,
       high,
+      stueck,
       nass,
       at,
       cells,

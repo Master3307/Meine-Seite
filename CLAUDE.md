@@ -1,0 +1,138 @@
+# CLAUDE.md
+
+Arbeitsregeln für Claude in diesem Repository. Was die Seite kann, steht in [README.md](README.md), der Spielserver in [server/README.md](server/README.md). Hier steht nur, was man beim Ändern wissen muss.
+
+## Diese Datei aktuell halten
+
+**Pflicht:** Wer etwas ändert, das eine Aussage hier falsch oder unvollständig macht, passt diese Datei im selben Commit an. Das gilt vor allem bei:
+
+- neuen, umbenannten oder verschobenen Dateien (kommt mit dem Umbau, siehe unten)
+- anderen Befehlen, Tests, Workflows oder einem anderen Weg der Veröffentlichung
+- neuen Vorgaben von Justus, auch wenn er sie nur nebenbei im Chat nennt
+- Fallen, die Zeit gekostet haben und wieder zuschnappen können
+- erledigten Punkten unter „Laufender Umbau“ und „Bekannte Fehler“: löschen, nicht abhaken
+
+Falsches löschen statt ergänzen. Keine Zahlen, die schnell veralten, und kein Änderungsprotokoll, dafür gibt es `git log`. Ändert sich, was Besucher sehen, gehört das ins README.
+
+## Laufender Umbau (Stand 24.12.2026)
+
+Der ganze Code wird in Phasen neu geordnet. **Vor jeder größeren Änderung klären, welche Phase gerade läuft**, sonst gibt es Konflikte in fast jeder Datei. Justus' Plan `UMBAU.md` liegt nicht im Repository.
+
+| Phase | Inhalt | Stand |
+|---|---|---|
+| 0 | Tests halten das heutige Verhalten fest | fertig |
+| 1 | alles einheitlich formatiert | fertig, Commit `298dbdd` |
+| 2 | gemeinsamer Stamm | läuft, entsteht in kleinen Commits **nur auf Justus' Mac** |
+
+Ziel ist dieser Baum: `gemeinsam/` (kern, buehne, klang, netz, sprache), `spiele/bf/`, `spiele/fn/` mit `3d/`, `spiele/mc/`, `seite/`, `stil/` und `server/`.
+
+Regeln für den Umbau:
+
+- Das Verhalten bleibt gleich, die Prüfwerte in `tests/werte/` ändern sich nicht. Schon eine vertauschte Zufallszahl ändert jede Runde danach.
+- Unterschiede zwischen 2D und 3D können Absicht sein. Im Zweifel fragen, nicht angleichen.
+- Der Server kopiert alles in einen einzigen Ordner, gleiche Dateinamen überschreiben sich dort. Seite und Server ziehen deshalb zusammen um.
+- Nach jeder Phase berichten und auf Justus' Okay warten.
+- Fehler, die dabei auffallen, nicht nebenbei beheben. Jeder bekommt später einen eigenen Commit mit Test.
+
+## Wie Justus arbeiten möchte
+
+- **Hochladen nur nach einem klaren Ja.** Erst lokal committen, berichten, fragen. Ein Push auf `main` im Original ist sofort öffentlich. Ein Ja gilt nur für das, wonach gefragt wurde.
+- Kurz berichten: was neu ist, was geprüft wurde und was **nicht** geprüft wurde (echtes Handy, echte Mitspieler, Klänge nur gemessen und nicht gehört).
+- Gestaltung darf Claude großzügig selbst entscheiden. Klare Vorgaben gehen vor.
+- Nachrichten von Justus sind mal deutsch, mal englisch. In derselben Sprache antworten.
+- Große Umbauten erst einschätzen (Aufwand, Risiko, Möglichkeiten) und die Entscheidung abwarten.
+- Gilt ein Auftrag nur für ein Spiel, bleiben die anderen beiden unberührt.
+
+## Grundsätze
+
+- Reines HTML, CSS und JavaScript. Kein Framework, kein Build-Schritt, keine Pakete, auch nicht für die Tests. Auch 3D ist selbst geschrieben (WebGL2): C++/WebAssembly und three.js wurden geprüft und verworfen.
+- Keine Bild- und Klangdateien: Grafik, Klänge und Musik entstehen im Browser aus Code.
+- Jede Welt hat ihr eigenes Aussehen, gesteuert über `data-w` (`bf`, `fn`, `mc`) am `<html>`.
+- Schriften: nur freie, nie die Originale aus den Spielen. Sie kommen von Google Fonts und jsDelivr, das hat Justus so entschieden. Minecraft behält Jersey, Monocraft war fehlerhaft und wurde zurückgenommen.
+- Texte, Kommentare, Dokumentation und Commits sind auf Deutsch, mit echten Umlauten. Namen im Code sind oft deutsch und kurz.
+- Eine Anweisung je Zeile, höchstens etwa 120 Zeichen, Datentabellen bleiben kompakt. Nicht mit einem Formatierer über ganze Dateien gehen, er zerlegt die Tabellen.
+- Jede Datei beginnt mit einem Kommentar, der sagt, wofür sie da ist und ob sie auch auf dem Server läuft. Den zuerst lesen und mitpflegen.
+
+## Vorgaben zu den Spielen
+
+- **Übersetzung:** Eigennamen wie EMP, Railgun oder Minecraft werden nicht übersetzt.
+- **Grafik:** detailreich und gemalt, keine beliebige Klötzchen-Optik in Battlefront.
+- **Klang:** geschichtete, moderne Klänge statt 8-Bit-Piepsen, passend zum Spiel. Keine Dauergeräusche, die knistern oder rauschen.
+- **Battlefront:** Wellen im Koop sind schwerer als allein, Bosse sollen fordern. Der Tages-Einsatz ist für alle gleich, also nur der eigene Zufall mit fester Saat, `Math.random` höchstens für Optik. Ein verpasster Tag beendet die Serie, Frist ist 0 Uhr deutscher Zeit.
+- **Letzte Insel:** 2D bleibt, wie es ist, 3D kommt dazu. Beide haben eigene Online-Räume, aber dieselbe Bestenliste und dieselben Erfolge. Die Bewegungswerte stehen nur in `GANG` in `fn.js`, 2D, 3D und Server lesen sie dort. Wer zu dritt Squad spielt, trifft trotzdem auf volle Squads. Bäume sparsam setzen, sie stören im Kampf. Jedes neue Ding auf der Insel braucht auch ein 3D-Modell. In 3D sind Licht und die FPS-Anzeige Justus besonders wichtig.
+- **Minecraft:** Es orientiert sich am Original. Umgebungsgeräusche laufen nur in der passenden Landschaft, Brandung nur am offenen Meer. Jedes Tier und Monster hat eine eigene Stimme, jeder Klang gehört zu genau einem Lautstärkeregler. Kein Starthaus und kein „Zuhause“ mehr, stattdessen X und Y. Fortschritte zählen je Welt.
+- **Online:** Pause oder ein Tab-Wechsel hält das Spiel nicht an, der Server läuft weiter.
+- **Server aus:** Er läuft nur, wenn Justus' Mac an ist. Allein spielen muss immer gehen, die Seite sagt verständlich, was gerade fehlt.
+- **Konten:** Name und Passwort reichen. Keine E-Mail, keine IP-Adresse speichern oder protokollieren. Gelöscht heißt überall gelöscht, auch in den Sicherungen.
+- **Ohne WebGL:** 3D ist gesperrt, das Menü nennt Grund und Abhilfe, 2D läuft weiter.
+
+## Befehle
+
+```bash
+python3 -m http.server 8000        # Seite lokal, dann http://localhost:8000
+node --test                        # alle Tests, unter einer Minute
+node --test tests/mc.test.js       # nur eine Datei
+PRUEFWERTE=neu node --test         # Prüfwerte neu schreiben, siehe unten
+```
+
+Der Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit `?server=http://127.0.0.1:8787` einen lokalen Server. Nie gegen den echten Server testen und in den gemeinsamen Minecraft-Welten nichts bauen oder zerstören.
+
+## Aufbau
+
+Klassische Skripte ohne Module. Alle teilen sich einen globalen Raum, die Reihenfolge in `index.html` zählt. Die Liste aller Dateien steht im README.
+
+- `core.js` hat die gemeinsamen Helfer, den Spielstand `S`, das Spielfeld `ST` und `GAMES`. Jedes Spiel trägt sich mit `GAMES.bf`, `GAMES.fn` oder `GAMES.mc` ein.
+- Je Spiel getrennt: Regeln (`bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js`), Bilder (`bfbild.js`, `mcbild.js`, `fn3m.js`, `fn3g.js`, `fn3w.js`) und Klänge (`bfklang.js`, `mcklang.js`).
+- `fn3d.js` legt sich als Weiche vor die Methoden von `GAMES.fn`. Fehlt eine 3D-Datei, muss 2D unverändert laufen.
+- `mcklang.js` benutzt die Bausteine und das Mischpult aus `bfklang.js`.
+
+### Dateien, die auch auf dem Server laufen
+
+`core.js`, `bf.js`, `fn.js`, `fn3r.js`, `mcwelt.js` und `erfolge.js` laufen unverändert auf der Seite **und** auf dem Server. Darum:
+
+- Beim Laden kein Bild, kein Ton und kein Zugriff auf das Dokument. Was der Server statt des Browsers bekommt, steht in `server/umgebung.js`.
+- Der Server entscheidet und prüft alles, was von außen kommt. Neue Bewegungen, Werte oder Nachrichten brauchen ihre Prüfung in `server/raeume.js`. Ehrliche Spieler dürfen dabei nicht zurückgesetzt werden, auch nicht bei 30 oder 144 Bildern je Sekunde.
+- Die Landschaft in `mcwelt.js` muss überall gleich entstehen. Beim Erzeugen nur `+ - * /` und ganze Zahlen, kein `Math.sin` oder `Math.pow`. Für Tageslicht und Bewegung sind sie erlaubt.
+- Der Server rechnet auf macOS ohne JIT, also viel langsamer als Browser und Node. Teure Schleifen in den Regeln vermeiden.
+- Runden allein im Browser kann der Server nur auf Plausibilität prüfen. Neue Werte für Bestenliste oder Erfolge brauchen eine Obergrenze in `erfolge.js`.
+
+## Checkliste bei Änderungen
+
+1. **Version hochzählen:** Für jede geänderte JS- oder CSS-Datei in `index.html` das `?v=` um eins erhöhen. Sonst sehen Besucher den alten Stand. Die Tests prüfen nur, dass eine Nummer da ist, nicht, ob sie erhöht wurde.
+2. **Englisch:** Jeder neue sichtbare Text braucht einen Eintrag in `sprache.js`. Bleibt er auf Englisch gleich, gehört er in `tests/namen.txt`. In `mcwelt.js` steht der englische Name direkt dabei (`'Fackel|Torch'`).
+3. **Neue Datei:** In `index.html` eintragen, in die Liste im README und hier. Läuft sie auf dem Server, auch in `server/server.swift` und in die `cp`-Zeile von `server/einrichten.sh`.
+4. **Protokoll:** Verstehen sich alte Seite und neuer Server nicht mehr, `V` in `netz.js` und `server/raeume.js` gemeinsam erhöhen. Kennt der Server ein Spiel noch nicht, muss die Seite das sagen, statt kaputtzugehen.
+5. **Gespeichertes:** Spielstände im `localStorage`, Online-Welten und Konten gehören den Spielern. Alte Stände müssen weiter laden oder von selbst umziehen, kein selbst gebauter Block darf verschwinden. Die Reihenfolge der Blöcke in `mcwelt.js` ist das Speicherformat: Neues nur hinten anhängen. Umzüge an einer Kopie prüfen.
+6. **Fremde Adressen:** Die Content-Security-Policy in `index.html` erlaubt nur bestimmte Quellen und keine Skripte im HTML.
+7. **`altbrowser.js`** muss auch ein uralter Browser verstehen: kein `const`, keine Pfeilfunktionen, keine Vorlagen mit Backticks.
+8. **Prüfen:** Tests laufen lassen und das Ergebnis im Browser ansehen: Konsole leer, Deutsch und Englisch, Computer und Handybreite. CSS sehen die Tests nicht.
+
+## Prüfwerte
+
+Die Tests spielen mit festem Zufall und vergleichen Spielstand, Bild, Anzeige und Klang mit `tests/werte/`. Schlägt ein Vergleich fehl, zuerst klären, warum. `PRUEFWERTE=neu` nur, wenn die Änderung gewollt ist, danach `git diff tests/werte` durchsehen. Zieht bei einem Umbau ein Name im Spielstand um, wird das in `tests/werkzeug.js`, `tests/mensch.js` und den Tests nachgezogen.
+
+## Fallen
+
+- **Alte Fassung im Browser:** Nach dem Veröffentlichen liefert GitHub bis zu zehn Minuten lang den alten Stand. Erst frisch laden, dann nach Fehlern suchen.
+- **Kommentar schluckt Code:** Ein `//` mitten in einer langen Zeile hat schon mehrmals Code verschwinden lassen, ohne Fehlermeldung, einmal bis auf die echte Seite. Vor dem Hochladen alle JS-Dateien darauf durchsehen, die Tests suchen nicht danach.
+- **Hintergrund-Tab:** Ist das Fenster verdeckt, rechnet der Browser kaum Bilder. Das sieht im Test wie ein Spielfehler aus.
+- **Nur ein Rechner gleich:** Zufall und Landschaft müssen in Node, Chrome, Safari und im Server (JavaScriptCore) dasselbe ergeben. Ein grüner Test in Node beweist das nicht allein.
+- **Test statt Spiel kaputt:** Viele rote Prüfungen lagen am Prüfaufbau (alter Testserver, Zufall ohne Saat, nachgebauter Browser). Erst nachweisen, dann das Spiel ändern. Umgekehrt muss eine neue Prüfung an einem eingebauten Fehler zeigen, dass sie anschlägt.
+- **CSS-Klassen** gelten für die ganze Seite. Gleiche Namen in zwei Bereichen haben schon das Layout zerschossen.
+
+## Bekannte Fehler, noch nicht behoben
+
+- Minecraft online, Kreativ: Wer sehr hoch über den oberen Rand fliegt, wird vom Server getrennt.
+- Minecraft auf Englisch: Ein einzelner Schleimwürfel heißt „Slime cubes“.
+- Letzte Insel 3D: Wer sich an einer Kante neben Haus oder Wand hochzieht, rutscht in die Wand, wird herausgeschoben und online vom Server zurückgesetzt. Das liegt an den Regeln, nicht an der Prüfung.
+- Letzte Insel 3D: Nahe an Bäumen oder Wänden verdeckt die Kamera die Figur. Dafür ist ein eigener Auftrag geplant.
+
+## Veröffentlichen
+
+- Die echte Seite ist <https://justusswf-glitch.github.io/Meine-Seite/> und kommt aus dem Repository von `justusswf-glitch`. `Master3307/Meine-Seite` ist ein Fork ohne eigene Pages: Ein Push dorthin ändert die echte Seite nicht.
+- Der Fork hinkt oft hinterher. Vor der Arbeit mit dem Original vergleichen, `main` bewegt sich dort schnell.
+- Vor jedem Push prüfen, dass keine Passwörter, Schlüssel, Spielerdaten oder privaten Pfade in den Commits stehen. `FORTNITE_API_KEY` und der Tunnel-Schlüssel gehören nie ins Repository.
+- Justus' Commits sollen die anonyme GitHub-Adresse tragen, nicht die private E-Mail. Vor dem Push prüfen.
+- `stats.json` schreibt die GitHub-Action jeden Tag selbst, darum vor dem Push den neuesten Stand holen. Von Hand höchstens `name` und `season` ändern: Die Schnittstelle nennt keinen Season-Namen, bei einer neuen Season steht dort sonst „Aktuelle Season“. Die Werte kommen von fortnite-api.com, weil fortnite.gg automatische Abrufe sperrt. Das nicht umgehen.
+- Nach Änderungen an den Server-Dateien muss auf Justus' Mac `server/einrichten.sh` laufen, direkt nach dem Push, damit Seite und Server zusammenpassen. Vorher Welten und Konten sichern und nachsehen, ob jemand spielt: Der Neustart bricht laufende Runden ab. Von einem anderen Rechner aus geht das nicht, dann darauf hinweisen.
+- Danach prüfen: Action grün, Live-Dateien gleich wie im Repository, alle drei Spiele starten allein und online, „Letzte Insel“ in 2D und 3D. Geht etwas schief, Seite und Server gemeinsam zurücksetzen.

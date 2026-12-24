@@ -1,0 +1,3 @@
+# Testdaten des lokalen Spielservers, siehe tests/testserver.js
+/.testserver/
+/.stand/

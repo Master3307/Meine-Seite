@@ -75,7 +75,9 @@ node --test tests/mc.test.js       # nur eine Datei
 PRUEFWERTE=neu node --test         # Prüfwerte neu schreiben, siehe unten
 ```
 
-Der Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit `?server=http://127.0.0.1:8787` einen lokalen Server. Nie gegen den echten Server testen und in den gemeinsamen Minecraft-Welten nichts bauen oder zerstören.
+`node tests/testserver.js` startet Seite und Spielserver zusammen, ohne Mac, zum Ausprobieren des Online-Modus. Es führt dieselben Regeln aus wie der echte, liest die Grenzen aus `server.swift` und schreibt nach `.testserver/`. Kommt in `server.swift` eine Schnittstelle dazu, muss sie auch dort hinein. Es rechnet mit Node, also schneller als der echte Server.
+
+Der echte Spielserver läuft nur auf macOS (Swift). Eine lokale Seite nimmt mit `?server=http://127.0.0.1:8787` einen lokalen Server. Nie gegen den echten Server testen und in den gemeinsamen Minecraft-Welten nichts bauen oder zerstören.
 
 ## Aufbau
 

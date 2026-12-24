@@ -43,6 +43,14 @@ Dann <http://localhost:8000> im Browser öffnen.
 
 ## Tests
 
+### Mit Online-Modus
+
+```bash
+node tests/testserver.js
+```
+
+Startet Seite und Spielserver zusammen auf diesem Rechner, auch ohne Mac. Es braucht nur Node. Das Programm nennt die Adresse, die man im Browser öffnet. Mit dem echten Server auf Justus' Mac hat es nichts zu tun: Welten und Testkonten liegen im Ordner `.testserver/`, den Git nicht mitnimmt. Wer ihn löscht, fängt von vorne an. Ein anderer Port geht mit `--port 9000`, ein anderer Ordner mit `--daten`.
+
 ```bash
 node --test
 ```
@@ -81,6 +89,7 @@ server/                     Spielserver für den Online-Modus, läuft nicht auf 
 tests/                      Prüfungen für Seite und Server, starten mit: node --test
 .github/scripts/update_stats.py   Holt neue Werte von fortnite-api.com
 .github/workflows/stats.yml       Startet das Skript täglich
+tests/testserver.js         Seite und Spielserver zusammen auf dem eigenen Rechner
 .github/workflows/tests.yml       Startet die Tests bei jedem Push
 ```
 

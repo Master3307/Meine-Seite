@@ -759,7 +759,7 @@ GAMES.fn3 = (() => {
     let dx = b.go ? b.go.x - e.x : 0, dy = b.go ? b.go.y - e.y : 0;
     const m = Math.hypot(dx, dy), tg = b.tg;
     // aufhelfen: stehen bleiben, nicht schießen
-    if (b.goT === 'hilfe' && b.go.down && !b.go.dead && m < 52 && Math.abs(b.go.z - e.z) < NAH3) {
+    if (b.goT === 'hilfe' && b.go.down && !b.go.dead && m < 52 && X.helfbar(e, b.go)) {
       e.mv = false;
       e.hilft = b.go;
       e.a = X.turn(e.a, Math.atan2(dy, dx), dt * 5);
@@ -968,12 +968,6 @@ GAMES.fn3 = (() => {
       X.ring(z.x, z.y, z.r + 14, 0.35, '#d9b3ff');
     }
   }
-  /* Aufhelfen wie in 2D, aber nur auf etwa gleicher Höhe: nicht vom Boden aus jemandem auf dem Dach */
-  const NAH3 = 1.3,
-    retten3 = p => {
-      const o = X.retten(p);
-      return o && Math.abs(o.z - p.z) < NAH3 ? o : null;
-    };
   function feinde3(dt) {
     for (const e of g.men) {
       if (e.mensch || !X.lebt(e)) continue;
@@ -981,10 +975,7 @@ GAMES.fn3 = (() => {
       e.boss ? king3(e, dt) : bot3(e, dt);
     }
     X.storm(dt);
-    if (g.tg > 1) {
-      for (const e of g.men) if (e.mensch && e.hilft && Math.abs(e.hilft.z - e.z) >= NAH3) e.hilft = null;
-      X.bluten(dt);
-    }
+    if (g.tg > 1) X.bluten(dt);
   }
   function umwelt3(dt) {
     if (g.zone.length) {
@@ -1046,61 +1037,6 @@ GAMES.fn3 = (() => {
     e.wet ? X.sfx.splash(e) : X.sfx.land(e);
   }
 
-  /* ---------- Beute und Truhen: wie in 2D, aber nur auf etwa gleicher Höhe ---------- */
-  const hz = o => o.z3 ?? (o.z3 = oben(o.x, o.y)); // Höhe einer Truhe oder eines Gegenstands, fest für die Runde
-  function pickup3(p) {
-    const I = g.I;
-    let offer = null, weg = false;
-    for (const o of I.items) {
-      if (
-        o.z > 0 ||
-        dist(o, p) > (o.big || o.k === 'kr' ? 42 : 34) ||
-        Math.abs(hz(o) - p.z) > 0.9 ||
-        (g.on && o.k !== 'w')
-      )
-        continue;
-      if (o.k === 'w') {
-        const f = p.w.indexOf(null),
-          same = p.w.findIndex(x => x && x.k === o.w.k && x.r < o.w.r);
-        if (f < 0 && same < 0) {
-          if (!offer || o.w.r > offer.w.r) offer = o;
-          continue;
-        }
-        if (g.on) continue;
-        if (f >= 0) {
-          p.w[f] = o.w;
-          if (!p.w[p.i] || o.w.r > 4) p.i = f;
-        } else p.w[same] = o.w;
-      } else if (o.k === 'kr') p.crown = true;
-      else if (o.k === 'sh' && p.sh < 100) p.sh = Math.min(100, p.sh + (o.big ? 100 : 50));
-      else if (o.k === 'hp' && p.hp < 100) p.hp = Math.min(100, p.hp + (o.big ? 100 : 45));
-      else if (o.k === 'wd' && p.wood < 200) p.wood = Math.min(200, p.wood + (o.big ? 100 : 30));
-      else continue;
-      o.gone = weg = true;
-      X.genommen(p, o);
-    }
-    if (weg) I.items = I.items.filter(o => !o.gone);
-    return offer;
-  }
-  function truhen3(ps, dt) {
-    for (const c of g.I.chests) {
-      if (c.open) continue;
-      const p = ps.find(p => dist(c, p) < (c.king ? 60 : 46) && Math.abs(hz(c) - p.z) < 0.9);
-      if (!p) {
-        if (c.p > 0) c.p = Math.max(0, c.p - dt);
-      } else if (c.lock) {
-        if (p === g.p && (g.zu = (g.zu || 0) - dt) <= 0) {
-          g.zu = 3;
-          X.say('Verschlossen. Erst musst du RxttenKoenig besiegen.', 2200);
-        }
-      } else if (c.p < 1 && (c.p += dt / 0.55) >= 1) {
-        p.truhen = (p.truhen || 0) + 1;
-        if (g.on) c.p = 1;
-        else X.oeffnen(c);
-      }
-    }
-  }
-
   /* ---------- Ein Schritt auf dem Server ---------- */
   /* Menschen bewegen sich selbst (der Server prüft nur), alles andere rechnet er hier. T ist die Serverzeit. */
   function schritt3(dt, T) {
@@ -1130,9 +1066,9 @@ GAMES.fn3 = (() => {
         e.heiss = 0.35;
         X.hurt(e, 7, null);
       }
-      e.offer = e.dead || e.down ? null : pickup3(e);
+      e.offer = e.dead || e.down ? null : X.pickup(e);
     }
-    truhen3(
+    X.truhen(
       ps.filter(e => X.lebt(e) && !e.down),
       dt
     );
@@ -1147,6 +1083,10 @@ GAMES.fn3 = (() => {
       }
   }
 
+  /* Die Fassung mit Höhe für g.raum. Was die Teile tun, steht bei der flachen Fassung in fn.js */
+  const hoch = {
+    oben,
+  };
   return {
     regeln: {
       STUFE,
@@ -1169,9 +1109,6 @@ GAMES.fn3 = (() => {
       SEE,
       steg,
       grund,
-      hz,
-      pickup3,
-      truhen3,
       hoehe,
       mund,
       auge,
@@ -1201,7 +1138,6 @@ GAMES.fn3 = (() => {
       king3,
       knall3,
       feinde3,
-      retten3,
       umwelt3,
       ab3,
       gleiten3,
@@ -1213,6 +1149,7 @@ GAMES.fn3 = (() => {
       set g(v) {
         g = v;
         X.g = v;
+        if (v) v.raum = hoch;
       },
       set sende(f) {
         sende = f;

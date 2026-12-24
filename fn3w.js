@@ -677,7 +677,7 @@ const F3W = (() => {
     const L = [...W.glow];
     for (const c of I.chests) {
       if (!vis(c.x, c.y, 50, 3000)) continue;
-      const h = rg.hz(c) * ST, s = c.king ? 1.45 : 1;
+      const h = x.liegt(c) * ST, s = c.king ? 1.45 : 1;
       put(
         satz(c.king ? 'ktruhe' : 'truhe', c.king ? Mo.koenigstruhe : Mo.truhe, 2),
         c.x,
@@ -703,7 +703,7 @@ const F3W = (() => {
       if (!vis(o.x, o.y, 30, 2200)) continue;
       const top = o.k === 'kr' || (o.k === 'w' && o.w.r > 4),
         s = (o.big || top ? 1.35 : 1) * 1.7,
-        h = rg.hz(o) * ST + 16 + Math.sin(t * 4 + o.x) * 3;
+        h = x.liegt(o) * ST + 16 + Math.sin(t * 4 + o.x) * 3;
       const m = o.k === 'w' ? Mo.waffe[o.w.k] && Mo.waffe[o.w.k][o.w.r] : Mo.sache[o.k] || Mo.sache.wd;
       if (!m) continue;
       put(satz('it' + (o.k === 'w' ? o.w.k + o.w.r : o.k), m), o.x, h, o.y, t * 1.6 + o.x, s, s, s, 0);

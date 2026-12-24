@@ -575,7 +575,7 @@
       }
     } else if (g.mode === 'run') {
       R.takt3(p, dt);
-      const o = p.down ? null : R.retten3(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
+      const o = p.down ? null : X.retten(p), hilf = !!o && (ST.keys.has('KeyE') || !!g.halte);
       X.hilfe(o, hilf);
       if (hilf) m.x = m.y = 0;
       const feuert = (fire || klick || feuerT) && !!p.w[p.i] && !hilf;
@@ -613,8 +613,8 @@
       klick = false;
       if (p.down) X.angebot(null);
       else {
-        R.truhen3([p], dt);
-        X.angebot(R.pickup3(p));
+        X.truhen([p], dt);
+        X.angebot(X.pickup(p));
       }
     } else if (g.mode === 'seh') {
       if (!g.on && (!g.auge || g.auge.dead)) {
@@ -1515,7 +1515,7 @@
       bauen3();
       return;
     }
-    if (c === 'KeyE' && !R.retten3(g.p)) {
+    if (c === 'KeyE' && !X.retten(g.p)) {
       X.swap();
       return;
     }

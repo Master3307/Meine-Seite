@@ -3485,8 +3485,15 @@ GAMES.fn = (() => {
   }
   /* Neue Runde auf der Insel I: Flugroute und erster Kreis. Alles auf der Insel bekommt eine Nummer, damit Server und
      Browser dasselbe meinen. */
+  /* Was in 2D und 3D wirklich verschieden ist. Alles andere steht einmal und fragt g.raum. Jede Runde beginnt mit
+     dieser Fassung, fn3r.js tauscht sie gegen die mit Höhe aus.
+     oben(x, y): so hoch liegt dort etwas */
+  const flach = {
+    oben: H,
+  };
   function runde(I, lv, a = rnd(0, TAU), q = rnd(-600, 600)) {
     g = {
+      raum: flach,
       I, lv, mode: 'fly', tg: 1, teams: [], bul: [], fx: [], txt: [], zone: [], all: [], npc: [], men: [], time: 0,
       red: 0, shake: 0, tempo: 0.3, big: false, loc: '', locT: 0, wb: 0, wa: 0, nr: 0,
       fly: { t: 0, a, ox: -Math.sin(a) * q, oy: Math.cos(a) * q }, plane: { x: 0, y: 0, a },
@@ -4277,7 +4284,7 @@ GAMES.fn = (() => {
     return b;
   };
   /* Höhe, in der eine Truhe oder ein Gegenstand liegt. Sie bleibt für die ganze Runde gleich */
-  const liegt = o => o.z3 ?? (o.z3 = H(o.x, o.y)),
+  const liegt = o => o.z3 ?? (o.z3 = g.raum.oben(o.x, o.y)),
     // Beute und Truhen erreicht man nur auf etwa gleicher Höhe, nicht über eine Kante hinweg
     greifbar = (p, o) => Math.abs(liegt(o) - p.z) < 0.9;
   /* Sachen am Boden einsammeln. Zurück kommt die Waffe, gegen die man tauschen könnte. Online sucht der Browser nur
@@ -6416,6 +6423,7 @@ GAMES.fn = (() => {
       fall,
       nieder,
       auf,
+      helfbar,
       bluten,
       clear,
       give,
@@ -6462,6 +6470,7 @@ GAMES.fn = (() => {
       sieg,
       knall,
       pickup,
+      liegt,
       genommen,
       angebot,
       tausch,

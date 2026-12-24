@@ -22,14 +22,15 @@ const fn = (() => {
   ];
   const KUGEL = ['x', 'y', 'z', 'vx', 'vy', 'vz'], STURM = ['x', 'y', 'r', 'nx', 'ny', 'nr', 'ph', 'wait', 'sh'];
 
+  const FLACH = { vz: 0, pt: 0 }; // fehlt das in einer 2D-Runde, zählt es als 0
   function stand(g) {
     const I = g.I;
     return [
       g.mode,
       g.time,
       nimm(g.st, STURM),
-      g.men.map(e => [nimm(e, FIGUR), e.w.map(w => nimm(w, ['k', 'r', 'm']))]),
-      g.bul.map(b => nimm(b, KUGEL)),
+      g.men.map(e => [nimm({ ...FLACH, ...e }, FIGUR), e.w.map(w => nimm(w, ['k', 'r', 'm']))]),
+      g.bul.map(b => nimm({ ...FLACH, ...b }, KUGEL)),
       I.items.map(o => nimm(o, ['id', 'x', 'y', 'k', 'r'])),
       I.ob.map(o => [o.id, o.hp]),
       I.chests.map(c => !!c.open),

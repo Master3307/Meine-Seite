@@ -77,12 +77,36 @@ konto.js                    Konto, Freunde, Profil, Bestenliste und Erfolge auf 
 bf.js                       Battlefront-Welt: „Stellung halten“, Regeln auch auf dem Server
 bfbild.js                   Battlefront: malt Karten, Schiffe und Katastrophen
 bfklang.js                  Battlefront: Klänge, Umgebungsgeräusche und Musik, alles aus Code
-fn.js                       Fortnite-Welt: „Letzte Insel“ in 2D
-fn3r.js                     Fortnite 3D: Regeln mit Höhe (Springen, Klettern, Gleiter, Schüsse), auch auf dem Server
-fn3m.js                     Fortnite 3D: Modelle aus Grundformen (Figuren, Häuser, Bäume …)
-fn3g.js                     Fortnite 3D: WebGL2-Grafik mit Licht, Schatten, Nebel und Wasser
-fn3w.js                     Fortnite 3D: baut die Insel als 3D-Welt
-fn3d.js                     Fortnite 3D: Kamera, Steuerung, Anzeige und FPS-Anzeige
+spiele/fn/                  Fortnite-Welt: „Letzte Insel“. Diese Regeln laufen auch auf dem Server:
+  werte.js                    Waffen, Farben, Stufen, Sturm, Bewegungswerte und Landschaften
+  gelaende.js                 Umrisse, Hügel, Höhe und Wasser an einer Stelle, Raster der Hindernisse
+  leute.js                    Figuren und Teams: Schaden, zu Boden gehen, Hilfe, ausscheiden
+  bewegung.js                 Haltung, Ausdauer, Klettern, Laufen, Absprung und Landung
+  beute.js                    Waffen auslosen, aufheben, Truhen, Holz
+  schuss.js                   Feuern, Nachladen, Wände, Flug und Treffer der Kugeln
+  ki.js                       Computer-Mitspieler
+  boss.js                     RxttenKoenig und seine Wachen
+  insel.js                    baut aus der Saat die Insel
+  runde.js                    Ablauf einer Runde, Teams, Kreis und Sturm
+  3d/hoehe.js                 was mit Höhe anders ist: Springen, Klettern, Gleiter, Schüsse in 3D
+spiele/fn/                  „Letzte Insel“, nur im Browser:
+  klang.js, effekte.js        Klänge, und was man von einem Ereignis sieht und hört
+  2d/                         malt die Insel von oben: zeichnen, boden, bauten, figuren, dinge, bilder, bild
+  karte.js, anzeige.js        kleine und große Karte, Leisten und Ansagen, in 2D und 3D
+  lobby.js                    Bild hinter dem Menü
+  online.js                   Runde und Warteraum über den Server
+  schritt.js                  ein Schritt der eigenen Figur, soweit er in 2D und 3D gleich ist
+  spiel.js                    Start und Ende, dazu Kamera, Zielen und Eingabe in 2D
+spiele/fn/3d/               „Letzte Insel“ in 3D, nur im Browser (außer hoehe.js):
+  modelle.js, bauten.js       Modelle aus Grundformen: Figuren, Bäume, Waffen und Truhen, dazu Häuser und Mauern
+  shader.js, grafik.js        WebGL2-Grafik mit Licht, Schatten, Nebel und Wasser
+  welt.js                     baut die Insel als 3D-Welt, dazu die Tageszeit
+  kamera.js, szene.js         Kamera und Zielen, und was in einem Bild zu sehen ist
+  tempo.js                    FPS-Anzeige und die Grafikstufe „Auto“
+  eingabe.js, anzeige.js      Maus, Tasten und Finger, Namen, Zahlen und Fadenkreuz
+  online.js, spiel.js         was online mit Höhe anders ist, ein Schritt mit Kamera und Zielen
+  webgl.js                    kann der Browser 3D, und was hilft, wenn nicht
+  start.js                    Menü, Start und Ende
 mcwelt.js                   Minecraft: Regeln, Blöcke, Rezepte, Tiere und die Landschaft aus der Saat, auch auf dem Server
 mcbild.js                   Minecraft: malt Blöcke, Dinge, Werkzeug, Tiere und Figuren
 mcnamen.js                  Minecraft: wie unsere Blöcke, Dinge und Klänge in Minecraft und in Texturpaketen heißen

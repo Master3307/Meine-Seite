@@ -91,10 +91,10 @@ function mitTon(welt) {
 test('Letzte Insel: jeder Klang am Mischpult', () => {
   const { r, zeilen, hoere } = mitTon('fn'), G = r.spiel;
   G.act('start', r.js('document').getElementById('menu'));
-  const g = G.regeln.g, p = g.p, sfx = G.innen.sfx, da = { x: p.x + 120, y: p.y - 60, hal: 0 };
+  const FN = r.js('FN'), p = FN.g.p, { sfx } = FN.klang, da = { x: p.x + 120, y: p.y - 60, hal: 0 };
   for (const k of Object.keys(sfx)) {
     if (k === 'shot') {
-      for (const w of Object.keys(G.regeln.WP)) {
+      for (const w of Object.keys(FN.werte.WP)) {
         hoere(`shot ${w} ich`, () => sfx.shot(p, w));
         hoere(`shot ${w} andere`, () => sfx.shot(da, w));
       }

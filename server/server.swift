@@ -214,8 +214,10 @@ final class Server {
         js.setObject(wirt, forKeyedSubscript: "wirt" as NSString)
 
         for name in [
-            "umgebung.js", "gemeinsam/kern.js", "gemeinsam/klang.js", "gemeinsam/buehne.js", "fn.js", "fn3r.js", "mcwelt.js",
-            "bf.js", "erfolge.js", "raeume.js", "konten.js",
+            "umgebung.js", "gemeinsam/kern.js", "gemeinsam/klang.js", "gemeinsam/buehne.js", "spiele/fn/werte.js",
+            "spiele/fn/gelaende.js", "spiele/fn/leute.js", "spiele/fn/bewegung.js", "spiele/fn/beute.js",
+            "spiele/fn/schuss.js", "spiele/fn/ki.js", "spiele/fn/boss.js", "spiele/fn/insel.js", "spiele/fn/runde.js",
+            "spiele/fn/3d/hoehe.js", "mcwelt.js", "bf.js", "erfolge.js", "raeume.js", "konten.js",
         ] {
             let datei = o.programm.appendingPathComponent(name)
             guard let code = try? String(contentsOf: datei, encoding: .utf8) else {

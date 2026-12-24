@@ -494,8 +494,11 @@ const dienst = (() => {
   const welten = { U4: bauwelt('welt-ueberleben', 'überleben'), K4: bauwelt('welt-kreativ', 'kreativ') };
 
   /* ---------- Fortnite: Warteraum und laufende Runden ---------- */
-  const F = GAMES.fn.regeln,
-    F3 = GAMES.fn3.regeln,
+  // F: alle Regeln in einem Objekt, jeder Name kommt nur einmal vor. F3: was mit Höhe anders ist
+  const F = Object.assign(
+      {}, FN.werte, FN.gelaende, FN.leute, FN.bewegung, FN.beute, FN.schuss, FN.insel, FN.runde
+    ),
+    F3 = FN.hoehe,
     PLATZ = 16,
     RUNDEN = 6,
     SICHT = 1100,
@@ -503,7 +506,6 @@ const dienst = (() => {
     G = Math.round,
     W = a => G((((a % TAU) + TAU) % TAU) * 1000),
     art = k => F.WK.indexOf(k);
-  F.stumm();
   const farbe = ps => {
     const da = [...ps].map(p => p.c);
     let c = 0;
@@ -621,7 +623,8 @@ const dienst = (() => {
     warte3 = [null, raum(1, 1), raum(2, 1), raum(3, 1), raum(4, 1)];
   /* Eine Runde. ps sind die Verbindungen, p.e ist die Figur dazu, p.auge die, der jemand nach dem Ausscheiden zuschaut.
      */
-  /* d3: dieselbe Runde in 3D. Dann rechnen die Regeln aus fn3r.js, jede Stelle hat eine Höhe, Schüsse eine Neigung. */
+  /* d3: dieselbe Runde in 3D. Dann rechnen die Regeln aus 3d/hoehe.js mit: Jede Stelle hat eine Höhe, Schüsse eine
+     Neigung. */
   function insel(leute_, lv, M, leer, d3) {
     const WR = d3 ? warte3 : warte,
       ps = new Set(leute_),
@@ -632,7 +635,7 @@ const dienst = (() => {
       I = F.saat(saat, F.island),
       quer = F.quer(I);
     F.runde(I, F.LV[lv], a, q);
-    const g = F.g;
+    const { g } = FN;
     g.mode = 'run';
     g.tg = M;
     g.fly.t = -1.5;
@@ -703,27 +706,12 @@ const dienst = (() => {
     };
     const melde = {
       // was die Regeln melden, geht an alle, die es sehen oder hören können
-      f(e, x, y, k, r, s) {
-        nah({ x, y }, F.WP[k].rng + 750, ['f', e.id, G(x), G(y), W(e.a), art(k), r, ...s.map(d => G(d * 1000))], e.wer);
-      },
-      f3(e, x, y, z, k, r, s, sv) {
-        nah(
-          { x, y },
-          F.WP[k].rng + 750,
-          [
-            'f',
-            e.id,
-            G(x),
-            G(y),
-            G(z * 100),
-            W(e.a),
-            G(clamp(e.pt || 0, -1.4, 1.4) * 1000),
-            art(k),
-            r,
-            ...s.flatMap((d, i) => [G(d * 1000), G((sv[i] || 0) * 1000)]),
-          ],
-          e.wer
-        );
+      f(e, x, y, z, k, r, s, sv) {
+        const kopf = d3
+            ? [G(x), G(y), G(z * 100), W(e.a), G(clamp(e.pt || 0, -1.4, 1.4) * 1000)]
+            : [G(x), G(y), W(e.a)],
+          kugeln = d3 ? s.flatMap((d, i) => [G(d * 1000), G((sv[i] || 0) * 1000)]) : s.map(d => G(d * 1000));
+        nah({ x, y }, F.WP[k].rng + 750, ['f', e.id, ...kopf, art(k), r, ...kugeln], e.wer);
       },
       it(o) {
         alle(ps, ['it', o.id, G(o.x), G(o.y), o.k, ...(o.k === 'w' ? [art(o.w.k), o.w.r, o.w.m] : [o.big ? 1 : 0])]);
@@ -799,11 +787,12 @@ const dienst = (() => {
         an(e, 'stoss', G(x), G(y));
       },
     };
-    const funk = (art, ...m) => melde[art](...m),
+    // was hier fehlt, zeigt jeder Browser von selbst
+    const funk = (art, ...m) => melde[art] && melde[art](...m),
       hinein = () => {
-        F.g = g;
-        F.funk = funk;
-        if (d3) F3.g = g;
+        FN.g = g;
+        FN.funk = funk;
+        if (d3) g.raum = F3.raum;
       };
     const ab = e => {
       const P = g.plane;
@@ -849,7 +838,11 @@ const dienst = (() => {
       const d = Math.hypot(x - e.x, y - e.y), luft = e.air > 0, T = uhr(), z = { x, y };
       e.a = a / 1000;
       if (!luft) F.shove(z);
-      if (!(luft ? p.flug : e.down ? p.kriech : p.weg).nimm(d) || Math.hypot(z.x - x, z.y - y) > 17) {
+      if (
+        !(luft ? p.flug : e.down ? p.kriech : p.weg).nimm(d) ||
+        Math.hypot(z.x - x, z.y - y) > 17 ||
+        !(luft || frei2(e, x, y))
+      ) {
         if (T - (p.korr || 0) > 0.15) {
           p.korr = T;
           an(e, 'zurueck', G(e.x), G(e.y));
@@ -896,18 +889,22 @@ const dienst = (() => {
           return o > h - 0.08 && o < p.zk + F3.KLETTER + 0.35;
         });
     /* Höchster Boden auf dem Weg zum neuen Ort (oder etwas zum Draufstehen), höchstens so hoch wie die Füße. Auch dicht
-       daneben: die Orte sind gerundet, und der Weg war nicht genau gerade */
-    const DANEBEN = [[0, 0], [-2, -2], [2, -2], [-2, 2], [2, 2]],
+       daneben (r): die Orte sind gerundet, und der Weg war nicht genau gerade. Wer sich kaum bewegt, bekommt nur die
+       Rundung, sonst könnte man neben einer Kante in der Luft stehen */
+    const DANEBEN = [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]],
       stufe = (e, x, y, h) => {
-        const n = Math.max(1, Math.ceil(Math.hypot(x - e.x, y - e.y) / 4)), m = Math.max(e.z, h) + 0.05;
+        const weg = Math.hypot(x - e.x, y - e.y),
+          n = Math.max(1, Math.ceil(weg / 4)),
+          r = Math.min(2, 0.75 + weg / 4),
+          m = Math.max(e.z, h) + 0.05;
         let s = -9;
         for (let i = 0; i <= n; i++) {
           const u = e.x + ((x - e.x) * i) / n, v = e.y + ((y - e.y) * i) / n;
           for (const [c, d] of DANEBEN) {
-            const b = F3.boden(u + c, v + d, m - F3.STEP);
+            const b = F3.boden(u + c * r, v + d * r, m - F3.STEP);
             if (b > s && b <= m) s = b;
           }
-          const o = F3.oben(u, v, F3.RS + 3);
+          const o = F3.oben(u, v, F3.RS + 1 + r);
           if (o > s && o <= m) s = o;
         }
         return s;
@@ -949,6 +946,17 @@ const dienst = (() => {
             q = { z: i === n ? h : Math.min(z, Math.max(w, F3.oben(u, v)) + SPRUNG), jung };
           if (F3.drin3(q, u, v, 17).some(o => !schon.includes(o))) return false;
         }
+        return true;
+      },
+      /* Dasselbe in 2D, ohne Höhe. -2 heißt: tiefer als 17 im Hindernis, denn die Figur ist 15 breit. Das Ziel selbst
+         prüft gehe */
+      frei2 = (e, x, y) => {
+        const n = Math.ceil(Math.hypot(x - e.x, y - e.y) / 8),
+          jung = uhr() - JUNG,
+          drin = (u, v) => F.at(u, v).filter(o => !(o.ab > jung) && F.hitBox(o, u, v, -2)),
+          schon = drin(e.x, e.y);
+        for (let i = 1; i < n; i++)
+          if (drin(e.x + ((x - e.x) * i) / n, e.y + ((y - e.y) * i) / n).some(o => !schon.includes(o))) return false;
         return true;
       };
     const TIEF = -1.5; // so tief liegt kein Boden auf der Insel (gemessen: -1 in Senken)
@@ -1152,7 +1160,7 @@ const dienst = (() => {
           return;
         }
         const vor = e.cd;
-        F3.feuer3(e, s, sv, clamp(uhr() - T / 1000, 0, 0.35));
+        F.feuer(e, s, sv, clamp(uhr() - T / 1000, 0, 0.35));
         e.cd += clamp(vor, -0.06, 0.09);
       },
       w(p, e, x, y, z, a) {
@@ -1185,14 +1193,16 @@ const dienst = (() => {
         const w = e.w[e.i], K = w && F.WP[w.k];
         if (!K || e.air > 0 || e.down) return;
         gehe(p, e, x, y, a);
-        if (s.length !== (K.p || 1)) throw UNFUG;
-        const m = Math.ceil(K.spr * 1000);
-        s = s.map(d => ganz(d, -m, m) / 1000);
+        if (s.length > 8) throw UNFUG;
+        for (const d of s) ganz(d, -2000, 2000);
         ganz(T, 0, 1e15);
-        if (F.voll(e)) {
+        // abgelehnt, oder der Schuss kam noch mit der alten Waffe: der Browser bekommt den echten Stand
+        const m = Math.ceil(K.spr * 1000);
+        if (F.voll(e) || s.length !== (K.p || 1) || s.some(d => d < -m || d > m)) {
           waffen(e, e.rel || 0);
           return;
         }
+        s = s.map(d => d / 1000);
         if (e.rel > 0 && e.rel < 0.16) {
           e.rel = 0;
           w.m = K.mag;
@@ -1202,7 +1212,7 @@ const dienst = (() => {
           return;
         }
         const vor = e.cd;
-        F.feuer(e, s, clamp(uhr() - T / 1000, 0, 0.35));
+        F.feuer(e, s, [], clamp(uhr() - T / 1000, 0, 0.35));
         e.cd += clamp(vor, -0.06, 0.09);
       },
       r(p, e) {
@@ -1290,8 +1300,7 @@ const dienst = (() => {
         if (aus) return;
         hinein();
         for (const { e } of ps) F.kraft(e, F.haltung(e) % 2 ? dt : dt * 1.15);
-        if (d3) F3.schritt3(dt, T);
-        else F.schritt(dt, T);
+        F.schritt(dt, T);
         if (aus) return;
         // wer schläft, springt am Ende der Insel
         const P = g.plane,

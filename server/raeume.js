@@ -24,8 +24,9 @@ function bauwelt(datei,mode){
   try{
     const d=JSON.parse(alt||'null');
     if(d&&Number.isInteger(d.s)){g=M.neueWelt(mode,d.s);g.alt=M.alteWelt(d.alt);M.g=g;M.ausText(d.e);g.v1=M.v1Von(d.v1);g.dr=d.dr|0;
-      if(!('v1'in d)){M.altesLand();neu=true;kopie='-alt2';wirt.log(datei+': rund um alle Bauten bleibt die Landschaft, weiter draußen ist sie neu')}}
-    else if(d&&d.top.length===200&&d.m.length===200*58){g=M.neueWelt(mode,Math.random()*2**32);M.g=g;M.uebernimm(M.altText(d.m),d.top,200);neu=true;kopie='-alt';wirt.log(datei+' ist jetzt endlos, die Bauten sind noch da')} // Welt der Fassung mit festen Rändern
+      if(!('v1'in d)){M.altesLand();neu=true;kopie='-alt2';wirt.log(datei+': rund um alle Bauten bleibt die Landschaft, weiter draußen ist sie neu')}
+      if(!d.oh){M.hausWeg();neu=true;if(kopie==='-kaputt')kopie='-alt3';wirt.log(datei+': das Starthaus ist weg, alle Bauten sind noch da')}}
+    else if(d&&d.top.length===200&&d.m.length===200*58){g=M.neueWelt(mode,Math.random()*2**32);M.g=g;M.uebernimm(M.altText(d.m),d.top,200);M.hausWeg();neu=true;kopie='-alt';wirt.log(datei+' ist jetzt endlos, die Bauten sind noch da')} // Welt der Fassung mit festen Rändern
     if(g){g.id=String(d.id);g.day=+d.day||.2}}catch(e){g=null;kopie='-kaputt';wirt.log(datei+' ist unlesbar, es gibt eine neue Welt')}
   if(alt&&(neu||!g)&&!wirt.speichere(datei+kopie,alt))throw new Error(datei+': die alte Fassung ließ sich nicht aufheben'); // lieber gar kein Start als verlorene Bauten
   if(!g){g=M.neueWelt(mode,Math.random()*2**32);g.id=Math.random().toString(36).slice(2,10);neu=true}
@@ -91,7 +92,7 @@ function bauwelt(datei,mode){
         sag(p,'t',rund(T),da,g.crit.filter(e=>{const A=M.MOB[e.typ],r=A.boss||A.ding?130:34;return Math.abs(e.x-p.x)<r&&Math.abs(e.y-p.y)<r}).map(e=>[e.id,TIER.indexOf(e.typ),Math.round(e.x*C),Math.round(e.y*C),(e.gr?1:0)|(e.b?2:0)|(e.zu>0?4:0)|(e.f>0?8:0),M.MOB[e.typ].boss?e.hp:0]))}},
     pflege(){for(const p of[...ps.values()]){if(uhr()-p.aktiv>1200)wirt.trenne(p.nr,4001);else if(uhr()-p.mz.t>120)melde(p)}if(neu&&uhr()-gesichert>15)this.sichern()},
     sichern(){
-      if(!neu)return;M.g=g;const s=JSON.stringify({v:2,id:g.id,s:g.s,alt:g.alt,v1:g.v1,dr:g.dr,day:g.day,e:M.alsText()}),tag=datei+'-'+['so','mo','di','mi','do','fr','sa'][new Date().getDay()];
+      if(!neu)return;M.g=g;const s=JSON.stringify({v:2,id:g.id,s:g.s,alt:g.alt,v1:g.v1,dr:g.dr,oh:1,day:g.day,e:M.alsText()}),tag=datei+'-'+['so','mo','di','mi','do','fr','sa'][new Date().getDay()];
       if(wirt.speichere(datei,s)){neu=false;gesichert=uhr();wirt.speichere(tag,s)}}}} // für jeden Wochentag eine Sicherung
 const welten={U3:bauwelt('welt-ueberleben','überleben'),K3:bauwelt('welt-kreativ','kreativ')};
 

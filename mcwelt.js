@@ -486,12 +486,11 @@ function erzeuge(cx){
     if(z<(Q.gpilz||0))riesenpilz(x,h,misch(s+57,a),put);else if(Q.baum.length&&z<Q.dicht){const c=misch(s+59,a);if(Q.zapfen&&z>.06)zapfen(x,h,c,put);else{baum(los(Q.baum,misch(s+58,a)),x,h,Q.gross?c*2+2:c,put);if(Q.herz&&c<.2)put(x,h-3,ID.knarzherz)}}}
   /* Was unter Laub hängt */
   for(let i=0;i<CW;i++){const H=BIOM[bi[i]].haengt;if(H)for(let y=Math.max(2,top[i]-14);y<top[i]-3;y++){const k=y*CW+i,o=m[k-CW];if(!m[k]&&o&&B[o].holz&&misch(s+73,x0+i,y)<H[1])for(let q=0;q<1+misch(s+74,x0+i,y)*3&&y+q<top[i]-2&&!m[k+q*CW];q++)m[k+q*CW]=ID[H[0]]}}
-  for(let j=Math.floor((x0-70)/SW);j<=Math.floor((x0+CW)/SW);j++){const w=bauwerk(j);if(w&&w[1]<x0+CW+2&&w[1]+w[2]+8>x0)bauen(w,put)}
-  if(!g.alt&&cx>=0&&cx<1)haus(put);}
+  for(let j=Math.floor((x0-70)/SW);j<=Math.floor((x0+CW)/SW);j++){const w=bauwerk(j);if(w&&w[1]<x0+CW+2&&w[1]+w[2]+8>x0)bauen(w,put)}}
   const e=g.e.get(cx);if(e)for(const[k,n]of e){m[k]=n;if(!g.warte&&(B[n]&&(B[n].fl||B[n].rs)))aufwachen(x0+k%CW,Math.floor(k/CW),n)}
   const c={m,top,bi,dach:new Int16Array(CW),t:0,kaefig:[]};for(let k=0;k<CW*WY;k++)if(m[k]===ID.spawner)c.kaefig.push([x0+k%CW,Math.floor(k/CW)]);for(let i=0;i<CW;i++)dachNeu(c,i);return c}
-/* Das Starthaus, wie es schon immer da stand */
-function haus(put){const y=hoehe(0);for(let X=2;X<=8;X++)for(let Y=1;Y<=5;Y++){const e=X===2||X===8;put(X,y-Y,Y===5?5:Y===4?7:e?(X===2&&Y<3?0:7):0)}put(4,y-3,11);put(8,y-2,0);for(let X=1;X<=9;X++)put(X,y-5,5)}
+/* Früher stand in jeder Welt ein Starthaus. Beim ersten Laden kommt es weg, aber nur seine eigenen Blöcke: Was jemand dort gebaut hat, bleibt. Nur einmal je Welt (oh in der Datei), sonst verschwände, was später genauso dort steht. */
+function hausWeg(){const y=hoehe(0),weg=(X,Y,n)=>{if(at(X,y-Y)===n)set(X,y-Y,0)};for(let X=1;X<=9;X++){weg(X,5,5);if(X>1&&X<9)weg(X,4,7)}weg(2,3,7);weg(8,3,7);weg(8,1,7);weg(4,3,11)}
 /* dach: oberster Block einer Spalte, der kein Licht durchlässt */
 const dicht=n=>n>0&&!B[n].soft&&!B[n].klar&&!B[n].halb&&!B[n].tor;
 function dachNeu(c,i){let y=0,kr=false;for(;y<WY;y++){const n=c.m[y*CW+i],q=n&&B[n];if(q&&q.stamm&&kr)continue;if(n&&dicht(n)&&!q.kappe)break;kr=!!(q&&(q.halb||q.kappe))}c.dach[i]=y}
@@ -551,8 +550,8 @@ function body(p,dt,W,H,tier,runter){
   else if(p.vy>0&&!runter){const Y=Math.floor(p.y-.001);if(Y>alt)for(let X=Math.floor(p.x-W);X<=Math.floor(p.x+W-.001);X++)if(trag(X,Y)){p.y=Y;p.fall=p.vy;p.vy=0;p.gr=true;break}}
   const ox=p.x;p.x=p.x>ENDM?clamp(p.x+p.vx*dt,ENDX-ENDB,GRENZE):clamp(p.x+p.vx*dt,-WEIT,WEIT);if(hits(p.x,p.y,W,H,tier)){p.x=ox;p.wall=true}else p.wall=false}
 const steht=(p,x,y)=>x+1>p.x-.3&&x<p.x+.3&&y+1>p.y-1.75&&y<p.y;
-/* Online bleibt das Starthaus stehen */
-const tabu=(x,y)=>{const q=hoehe(0);return x>=-1&&x<=9&&y>=q-6&&y<=q};
+/* Online bleibt der Startplatz, wie er ist: Über einem Schacht fiele jeder Neue immer wieder in den Tod */
+const tabu=(x,y)=>{const q=hoehe(0);return x>=-1&&x<=1&&y>=q-3&&y<=q};
 
 /* ---------- Was von allein weitergeht: Flüssigkeiten, Redstone, rutschender Sand ----------
    Ändert sich ein Block, kommen er und seine Nachbarn auf den Zettel g.q (Stelle → Zeit). gang() sieht zur Zeit nach, was dort zu tun ist.
@@ -777,4 +776,4 @@ const zBlock=(z,n,l)=>{z.abgebaut++;if(n===ID.truhe)z.truhen++;if([ID.weizenReif
 const zTier=(z,typ)=>{const M=MOB[typ];if(M.ding)return;merkt(z,'tiere',M.m);if(M.feind===1)z.besiegt++;if(typ==='schleim')z.schleim++;if(typ==='waechter')z.waechter++};
 
 if(typeof SPRACHE!=='undefined'){for(const x of[...B,...Object.values(GR),...Object.values(MOB),...BIOM,...Object.values(VZ)])if(x)SPRACHE.dazu(x.n,x.e);for(const r of REZ)if(r.w)SPRACHE.dazu(r.name,r.en)}
-return{TAG,CW,WY,SEE,BODEN,TIEF,GLUT,REACH,WEIT,ALTY,B,ID,ANZ,IT,FARBE,HOLZ,STAMM,LAUB,BRETT,KEIM,ZAUN,GR,REZ,WZ,SP,wzName,MOB,BIOM,HOELLE,misch,hoehe,biom,biomBei,bauwerk,hoelle,wasUnten,naechsteFeste,neueWelt,altesLand,v1Von,ENDX,ENDM,EY,GRENZE,um,gang,bediene,gerichtet,legbar,dingVon,zug,nachgiebig,stueck,raeume,cxVon,at,set,solid,fest,fluessig,oben,dach,pack,entpack,alsText,ausText,alteWelt,altText,uebernimm,licht,lum,hell,sun,hits,body,steht,tabu,dauer,passt,abbau,sprenge,wachse,reif,neuTier,critters,ortBei,kaefigArt,beschwoere,setzeAuge,reise,mitGetroffen,VZ,ROEM,xpBis,xpBlock,xpTier,angebote,vzVon,regaleUm,merkt,kennt,treffer,tierBeute,beute,rufe,setzbar,zneu,zBlock,zTier,get g(){return g},set g(v){g=v;zg=null}}})();
+return{TAG,CW,WY,SEE,BODEN,TIEF,GLUT,REACH,WEIT,ALTY,B,ID,ANZ,IT,FARBE,HOLZ,STAMM,LAUB,BRETT,KEIM,ZAUN,GR,REZ,WZ,SP,wzName,MOB,BIOM,HOELLE,misch,hoehe,biom,biomBei,bauwerk,hoelle,wasUnten,naechsteFeste,neueWelt,altesLand,hausWeg,v1Von,ENDX,ENDM,EY,GRENZE,um,gang,bediene,gerichtet,legbar,dingVon,zug,nachgiebig,stueck,raeume,cxVon,at,set,solid,fest,fluessig,oben,dach,pack,entpack,alsText,ausText,alteWelt,altText,uebernimm,licht,lum,hell,sun,hits,body,steht,tabu,dauer,passt,abbau,sprenge,wachse,reif,neuTier,critters,ortBei,kaefigArt,beschwoere,setzeAuge,reise,mitGetroffen,VZ,ROEM,xpBis,xpBlock,xpTier,angebote,vzVon,regaleUm,merkt,kennt,treffer,tierBeute,beute,rufe,setzbar,zneu,zBlock,zTier,get g(){return g},set g(v){g=v;zg=null}}})();

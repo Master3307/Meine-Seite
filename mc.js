@@ -2,7 +2,7 @@
 /* Minecraft-Welt: „Tiefbau“. Seitenansicht zum Graben, Bauen und Werken in einer endlosen Landschaft. Die Welten liegen im Browser des Besuchers.
    Regeln stehen in mcwelt.js (gelten auch auf dem Spielserver), Bilder in mcbild.js, Klänge in mcklang.js. */
 GAMES.mc=(()=>{
-const{CW,WY,BODEN,GLUT,HOELLE,TAG,REACH,B,ID,ANZ,GR,REZ,WZ,MOB,BIOM,STAMM,BRETT,KEIM,cxVon,at,set,solid,fest,fluessig,dach,oben,biom,hoehe,hits,body,lum,sun,steht,passt,setzbar,wzName,ENDX,ENDM,EY,GRENZE}=MCW;
+const{CW,WY,SEE,BODEN,GLUT,HOELLE,TAG,REACH,B,ID,ANZ,GR,REZ,WZ,MOB,BIOM,STAMM,BRETT,KEIM,cxVon,at,set,solid,fest,fluessig,dach,oben,biom,hoehe,hits,body,lum,sun,steht,passt,setzbar,wzName,ENDX,ENDM,EY,GRENZE}=MCW;
 const ALT='was-justus-zockt-welt',LISTE='was-justus-zockt-welten',OKEY='was-justus-zockt-online',HERZEN=10,LUFT=15,ARTEN=Object.keys(MOB);
 let w=800,h=500,T=48,g=null,t=0,skin=null,ptr=null,act_=null,lc=null,keyb={},zs=null;
 const nimm=n=>{g=MCW.g=n;return n},frei=()=>g.mode==='kreativ',txt=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N} _.,!?-]/gu,'').replace(/\s+/g,' ').trim().slice(0,24);
@@ -108,15 +108,15 @@ function uebernehmen(d){
   g.lv=Math.floor(zahl(d&&d.lv,0,999,0));g.xp=Math.floor(zahl(d&&d.xp,0,MCW.xpBis(g.lv)-1,0));g.saat=Math.floor(zahl(d&&d.saat,0,2**31-1,Math.random()*2**31));g.vz=MCW.vzVon(d&&d.vz);g.tat=zaehlung(d&&d.tat,k=>TATEN.has(k));g.adv={};if(d&&d.adv)for(const q of FORT)if(d.adv[q[0]]===1)g.adv[q[0]]=1;g.alteste=!!d&&!d.adv;
   const h=d&&d.heim;g.heim=Array.isArray(h)&&h.every(Number.isFinite)&&Math.abs(h[0])<MCW.WEIT&&h[1]>0&&h[1]<WY?[h[0],h[1]]:null;Object.assign(g,{fx:[],tx:[],tnt:[],ar:0});
   const q=d&&d.p,s=start();g.p={x:s.x,y:s.y,vx:0,vy:0,f:1,walk:0,hp:HERZEN,inv:0,reg:0,luft:LUFT,hebt:0};if(Array.isArray(q)&&q.every(Number.isFinite)&&(Math.abs(q[0])<MCW.WEIT||q[0]>ENDX-MCW.WEIT/20&&q[0]<GRENZE)&&q[1]>-40&&q[1]<WY){g.p.x=q[0];g.p.y=q[1];g.p.hp=clamp(q[2]||HERZEN,.5,HERZEN)}g.hoch=g.p.y}
-/* Wo man anfängt: am Starthaus oder dem eigenen Bett. Ist dort zugebaut, darüber. */
+/* Wo man anfängt: am Startplatz oder dem eigenen Bett. Ist dort zugebaut, darüber. */
 function start(){const e=g.heim;let x=.5,y=hoehe(0)-.01;if(e&&at(Math.floor(e[0]),Math.floor(e[1]-.5))===ID.bett){x=e[0];y=e[1]}for(let i=0;i<WY&&hits(x,y);i++)y--;return{x,y}}
 function frisch(mode,name,s){nimm(MCW.neueWelt(mode,s===undefined?Math.random()*2**32|0:s));g.name=name;g.id=Math.random().toString(36).slice(2,10).padEnd(8,'0');uebernehmen(null);return g}
 function oeffne(d){
   if(!d||d.v!==2||!Number.isInteger(d.s))return false;
-  nimm(MCW.neueWelt(d.mode==='kreativ'?'kreativ':'überleben',d.s));g.alt=MCW.alteWelt(d.alt);MCW.ausText(d.e);g.v1=MCW.v1Von(d.v1);g.dr=Math.floor(zahl(d.dr,0,1e6,0));if(!('v1'in d))MCW.altesLand([d.p,d.heim].filter(q=>Array.isArray(q)&&Math.abs(q[0])<MCW.WEIT).map(q=>q[0])); // eine Welt von früher behält ihre Landschaft
+  nimm(MCW.neueWelt(d.mode==='kreativ'?'kreativ':'überleben',d.s));g.alt=MCW.alteWelt(d.alt);MCW.ausText(d.e);g.v1=MCW.v1Von(d.v1);g.dr=Math.floor(zahl(d.dr,0,1e6,0));if(!('v1'in d))MCW.altesLand([d.p,d.heim].filter(q=>Array.isArray(q)&&Math.abs(q[0])<MCW.WEIT).map(q=>q[0]));if(!d.oh)MCW.hausWeg(); // eine Welt von früher behält ihre Landschaft
   g.day=zahl(d.day,0,1,.2);g.name=txt(d.n)||'Welt';uebernehmen(d);return true}
 const lies=id=>{const ok=oeffne(load(ALT+'-'+id));if(ok)g.id=id;return ok};
-const alsDatei=()=>({v:2,n:g.name,mode:g.mode,s:g.s,alt:g.alt,v1:g.v1,dr:g.dr,e:MCW.alsText(),day:g.day,...stand()});
+const alsDatei=()=>({v:2,n:g.name,mode:g.mode,s:g.s,alt:g.alt,v1:g.v1,dr:g.dr,oh:1,e:MCW.alsText(),day:g.day,...stand()});
 function store(){
   if(!g||g.demo)return true;g.dirty=false;
   if(g.on)return lege(OKEY,{...load(OKEY),[g.on]:{...stand(),id:g.wid}});
@@ -128,7 +128,7 @@ const alterStand=d=>{const l=Array.isArray(d.got)?d.got:[],o={};l.forEach((n,i)=
 /* Die eine Welt der alten Fassung zieht in die Liste um. Ihre Blöcke liegen danach mitten in einer endlosen Landschaft. */
 function umzug(){
   const d=load(ALT);if(!d||typeof d.m!=='string'||d.m.length!==76*58||!Array.isArray(d.top)||d.top.length!==76)return;
-  frisch(d.mode==='kreativ'?'kreativ':'überleben',SPRACHE.t('Meine Welt'));MCW.uebernimm(MCW.altText(d.m),d.top,76);const p=Array.isArray(d.p)?d.p:[38,15];
+  frisch(d.mode==='kreativ'?'kreativ':'überleben',SPRACHE.t('Meine Welt'));MCW.uebernimm(MCW.altText(d.m),d.top,76);MCW.hausWeg();const p=Array.isArray(d.p)?d.p:[38,15];
   uebernehmen({...alterStand(d),p:[p[0]-38,p[1]+MCW.ALTY,HERZEN]});for(const n of Object.keys(g.inv))leiste(+n);g.day=zahl(d.day,0,1,.2);for(let i=0;i<60&&hits(g.p.x,g.p.y);i++)g.p.y--;
   if(store())try{localStorage.removeItem(ALT)}catch(e){}}
 
@@ -180,7 +180,7 @@ function hoere(n,x,y,z){if(Math.hypot(x-g.p.x,y-g.p.y)<18){if(TATEN.has(n))tue(n
 
 const cell=()=>ptr?{x:Math.floor((ptr.x-w/2)/T+g.cx),y:Math.floor((ptr.y-h/2)/T+g.cy)}:null;
 const inReach=c=>Math.hypot(c.x+.5-g.p.x,c.y+.5-(g.p.y-1))<REACH,seltener=m=>{if(!g.no||t-g.no>1.6){g.no=t;note(m)}};
-const zu=c=>{if(!g.on||!MCW.tabu(c.x,c.y))return false;seltener('Das Starthaus bleibt stehen, damit es alle finden.');return true};
+const zu=c=>{if(!g.on||!MCW.tabu(c.x,c.y))return false;seltener('Der Startplatz bleibt frei, damit alle gut ankommen.');return true};
 function crumbs(x,y,b,n=9){for(let i=0;i<n;i++)g.fx.push({x:x+Math.random(),y:y+Math.random(),vx:rnd(-3,3),vy:rnd(-5,0),l:rnd(.3,.7),c:B[b].c,s:rnd(2,5)})}
 const stufe=n=>g.wz[wzFuer(n)];
 function mine(c,dt){
@@ -273,10 +273,10 @@ function update(dt){
   for(const f of g.fx){f.l-=dt;f.vy+=18*dt;f.x+=f.vx*dt;f.y+=f.vy*dt}g.fx=g.fx.filter(f=>f.l>0);for(const x of g.tx){x.l-=dt;x.y-=dt}g.tx=g.tx.filter(x=>x.l>0);
   MCK.takt(dt,g.lage);cam(Math.min(1,dt*8));if((g.lt=(g.lt||0)-dt)<=0){g.lt=.4;umschau()}
   if(zs){zs.zeit+=dt;if(zs.zeit>=180)melde()}if((g.sv=(g.sv||0)+dt)>8){g.sv=0;g.dirty&&store()}}
-/* Zweimal in der Sekunde reicht: Ziele, Tiefe, Landschaft, Heimweg */
+/* Zweimal in der Sekunde reicht: Ziele, Tiefe, Landschaft, Koordinaten */
 function umschau(){
   const p=g.p,x=Math.floor(p.x),b=biom(x,p.y),tief=Math.max(0,Math.round(p.y-oben(x)));put('mcDep',tief);put('mcBio',BIOM[b].n);
-  const ende=p.x>ENDM,s=ende?ENDX+.5:g.heim?g.heim[0]:.5,d=Math.round(s-p.x);put('mcHeim',ende?'Portal':'Zuhause');put('mcWeg',Math.abs(d)<3?'hier':d<0?`← ${-d}`:`${d} →`);
+  const ende=p.x>ENDM;put('mcX',ende?x-ENDX:x);put('mcY',SEE+62-Math.floor(p.y-.5)); // wie im Original: Y wächst nach oben, der Meeresspiegel liegt bei 62, das Ende hat eigene Koordinaten
   if(zs){zs.tiefe=Math.max(zs.tiefe,tief);MCW.merkt(zs,'bio',b)}if(!MCW.kennt(g,'bio',b)){const neu=g.bio||g.bio2;MCW.merkt(g,'bio',b);g.dirty=true;if(neu)toast('Entdeckt: '+BIOM[b].n)}
   const ort=MCW.ortBei(x,Math.floor(p.y-.5));if(ort&&!tat('o_'+ort)&&TATEN.has('o_'+ort))tue('o_'+ort);if(!ende&&p.y>GLUT+3&&!tat('unten'))tue('unten');for(const e of g.crit)if(!MOB[e.typ].feind&&!tat('s_'+e.typ)&&TATEN.has('s_'+e.typ)&&dist(e,p)<5)tue('s_'+e.typ);
   /* Was in der Nähe gluckert und knistert */
@@ -451,7 +451,7 @@ return{
   idleInit:kulisse,
   idle(dt){t+=dt;if(!g||ST.mode==='over')return;if(g.kx===undefined)g.kx=g.cx;g.kx+=dt*1.6;g.cx=g.kx;g.cy=lerp(g.cy,hoehe(Math.round(g.cx))-2.4,Math.min(1,dt*.8));MCW.raeume(24)},
   menu(){umzug();const l=welten(),e=l[0],r=S.rec.mc;return`<div class="box title"><h2>Tiefbau</h2><p>Eine endlose Welt mit 41 Landschaften und über 600 Blöcken. Fäll Bäume, verzaubere dein Werkzeug, bau Schaltungen und besiege den Enderdrachen.</p><div class="stack">${e?`<button class="btn big" data-act="go" data-id="${e.id}"><span>Weiterspielen</span><small translate="no">${Netz.esc(txt(e.n)||'Welt')}</small></button>`:''}<button class="btn${e?'':' big'}" data-act="neu">Neue Welt</button><button class="btn" data-act="welten">Meine Welten</button></div>${Netz.knopf('mc')}${r&&r.time<1e8?`<p class="rec">Bestzeit: ${Math.floor(r.time/60)}:${String(r.time%60).padStart(2,'0')}</p>`:''}${ST.touch?'<p class="keys"><span>Block halten: abbauen. Leeres Feld tippen: setzen.</span></p>':hint([['WASD','laufen, springen'],['Halten','abbauen'],['Rechtsklick','setzen'],['E','Inventar']])}</div>`},
-  hud:()=>`<div class="tl"><div class="goal"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep"><span id="mcBio"></span><span>Tiefe <b id="mcDep">0</b></span><span><span id="mcHeim">Zuhause</span> <b id="mcWeg"></b></span></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch?'<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="d" aria-label="Runter"><svg viewBox="0 0 8 8"><path d="M1 3h6v1H6v1H5v1H3V5H2V4H1z"/></svg></button><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>':''}<div class="bot"><div class="over"><div class="lebl"><div id="mcLuft" role="img" hidden></div><div id="mcHp" role="img"></div></div><span id="mcSel"></span><button class="wb" data-hud="craft">Inventar${ST.touch?'':' <kbd>E</kbd>'}</button></div><div id="mcXp" role="img"><i></i><b></b></div><div id="mcBar"></div></div>`,
+  hud:()=>`<div class="tl"><div class="goal"><small>Ziel</small><b id="mcGoal"></b></div></div><div class="tr"><div class="dep"><span id="mcBio"></span><span>X <b id="mcX">0</b>&ensp;Y <b id="mcY">0</b></span><span>Tiefe <b id="mcDep">0</b></span></div><div id="mcOn"></div></div><div id="mcToast" class="toast" aria-live="polite"></div><div id="mcMsg" class="msg" aria-live="polite"></div>${ST.touch?'<div class="pad"><button data-hold="l" aria-label="Links"><svg viewBox="0 0 8 8"><path d="M5 1v6H4V6H3V5H2V3h1V2h1V1z"/></svg></button><button data-hold="r" aria-label="Rechts"><svg viewBox="0 0 8 8"><path d="M3 1v6h1V6h1V5h1V3H5V2H4V1z"/></svg></button></div><div class="pad2"><button data-hold="d" aria-label="Runter"><svg viewBox="0 0 8 8"><path d="M1 3h6v1H6v1H5v1H3V5H2V4H1z"/></svg></button><button data-hold="u" aria-label="Springen"><svg viewBox="0 0 8 8"><path d="M1 5h6V4H6V3H5V2H3v1H2v1H1z"/></svg></button></div>':''}<div class="bot"><div class="over"><div class="lebl"><div id="mcLuft" role="img" hidden></div><div id="mcHp" role="img"></div></div><span id="mcSel"></span><button class="wb" data-hud="craft">Inventar${ST.touch?'':' <kbd>E</kbd>'}</button></div><div id="mcXp" role="img"><i></i><b></b></div><div id="mcBar"></div></div>`,
   pausen:()=>`<button class="btn" data-act="tab" data-i="fort">Fortschritte: ${fertige()} von ${FORT.length}</button>`+(g.on?'':'<button class="btn" data-act="sichern">Welt speichern</button>'),
   start(){g.demo=false;MCK.hoert(g.p);MCK.vorab();g.crit=[];g.cx=undefined;cam(1);keyb={};toast.l=[];bar();hearts();leisteXp();luftleiste();umschau();melde();zs=zneu();if(!g.on&&window.Konto)Konto.start('mc')},
   act(a,el){
